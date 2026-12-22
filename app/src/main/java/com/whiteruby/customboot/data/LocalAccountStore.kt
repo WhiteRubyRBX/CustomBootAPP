@@ -53,11 +53,6 @@ class LocalAccountStore(context: Context) {
         val list = accounts()
         for (i in 0 until list.length()) {
             val item = list.getJSONObject(i)
-            if (normalize(item.optString("email")) == cleanEmail && item.optString("provider") == "google-demo") {
-                val existing = LocalAccount(item.optString("username"), item.optString("name"), item.optString("email"), item.optString("avatar"), item.optBoolean("avatarVideo"))
-                prefs.edit().putString("current_user", existing.username).apply()
-                return AuthResult(existing)
-            }
             if (normalize(item.optString("username")) == normalize(cleanUser)) return AuthResult(error = "Esse username já está em uso.")
             if (normalize(item.optString("email")) == cleanEmail) return AuthResult(error = "Já existe uma conta com esse e-mail.")
         }
@@ -98,6 +93,11 @@ class LocalAccountStore(context: Context) {
         val list = accounts()
         for (i in 0 until list.length()) {
             val item = list.getJSONObject(i)
+            if (normalize(item.optString("email")) == cleanEmail && item.optString("provider") == "google-demo") {
+                val existing = LocalAccount(item.optString("username"), item.optString("name"), item.optString("email"), item.optString("avatar"), item.optBoolean("avatarVideo"))
+                prefs.edit().putString("current_user", existing.username).apply()
+                return AuthResult(existing)
+            }
             if (normalize(item.optString("username")) == normalize(cleanUser)) return AuthResult(error = "Esse username já está em uso.")
             if (normalize(item.optString("email")) == cleanEmail) return AuthResult(error = "Já existe uma conta com esse e-mail.")
         }
