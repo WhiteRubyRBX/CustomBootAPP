@@ -53,11 +53,11 @@ internal val Brand = Color(0xFF5865F2)
 internal val Mint = Color(0xFF5EE0C0)
 internal val Orange = Color(0xFFFF8A5B)
 internal val CanvasLight = Color(0xFFF5F6F8)
-internal val CanvasDark = Color(0xFF0F1013)
-internal val SurfaceDark = Color(0xFF191B20)
+internal val CanvasDark = Color(0xFF000000)
+internal val SurfaceDark = Color(0xFF111014)
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
-internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes") }
+internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
 internal enum class Step { EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR }
 internal enum class AuthPage { LOGIN, SIGNUP, FORGOT, SENT }
 
@@ -164,7 +164,7 @@ internal fun CustomBootApp(
                                 else -> "CustomBoot"
                             }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                         } },
-                        actions = { Spacer(Modifier.width(8.dp)) },
+                        actions = { IconButton(onClick = { tab = Tab.PROFILE }) { Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil") } },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                     )
                 },
