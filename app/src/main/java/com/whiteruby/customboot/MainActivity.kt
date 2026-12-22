@@ -125,7 +125,8 @@ private fun CustomBootApp(
                 guest = asGuest; signedIn = !asGuest; auth = false
                 message = if (asGuest) "Você está usando sem conta." else "Sessão de demonstração iniciada."
             })
-            else -> Scaffold(
+            else -> {
+                Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
@@ -175,9 +176,10 @@ private fun CustomBootApp(
                     }
                 }
             }
-            details?.let { post ->
-                ModalBottomSheet(onDismissRequest = { details = null }) {
-                    PostDetails(post) { details = null }
+                details?.let { post ->
+                    ModalBottomSheet(onDismissRequest = { details = null }) {
+                        PostDetails(post) { details = null }
+                    }
                 }
             }
         }
