@@ -2,6 +2,8 @@ package com.whiteruby.customboot
 
 import android.os.Bundle
 import android.os.Build
+import android.net.Uri
+import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -164,7 +167,16 @@ internal fun CustomBootApp(
                                 else -> "CustomBoot"
                             }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                         } },
-                        actions = { IconButton(onClick = { tab = Tab.PROFILE }) { Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil") } },
+                        actions = {
+                            IconButton(onClick = { tab = Tab.PROFILE }) {
+                                if (account?.avatarUri?.isNotBlank() == true && account?.avatarIsVideo == false) {
+                                    AndroidView(factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(account!!.avatarUri)) } },
+                                        update = { view -> account?.avatarUri?.let { view.setImageURI(Uri.parse(it)) } },
+                                        modifier = Modifier.size(34.dp).clip(CircleShape))
+                                } else Icon(if (account?.avatarIsVideo == true) Icons.Rounded.Videocam else Icons.Rounded.AccountCircle,
+                                    contentDescription = "Abrir perfil")
+                            }
+                        },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                     )
                 },
