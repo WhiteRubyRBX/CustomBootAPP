@@ -17,7 +17,7 @@ The visual and interaction reference is the user-supplied `CustomBoot-prototipo 
 
 ## Mascot asset status
 
-The branch contains the user's original WebP assets `sticker_1797300513740.webp` (normal) and `sticker_1797300518756.webp` (wide-eyed). They are referenced from `drawable-nodpi` without re-encoding. The old approximate vector drawings were removed. Compose reproduces the HTML frame (176 × 164 dp), `ContentScale.Fit`, bottom alignment, overlapping layers, 3-second vertical float, 160 ms opacity crossfade, and a spring scale response with its transform origin at the bottom center. The wide-eyed image is shown while the password field is focused and while the simulated sign-in is in progress.
+The branch contains the user's original WebP assets `sticker_1797300513740.webp` (normal) and `sticker_1797300518756.webp` (wide-eyed). They are referenced from `drawable-nodpi` without re-encoding. Visual inspection confirms both source WebPs have their backgrounds baked into the pixels; Compose transparency settings cannot remove them. Background removal is still pending so the original art can be segmented into transparent WebP assets without damaging the orange scarf/character outline. The old approximate vector drawings were removed. Compose reproduces the HTML frame (176 × 164 dp), `ContentScale.Fit`, bottom alignment, overlapping layers, 3-second vertical float, 160 ms opacity crossfade, and a spring scale response with its transform origin at the bottom center. The wide-eyed image is shown while the password field is focused and while the simulated sign-in is in progress.
 
 ## Explicitly not implemented in this phase
 
