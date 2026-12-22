@@ -27,7 +27,7 @@ object MrcGenerator {
     val bitmap = if (movie != null) {
      val frame = Bitmap.createBitmap(info.width, info.height, Bitmap.Config.ARGB_8888)
      movie.setTime(timestamp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-     movie.draw(Canvas(frame))
+     movie.draw(Canvas(frame), 0f, 0f)
      frame
     } else {
      retriever!!.getFrameAtTime(timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
