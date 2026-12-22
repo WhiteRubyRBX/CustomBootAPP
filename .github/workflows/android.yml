@@ -1,6 +1,7 @@
 name: Android build and tests # validate supported SDK package list
 on:
- pull_request:permissions:
+ pull_request:
+permissions:
  contents: read
 jobs:
  build:
