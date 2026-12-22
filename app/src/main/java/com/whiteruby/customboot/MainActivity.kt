@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val Brand = Color(0xFF5865F2)
 private val Mint = Color(0xFF5EE0C0)
@@ -195,9 +198,9 @@ private fun CustomBootApp(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
-    var page by remember { mutableIntStateOf(0) }
     val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
     val descriptions = listOf(
         "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
@@ -205,44 +208,81 @@ private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         "Até 30 FPS, com os quadros organizados em pastas de até 52 imagens.",
         "Antes de aplicar, você confirma e um backup da animação original é feito. A compatibilidade varia entre aparelhos."
     )
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val pager = rememberPagerState(pageCount = { 4 })
+    val scope = rememberCoroutineScope()
+    val page = pager.currentPage
+    Column(
+        Modifier.fillMaxSize().background(
+            Brush.radialGradient(
+                listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .9f), MaterialTheme.colorScheme.background),
+                radius = 900f
+            )
+        ).statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) { Text("Pular") }
-        Spacer(Modifier.weight(1f))
-        AnimatedContent(page, transitionSpec = { if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None else fadeIn(tween(240)) togetherWith fadeOut(tween(180)) }, label = "intro-content") { current ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            userScrollEnabled = !reduceMotion
+        ) { current ->
+            Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
                 IntroArt(current)
-                Spacer(Modifier.height(30.dp))
-                Text(titles[current], style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(10.dp))
-                Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(26.dp))
+                Text(titles[current], fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 310.dp)
+                )
             }
         }
-        Spacer(Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(4) { index ->
                 val width by animateDpAsState(if (page == index) 24.dp else 7.dp, animationSpec = spring(), label = "intro-indicator")
                 Box(Modifier.width(width).height(7.dp).clip(CircleShape).background(if (page == index) Brand else MaterialTheme.colorScheme.outlineVariant))
             }
         }
         Spacer(Modifier.height(22.dp))
-        Button(onClick = { if (page == 3) onFinish() else page++ }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-            Text(if (page == 3) "Começar" else "Próximo", fontWeight = FontWeight.Bold)
-        }
+        Button(
+            onClick = { if (page == 3) onFinish() else scope.launch { pager.animateScrollToPage(page + 1) } },
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(99.dp)
+        ) { Text(if (page == 3) "Começar" else "Próximo", fontWeight = FontWeight.Bold) }
     }
 }
-
 @Composable
 private fun IntroArt(page: Int) {
-    Box(Modifier.size(184.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+    if (page == 0) {
+        Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        return
+    }
+    Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
         when (page) {
-            0 -> Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(190.dp))
-            1 -> Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(90.dp))
+            1 -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf("MP4", "GIF").forEachIndexed { index, label ->
+                    Column(
+                        Modifier.size(width = 88.dp, height = 112.dp).shadow(12.dp, RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(label, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(4) { col -> Box(Modifier.size(23.dp).clip(RoundedCornerShape(6.dp)).background(if (row + col < 4) Brand else Brand.copy(alpha = .28f))) }
+                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(10.dp)).background(Brand.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
                 } }
             }
-            else -> Icon(Icons.Rounded.Shield, null, tint = Brand, modifier = Modifier.size(94.dp))
+            else -> Icon(Icons.Rounded.Shield, null, tint = Brand, modifier = Modifier.size(128.dp))
         }
     }
 }
@@ -258,7 +298,6 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
     var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        TextButton(onClick = { onEnter(true) }, modifier = Modifier.align(Alignment.End)) { Text("Continuar sem conta") }
         Spacer(Modifier.height(20.dp))
         Mascot(wow = passwordFocused || busy)
         Spacer(Modifier.height(18.dp))
@@ -320,7 +359,7 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { busy = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.AccountCircle, null); Spacer(Modifier.width(8.dp)); Text("Continuar com Google")
+                Text("G", color = Color(0xFF4285F4), fontSize = 22.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Text("Continuar com Google")
             }
             TextButton(onClick = { onEnter(true) }) { Text("Continuar sem conta") }
             Text("Protótipo: não digite uma senha de verdade.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
