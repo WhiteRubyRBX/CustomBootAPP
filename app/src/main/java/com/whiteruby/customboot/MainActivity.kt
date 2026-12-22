@@ -37,6 +37,7 @@ private val Orange = Color(0xFFFF8A5B)
 private val CanvasLight = Color(0xFFF5F6F8)
 private val CanvasDark = Color(0xFF0F1013)
 private val SurfaceDark = Color(0xFF191B20)
+private val LocalReduceMotion = staticCompositionLocalOf { false }
 
 private enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes") }
 private enum class Step { EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR }
@@ -73,7 +74,7 @@ private fun CustomBootApp(
     saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit
 ) {
     var theme by remember { mutableStateOf(themeInitial) }
-    var dark by remember { mutableStateOf(themeInitial == "dark") }
+    val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
     var firstIntro by remember { mutableStateOf(!introWasSeen) }
@@ -105,6 +106,7 @@ private fun CustomBootApp(
         onBackground = Color(0xFF17191D), surfaceVariant = Color(0xFFECEEFE),
         onSurfaceVariant = Color(0xFF626873), outline = Color(0xFFE1E4EA))
     MaterialTheme(colorScheme = scheme) {
+      CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(message) {
             message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); message = null }
@@ -176,7 +178,7 @@ private fun CustomBootApp(
                         Tab.CREATE -> CreateScreen(step, progress, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it })
                         Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, guest, signedIn,
-                            { value -> theme = value; dark = value == "dark"; saveTheme(value) },
+                            { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },
                             { intro = true }, { authPage = AuthPage.LOGIN; auth = true; guest = false; signedIn = false })
                     }
@@ -189,6 +191,7 @@ private fun CustomBootApp(
                 }
             }
         }
+      }
     }
 }
 
@@ -205,7 +208,7 @@ private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) { Text("Pular") }
         Spacer(Modifier.weight(1f))
-        AnimatedContent(page, label = "intro-content") { current ->
+        AnimatedContent(page, transitionSpec = { if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None else fadeIn(tween(240)) togetherWith fadeOut(tween(180)) }, label = "intro-content") { current ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IntroArt(current)
                 Spacer(Modifier.height(30.dp))
@@ -401,8 +404,10 @@ private fun Preview(style: Int, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Orb(modifier: Modifier = Modifier) {
+    val reduced = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "orb")
-    val angle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "angle")
+    val animatedAngle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "angle")
+    val angle = if (reduced) 270f else animatedAngle
     Canvas(modifier) {
         drawArc(Color(0xFF2B2F55), 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
         drawArc(Color(0xFF8D96FF), angle, 86f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx(), cap = StrokeCap.Round))
@@ -411,19 +416,22 @@ private fun Orb(modifier: Modifier = Modifier) {
 
 @Composable
 private fun Waves() {
+    val reduced = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "waves")
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(7) { index ->
             val scale by transition.animateFloat(.35f, 1f, infiniteRepeatable(tween(700, delayMillis = index * 75), RepeatMode.Reverse), label = "wave-" + index)
-            Box(Modifier.width(6.dp).height(48.dp).scale(1f, scale).clip(CircleShape).background(Mint))
+            Box(Modifier.width(6.dp).height(48.dp).scale(1f, if (reduced) 1f else scale).clip(CircleShape).background(Mint))
         }
     }
 }
 
 @Composable
 private fun Pulse() {
+    val reduced = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "pulse")
-    val scale by transition.animateFloat(1f, .72f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "pulse-scale")
+    val animatedScale by transition.animateFloat(1f, .72f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "pulse-scale")
+    val scale = if (reduced) 1f else animatedScale
     Box(Modifier.size(52.dp).scale(scale).clip(RoundedCornerShape(14.dp)).background(Orange))
 }
 
