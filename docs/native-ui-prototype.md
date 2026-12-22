@@ -13,6 +13,7 @@ Included screens and flows:
 - Create flow states: empty, analyzing, ready, generating, done, and error presentation.
 - Light/dark appearance, reduced-motion preference, and intro replay.
 - Snackbar feedback and native Compose transitions.
+- Local sample art for the orbital ring, waveform, and pulsing block previews.
 
 ## Explicitly not implemented in this phase
 
@@ -29,8 +30,8 @@ The create flow uses sample values and timed UI-only progress. The sample filena
 
 The implementation uses native Compose and Material 3 components, with the HTML prototype's indigo accent, rounded cards, compact spacing, dark preview stage, four-tab navigation, and screen structure. AnimatedContent is used for tab and intro changes; the preview motifs are drawn with Compose Canvas and infinite transitions.
 
-The reduced-motion setting is persisted and is applied to the main tab transition. Further review is required to ensure every decorative animation and every transition honors it.
+The reduced-motion setting is persisted and disables the main tab transition and the animated preview loops. Further review is required to ensure every decorative animation and every transition honors it. The mascot in the supplied HTML/video is not yet integrated: the current intro and authentication screens use a temporary Compose mark. Replacing it with the original mascot asset is a visual follow-up.
 
 ## Validation status
 
-This commit is source implementation only. A successful CI build and tests are required before describing it as compiled. It has not been installed or visually validated on a physical Xiaomi device.
+This commit is source implementation only. A successful CI build and tests are required before describing it as compiled. The branch workflow was configured to include this branch, but no run result has been confirmed yet. It has not been installed or visually validated on a physical Xiaomi device.
