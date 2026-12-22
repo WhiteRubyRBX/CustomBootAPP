@@ -20,6 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
@@ -141,13 +146,8 @@ private fun CustomBootApp(
                                 Tab.SETTINGS -> "Ajustes"
                                 else -> "CustomBoot"
                             }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                            Text("PROTÓTIPO NATIVO", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.2.sp)
                         } },
-                        actions = { Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
-                            Text("UI", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                        }; Spacer(Modifier.width(16.dp)) },
+                        actions = { Spacer(Modifier.width(8.dp)) },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                     )
                 },
@@ -235,7 +235,7 @@ private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
 private fun IntroArt(page: Int) {
     Box(Modifier.size(184.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         when (page) {
-            0 -> Text("✦", fontSize = 90.sp, color = Brand)
+            0 -> Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(190.dp))
             1 -> Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(90.dp))
             2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -255,11 +255,12 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
     var showPassword by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         TextButton(onClick = { onEnter(true) }, modifier = Modifier.align(Alignment.End)) { Text("Continuar sem conta") }
         Spacer(Modifier.height(20.dp))
-        Mascot()
+        Mascot(wow = passwordFocused || busy)
         Spacer(Modifier.height(18.dp))
         Text(when (page) {
             AuthPage.LOGIN -> "Que bom te ver!"
@@ -284,7 +285,7 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
         }
         if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(password, { password = it; error = "" }, Modifier.fillMaxWidth(),
+            OutlinedTextField(password, { password = it; error = "" }, Modifier.fillMaxWidth().onFocusChanged { passwordFocused = it.isFocused },
                 label = { Text(if (page == AuthPage.SIGNUP) "Senha (mínimo 8 caracteres)" else "Senha") },
                 singleLine = true, visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) "Ocultar" else "Mostrar") } })
@@ -330,9 +331,24 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
 }
 
 @Composable
-private fun Mascot() {
-    Box(Modifier.size(112.dp).clip(RoundedCornerShape(32.dp)).background(Color(0xFFFFE9E0)), contentAlignment = Alignment.Center) {
-        Text("✦", fontSize = 72.sp, fontWeight = FontWeight.Black, color = Orange)
+private fun Mascot(wow: Boolean = false) {
+    val bob = rememberInfiniteTransition(label = "mascot-float")
+    val offset by bob.animateFloat(
+        initialValue = 0f, targetValue = -5f,
+        animationSpec = infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "mascot-offset"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (wow) 1f else .94f,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 360f),
+        label = "mascot-scale"
+    )
+    Crossfade(targetState = wow, animationSpec = tween(160), label = "mascot-expression") { surprised ->
+        Image(
+            painter = painterResource(if (surprised) R.drawable.mascote_olhao else R.drawable.mascote_normal),
+            contentDescription = if (surprised) "Mascote com os olhos arregalados" else "Mascote com expressão normal",
+            modifier = Modifier.size(width = 176.dp, height = 164.dp).offset(y = if (wow) 0.dp else offset.dp).scale(scale)
+        )
     }
 }
 
@@ -354,23 +370,54 @@ private fun HomeScreen(posts: SnapshotStateList<ExamplePost>, sortTop: Boolean, 
 
 @Composable
 private fun Hero(onCreate: () -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Color(0xFF20244A)) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Sua inicialização, do seu jeito", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                FilledTonalButton(onClick = onCreate, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White, contentColor = Brand)) {
-                    Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text("Criar animação")
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    "Sua inicialização, do seu jeito",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Surface(
+                    onClick = onCreate,
+                    color = Color.White,
+                    contentColor = Color(0xFF2F3AB2),
+                    shape = RoundedCornerShape(99.dp)
+                ) {
+                    Row(Modifier.padding(horizontal = 15.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Criar animação", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
                 }
             }
-            Box(Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF30386D)), contentAlignment = Alignment.Center) { Orb(Modifier.size(42.dp)) }
+            Box(
+                Modifier.padding(end = 3.dp).width(82.dp).height(144.dp)
+                    .graphicsLayer { rotationZ = -8f }
+                    .shadow(16.dp, RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color(0xFF171A35)),
+                contentAlignment = Alignment.Center
+            ) {
+                Orb(Modifier.size(42.dp))
+                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 9.dp).width(28.dp).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = .28f)))
+            }
         }
     }
 }
 
 @Composable
 private fun PostCard(post: ExamplePost, details: (ExamplePost) -> Unit, toast: (String) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f))) {
+    Surface(Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("Exemplo local", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -551,7 +598,7 @@ private fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Boo
         if (saved.isEmpty() && !generated) item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(Icons.Rounded.FolderOpen, null, tint = Brand, modifier = Modifier.size(48.dp))
+                    Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(width = 112.dp, height = 104.dp))
                     Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
                     Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     OutlinedButton(onClick = home) { Text("Ver início") }
