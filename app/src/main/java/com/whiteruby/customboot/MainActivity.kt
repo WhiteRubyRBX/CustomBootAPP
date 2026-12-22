@@ -133,7 +133,12 @@ private fun CustomBootApp(
                 topBar = {
                     TopAppBar(
                         title = { Column {
-                            Text("CustomBoot", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            Text(if (tab == Tab.HOME) "CustomBoot" else when (tab) {
+                                Tab.CREATE -> "Criar animação"
+                                Tab.PROJECTS -> "Projetos"
+                                Tab.SETTINGS -> "Ajustes"
+                                else -> "CustomBoot"
+                            }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                             Text("PROTÓTIPO NATIVO", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.2.sp)
                         } },
@@ -168,7 +173,7 @@ private fun CustomBootApp(
                 ) { selected ->
                     when (selected) {
                         Tab.HOME -> HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it }, { tab = Tab.CREATE })
-                        Tab.CREATE -> CreateScreen(step, progress, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { message = it })
+                        Tab.CREATE -> CreateScreen(step, progress, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it })
                         Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, guest, signedIn,
                             { value -> theme = value; dark = value == "dark"; saveTheme(value) },
@@ -440,7 +445,7 @@ private fun PostDetails(post: ExamplePost, close: () -> Unit) {
 }
 
 @Composable
-private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, toast: (String) -> Unit) {
+private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, showError: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -461,7 +466,7 @@ private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate
                         Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
                         Text("Máximo de 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Button(onClick = pick, Modifier.fillMaxWidth()) { Text("Selecionar mídia") }
-                        OutlinedButton(onClick = { toast("Estado de erro demonstrativo.") }, Modifier.fillMaxWidth()) { Text("Ver estado de erro") }
+                        OutlinedButton(onClick = showError, Modifier.fillMaxWidth()) { Text("Ver estado de erro") }
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "Verificando duração, resolução e taxa de quadros.", true)
