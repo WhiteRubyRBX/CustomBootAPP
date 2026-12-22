@@ -338,7 +338,7 @@ private fun Mascot() {
 
 @Composable
 private fun HomeScreen(posts: SnapshotStateList<ExamplePost>, sortTop: Boolean, onSort: (Boolean) -> Unit, onDetails: (ExamplePost) -> Unit, toast: (String) -> Unit, onCreate: () -> Unit) {
-    val sorted = if (sortTop) posts.sortedByDescending { it.vote }.thenBy { it.order } else posts.sortedBy { it.order }
+    val sorted = if (sortTop) posts.sortedWith(compareByDescending<ExamplePost> { it.vote }.thenBy { it.order }) else posts.sortedBy { it.order }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Hero(onCreate) }
         item {
