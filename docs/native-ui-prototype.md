@@ -1,19 +1,23 @@
 # Native UI prototype
 
-## Scope
+## Source of truth
 
-The first native UI pass translates the supplied `CustomBoot-prototipo.html` into Kotlin and Jetpack Compose. It is intentionally a visual and interaction prototype.
+The visual and interaction reference is the user-supplied `CustomBoot-prototipo (3).html`. This is a native Jetpack Compose implementation, not an embedded WebView. The HTML's layout, color tokens, spacing, typography, component shapes, screen states, and motion are the design baseline. Android-native controls are adapted only where platform behavior requires it.
 
-Included screens and flows:
+## Included screens and flows
 
-- Four-page first-run introduction.
-- Simulated login, account creation, password recovery, and guest entry.
+- Four-page onboarding with horizontal paging, page indicator, skip action, and native transitions.
+- Simulated login, account creation, password recovery, email-sent state, and guest entry.
+- Mascot expression state: normal at rest; wide-eyed while the password field is focused and while login/Google entry is in progress.
 - Four-tab shell: Home, Create, Projects, and Settings.
-- Local example feed with sorting, votes, saving, and a details bottom sheet.
+- Local example feed with sorting, votes, saving, and detail presentation.
 - Create flow states: empty, analyzing, ready, generating, done, and error presentation.
 - Light/dark appearance, reduced-motion preference, and intro replay.
-- Snackbar feedback and native Compose transitions.
-- Local sample art for the orbital ring, waveform, and pulsing block previews.
+- Snackbar feedback and Compose transitions.
+
+## Mascot asset status
+
+The HTML contains two embedded WebP expressions. Their visual appearance and behavior were inspected. The current Kotlin branch includes native vector redraws for the normal and wide-eyed expressions so the UI compiles and the interaction can be reviewed. **These vector files are approximations, not the original embedded WebP files.** Replacing them with the exact original WebP assets remains an outstanding fidelity item; do not describe the mascot artwork as pixel-identical yet.
 
 ## Explicitly not implemented in this phase
 
@@ -28,10 +32,10 @@ The create flow uses sample values and timed UI-only progress. The sample filena
 
 ## Design and motion notes
 
-The implementation uses native Compose and Material 3 components, with the HTML prototype's indigo accent, rounded cards, compact spacing, dark preview stage, four-tab navigation, and screen structure. AnimatedContent is used for tab and intro changes; the preview motifs are drawn with Compose Canvas and infinite transitions.
+The current pass removes generic prototype labels, restores the HTML's indigo gradient hero and compact card treatment, and implements the onboarding pager and password/entry mascot states in Compose. The Android UI is structurally native; exact pixel parity with a browser is not guaranteed because typography metrics, text fields, insets, and rendering differ between platforms. Remaining work includes a full screen-by-screen visual comparison, exact mascot asset replacement, custom HTML-matched text fields/navigation/details transitions, and device screenshot review.
 
-The reduced-motion setting is persisted and disables the main tab transition and the animated preview loops. Further review is required to ensure every decorative animation and every transition honors it. The mascot in the supplied HTML/video is not yet integrated: the current intro and authentication screens use a temporary Compose mark. Replacing it with the original mascot asset is a visual follow-up.
+Reduced-motion behavior and all transitions still require a dedicated audit.
 
 ## Validation status
 
-This commit is source implementation only. A successful CI build and tests are required before describing it as compiled. The branch workflow was configured to include this branch, but no run result has been confirmed yet. It has not been installed or visually validated on a physical Xiaomi device.
+A successful CI build and tests are required before describing this revision as compiled. It has not yet been installed or visually validated on a physical Xiaomi device. The workflow is intended to run only for `pull_request` events.
