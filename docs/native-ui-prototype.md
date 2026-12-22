@@ -32,9 +32,17 @@ The create flow uses sample values and timed UI-only progress. The sample filena
 
 ## Design and motion notes
 
-The latest motion pass uses short, intentional transitions rather than applying one spring to every interaction: the mascot uses the HTML's 160 ms opacity / 380 ms overshooting scale behavior; tab changes use a restrained 26 px directional slide with a fade; auth headings use a short vertical fade/slide; and auth layout changes animate their size. The reduced-motion preference disables these transitions and the mascot float. The implementation uses Compose animation APIs, not a JavaScript motion dependency. Spring is used for interruptible, state-driven mascot scale; tween is used for fixed-duration opacity and navigation transitions. This follows the project motion requirements: movement communicates state, durations are consistent by interaction type, and decorative motion stops when reduced motion is enabled.
+The motion system combines Jetpack Compose transitions with Airbnb Lottie Compose 6.7.1 (Apache-2.0). The mascot preserves the HTML's 160 ms opacity / overshooting scale response and 3-second float using Compose state-driven animation. Tab changes use a restrained directional slide with fade; auth headings use a short vertical fade/slide; and auth layout changes animate their size. Lottie is reserved for expressive vector feedback: a continuously rotating segmented loader during the analysis state and a one-shot overshooting success mark on completion. The mascot's original WebP artwork remains untouched. Reduced motion replaces Lottie playback with static Compose indicators and also disables the mascot float and decorative transitions. Both Lottie files are bundled locally and do not require network access.
 
 The Android UI is structurally native; exact pixel parity with a browser is not guaranteed because typography metrics, text fields, insets, and rendering differ between platforms. Remaining work includes a full screen-by-screen visual comparison, custom HTML-matched text fields/navigation/details transitions, and device screenshot review.
+
+## Animation dependencies and assets
+
+- `com.airbnb.android:lottie-compose:6.7.1` (Apache-2.0) provides native vector animation playback in Compose.
+- `res/raw/boot_loader.json` is the looping segmented loader used during the analysis demonstration.
+- `res/raw/boot_success.json` is the one-shot success confirmation.
+- Compose remains responsible for navigation, mascot state, layout and simple transitions. Lottie is reserved for authored vector feedback.
+- Reduced motion uses static Compose fallbacks for both Lottie states.
 
 ## Validation status
 

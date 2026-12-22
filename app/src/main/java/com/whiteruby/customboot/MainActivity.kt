@@ -16,6 +16,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
@@ -656,7 +660,7 @@ private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate
                 }
                 Step.DONE -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
+                        MotionSuccessMark()
                         Text("Demonstração concluída", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.SemiBold)
                         Text("Arquivo fictício. Nada foi criado ou validado.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -679,11 +683,34 @@ private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate
     }
 }
 
+
+@Composable
+private fun MotionLoader() {
+    val reduced = LocalReduceMotion.current
+    if (reduced) CircularProgressIndicator(color = Brand, strokeWidth = 3.dp)
+    else {
+        val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.boot_loader))
+        LottieAnimation(composition = composition, iterations = LottieConstants.IterateForever,
+            modifier = Modifier.size(68.dp), contentScale = ContentScale.Fit)
+    }
+}
+
+@Composable
+private fun MotionSuccessMark() {
+    val reduced = LocalReduceMotion.current
+    if (reduced) Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
+    else {
+        val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.boot_success))
+        LottieAnimation(composition = composition, iterations = 1,
+            modifier = Modifier.size(72.dp), contentScale = ContentScale.Fit)
+    }
+}
+
 @Composable
 private fun StatePanel(title: String, description: String, loading: Boolean, retry: (() -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (loading) CircularProgressIndicator(color = Brand)
+            if (loading) MotionLoader()
             Text(title, fontWeight = FontWeight.Bold)
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             retry?.let { Button(onClick = it, Modifier.fillMaxWidth()) { Text("Escolher outro arquivo") } }
