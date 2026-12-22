@@ -17,7 +17,7 @@ The visual and interaction reference is the user-supplied `CustomBoot-prototipo 
 
 ## Mascot asset status
 
-The branch contains the user's original WebP assets `sticker_1797300513740.webp` (normal) and `sticker_1797300518756.webp` (wide-eyed). They are referenced from `drawable-nodpi` without re-encoding. Visual inspection confirms both source WebPs have their backgrounds baked into the pixels; Compose transparency settings cannot remove them. Background removal is still pending so the original art can be segmented into transparent WebP assets without damaging the orange scarf/character outline. The old approximate vector drawings were removed. Compose reproduces the HTML frame (176 × 164 dp), `ContentScale.Fit`, bottom alignment, overlapping layers, 3-second vertical float, 160 ms opacity crossfade, and a spring scale response with its transform origin at the bottom center. The wide-eyed image is shown while the password field is focused and while the simulated sign-in is in progress.
+The supplied HTML contains both transparent WebP data URIs (M1 normal and M2 wide-eyed). Their decoded source dimensions are 360 × 332 RGBA and 454 × 480 RGBA respectively, each with a real alpha channel. The current drawable assets in this branch have not yet been replaced with those extracted payloads; this transfer is pending. The Compose mascot keeps the existing 3-second float, 160 ms crossfade, and spring expression response. The wide-eyed expression is shown while the password field is focused and during simulated sign-in.
 
 ## Explicitly not implemented in this phase
 
@@ -52,3 +52,12 @@ A successful CI build and tests are required before describing this revision as 
 ## Reference-library compatibility decisions
 
 The current `skills.md` is normative: its web/React/CSS references (Motion for JavaScript, Anime.js, Motion Canvas, Manim, Two.js, Konva, TweenJS, Shifty, Ola, React Bits, Magic UI, Aceternity UI, Motion Primitives and similar catalogs) are research sources, not Android runtime dependencies. They are not copied into the APK because they target browsers, JavaScript, Python, or video production. Their applicable motion principles are translated into Compose. Lottie Compose is the currently adopted external Android animation runtime; Compose owns state-driven transitions, paging, stagger, accessibility, and reduced-motion behavior. Dependencies are added only when a concrete native use case and maintenance/license/size trade-off are justified.
+
+
+## Login visual refresh and system appearance
+
+The login screen has a layered, theme-aware Material 3 composition with dynamic wallpaper-derived colors on Android 12+ when Appearance is set to System, tonal surfaces, restrained outline/elevation, icon-led fields, stronger typographic hierarchy, and a vertical staggered entrance. Reduced motion bypasses the sequence. Authentication and Google sign-in remain demonstrations.
+
+## Home detail motion
+
+Selecting a sample preview opens the detail sheet with a 480 ms scale-up on the preview and a top-to-bottom reveal. Text and metadata use 360 ms transitions with a 120 ms initial delay plus 60 ms per subsequent element. Reduced motion presents the final state immediately.

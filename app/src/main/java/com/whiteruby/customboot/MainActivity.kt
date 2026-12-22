@@ -1,6 +1,7 @@
 package com.whiteruby.customboot
 
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
@@ -16,6 +17,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -111,7 +114,10 @@ private fun CustomBootApp(
             ExamplePost(3, "Bloco pulsante", 2, 3, 30, "720 × 1600", 3)
         )
     }
-    val scheme = if (dark) darkColorScheme(
+    val systemContext = androidx.compose.ui.platform.LocalContext.current
+    val scheme = if (theme == "system" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (dark) dynamicDarkColorScheme(systemContext) else dynamicLightColorScheme(systemContext)
+    } else if (dark) darkColorScheme(
         primary = Color(0xFF9AA2FF), onPrimary = Color(0xFF10133C), secondary = Mint,
         background = CanvasDark, surface = SurfaceDark, onSurface = Color(0xFFECEEF2),
         onBackground = Color(0xFFECEEF2), surfaceVariant = Color(0xFF282C52),
@@ -383,86 +389,163 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
     var busy by remember { mutableStateOf(false) }
     var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).animateContentSize(tween(260, easing = FastOutSlowInEasing)).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(20.dp))
-        Mascot(wow = passwordFocused || busy)
-        Spacer(Modifier.height(18.dp))
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                if (reduced) EnterTransition.None togetherWith ExitTransition.None
-                else (fadeIn(tween(180)) + slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it / 7 }) togetherWith
-                    (fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 9 })
-            },
-            label = "auth-heading"
-        ) { target ->
-            Text(when (target) {
-                AuthPage.LOGIN -> "Que bom te ver!"
-                AuthPage.SIGNUP -> "Criar conta"
-                AuthPage.FORGOT -> "Esqueceu a senha?"
-                AuthPage.SENT -> "Confira o seu e-mail"
-            }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(7.dp))
-        Text(when (page) {
-            AuthPage.LOGIN -> "Entre para salvar as suas animações."
-            AuthPage.SIGNUP -> "Leva menos de um minuto."
-            AuthPage.FORGOT -> "Informe o seu e-mail para receber o link de recuperação."
-            AuthPage.SENT -> "Se houver uma conta com esse endereço, o link vai chegar em instantes. (Simulação: nada foi enviado.)"
-        }, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(24.dp))
-        if (page == AuthPage.SIGNUP) {
-            OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth(), label = { Text("Nome ou apelido") }, singleLine = true)
-            Spacer(Modifier.height(10.dp))
-        }
-        if (page != AuthPage.SENT) {
-            OutlinedTextField(email, { email = it; error = "" }, Modifier.fillMaxWidth(), label = { Text("E-mail") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-        }
-        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(password, { password = it; error = "" }, Modifier.fillMaxWidth().onFocusChanged { passwordFocused = it.isFocused },
-                label = { Text(if (page == AuthPage.SIGNUP) "Senha (mínimo 8 caracteres)" else "Senha") },
-                singleLine = true, visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) "Ocultar" else "Mostrar") } })
-        }
-        if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.FORGOT) }, Modifier.align(Alignment.End)) { Text("Esqueci a senha") }
-        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(10.dp))
-        Button(onClick = {
-            error = when {
-                page == AuthPage.SENT -> ""
-                page == AuthPage.SIGNUP && name.isBlank() -> "Informe um nome ou apelido."
-                page != AuthPage.SENT && !email.matches(Regex("^\\S+@\\S+\\.\\S+$")) -> "Digite um e-mail válido."
-                page == AuthPage.LOGIN && password.isBlank() -> "Digite a senha."
-                page == AuthPage.SIGNUP && password.length < 8 -> "A senha precisa de pelo menos 8 caracteres."
-                else -> ""
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .68f),
+        MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background
+    )))) {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AuthReveal(page, 0, reduced) {
+                Surface(shape = RoundedCornerShape(99.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .78f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
+                    Row(Modifier.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("CUSTOMBOOT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                    }
+                }
             }
-            if (error.isEmpty()) when (page) {
-                AuthPage.FORGOT -> changePage(AuthPage.SENT)
-                AuthPage.SENT -> changePage(AuthPage.LOGIN)
-                else -> busy = true
+            AuthReveal(page, 1, reduced) { Mascot(wow = passwordFocused || busy) }
+            Spacer(Modifier.height(8.dp))
+            AuthReveal(page, 2, reduced) {
+                AnimatedContent(targetState = page, transitionSpec = {
+                    if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                    else (fadeIn(tween(180)) + slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it / 7 }) togetherWith
+                        (fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 9 })
+                }, label = "auth-heading") { target ->
+                    Text(when (target) {
+                        AuthPage.LOGIN -> "Que bom te ver!"
+                        AuthPage.SIGNUP -> "Sua próxima criação começa aqui."
+                        AuthPage.FORGOT -> "Vamos recuperar o acesso."
+                        AuthPage.SENT -> "Confira o seu e-mail"
+                    }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center, lineHeight = 31.sp)
+                }
             }
-        }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-            else Text(when (page) { AuthPage.LOGIN -> "Entrar"; AuthPage.SIGNUP -> "Criar conta"; AuthPage.FORGOT -> "Enviar link"; AuthPage.SENT -> "Voltar ao login" }, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            AuthReveal(page, 3, reduced) {
+                Text(when (page) {
+                    AuthPage.LOGIN -> "Entre para guardar seus projetos e continuar de onde parou."
+                    AuthPage.SIGNUP -> "Crie sua conta para manter suas animações organizadas."
+                    AuthPage.FORGOT -> "Informe o endereço associado à sua conta."
+                    AuthPage.SENT -> "Se houver uma conta com esse endereço, as instruções aparecerão em instantes. (Demonstração: nada foi enviado.)"
+                }, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 330.dp))
+            }
+            Spacer(Modifier.height(22.dp))
+            AuthReveal(page, 4, reduced) {
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f), tonalElevation = 3.dp,
+                    shadowElevation = 8.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .58f))) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (page == AuthPage.SIGNUP) OutlinedTextField(name, { name = it; error = "" },
+                            Modifier.fillMaxWidth(), label = { Text("Nome ou apelido") }, singleLine = true,
+                            shape = RoundedCornerShape(16.dp))
+                        if (page != AuthPage.SENT) OutlinedTextField(email, { email = it; error = "" },
+                            Modifier.fillMaxWidth(), label = { Text("E-mail") }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Rounded.MailOutline, null) })
+                        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) OutlinedTextField(
+                            password, { password = it; error = "" },
+                            Modifier.fillMaxWidth().onFocusChanged { passwordFocused = it.isFocused },
+                            label = { Text(if (page == AuthPage.SIGNUP) "Senha (mínimo 8 caracteres)" else "Senha") },
+                            singleLine = true,
+                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                            leadingIcon = { Icon(Icons.Rounded.Lock, null) },
+                            trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) {
+                                Text(if (showPassword) "Ocultar" else "Mostrar")
+                            } }, shape = RoundedCornerShape(16.dp))
+                        if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.FORGOT) },
+                            Modifier.align(Alignment.End)) { Text("Esqueci a senha") }
+                        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = {
+                            error = when {
+                                page == AuthPage.SENT -> ""
+                                page == AuthPage.SIGNUP && name.isBlank() -> "Informe um nome ou apelido."
+                                page != AuthPage.SENT && !email.matches(Regex("^\\S+@\\S+\\.\\S+$")) -> "Digite um e-mail válido."
+                                page == AuthPage.LOGIN && password.isBlank() -> "Digite a senha."
+                                page == AuthPage.SIGNUP && password.length < 8 -> "A senha precisa de pelo menos 8 caracteres."
+                                else -> ""
+                            }
+                            if (error.isEmpty()) when (page) {
+                                AuthPage.FORGOT -> changePage(AuthPage.SENT)
+                                AuthPage.SENT -> changePage(AuthPage.LOGIN)
+                                else -> busy = true
+                            }
+                        }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
+                            shape = RoundedCornerShape(17.dp)) {
+                            if (busy) CircularProgressIndicator(Modifier.size(20.dp),
+                                color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                            else {
+                                Text(when (page) {
+                                    AuthPage.LOGIN -> "Entrar"
+                                    AuthPage.SIGNUP -> "Criar conta"
+                                    AuthPage.FORGOT -> "Enviar instruções"
+                                    AuthPage.SENT -> "Voltar ao login"
+                                }, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Rounded.ArrowForward, null, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                HorizontalDivider(Modifier.weight(1f))
+                                Text("  ou  ", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium)
+                                HorizontalDivider(Modifier.weight(1f))
+                            }
+                            OutlinedButton(onClick = { busy = true }, Modifier.fillMaxWidth().height(52.dp),
+                                shape = RoundedCornerShape(17.dp)) {
+                                Text("G", color = Color(0xFF4285F4), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(9.dp))
+                                Text("Continuar com Google", fontWeight = FontWeight.SemiBold)
+                            }
+                            TextButton(onClick = { onEnter(true) }, Modifier.fillMaxWidth()) { Text("Continuar sem conta") }
+                            Text("Protótipo: não use uma senha real.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+            AuthReveal(page, 5, reduced) {
+                if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.SIGNUP) }) {
+                    Text("Ainda não tem conta? Criar agora")
+                } else if (page == AuthPage.SIGNUP) TextButton(onClick = { changePage(AuthPage.LOGIN) }) {
+                    Text("Já tenho conta")
+                } else if (page == AuthPage.FORGOT) TextButton(onClick = { changePage(AuthPage.LOGIN) }) {
+                    Text("Voltar ao login")
+                }
+            }
+            Spacer(Modifier.height(14.dp))
         }
-        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                HorizontalDivider(Modifier.weight(1f))
-                Text("  ou  ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                HorizontalDivider(Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = { busy = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
-                Text("G", color = Color(0xFF4285F4), fontSize = 22.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Text("Continuar com Google")
-            }
-            TextButton(onClick = { onEnter(true) }) { Text("Continuar sem conta") }
-            Text("Protótipo: não digite uma senha de verdade.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.SIGNUP) }) { Text("Criar uma conta") }
-            else TextButton(onClick = { changePage(AuthPage.LOGIN) }) { Text("Já tenho conta") }
-        } else if (page == AuthPage.FORGOT) TextButton(onClick = { changePage(AuthPage.LOGIN) }) { Text("Voltar ao login") }
     }
+}
+
+@Composable
+private fun AuthReveal(page: AuthPage, index: Int, reduced: Boolean, content: @Composable () -> Unit) {
+    var shown by remember(page) { mutableStateOf(false) }
+    LaunchedEffect(page, reduced, index) {
+        shown = false
+        if (reduced) shown = true else { delay(index * 62L); shown = true }
+    }
+    val alpha by animateFloatAsState(if (shown || reduced) 1f else 0f,
+        animationSpec = if (reduced) snap() else tween(360, easing = LinearOutSlowInEasing),
+        label = "auth-reveal-alpha-$index")
+    val offset by animateDpAsState(if (shown || reduced) 0.dp else 15.dp,
+        animationSpec = if (reduced) snap() else tween(420, easing = FastOutSlowInEasing),
+        label = "auth-reveal-offset-$index")
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Box(Modifier.graphicsLayer {
+        this.alpha = alpha
+        translationY = with(density) { offset.toPx() }
+    }) { content() }
 }
 
 @Composable
@@ -665,19 +748,59 @@ private fun Pulse() {
 
 @Composable
 private fun PostDetails(post: ExamplePost, close: () -> Unit) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Detalhes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            TextButton(onClick = close) { Text("Voltar") }
-        }
-        Preview(post.art, Modifier.fillMaxWidth().height(220.dp))
-        Text(post.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Exemplo local · " + post.seconds + " s · " + post.fps + " FPS", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        DetailLine("Resolução", post.resolution)
-        DetailLine("Quadros", post.frames.toString())
-        DetailLine("Pastas partN", post.folders.toString())
-        Text("Dados ilustrativos, não extraídos de um arquivo .mrc.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+    val reduced = LocalReduceMotion.current
+    val heroScale = remember(post.id) { Animatable(.82f) }
+    LaunchedEffect(post.id, reduced) {
+        if (reduced) heroScale.snapTo(1f)
+        else heroScale.animateTo(1f, tween(480, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
     }
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        DetailEntrance(0, reduced) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("Detalhes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                TextButton(onClick = close) { Text("Voltar") }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(220.dp).graphicsLayer {
+            scaleX = heroScale.value
+            scaleY = heroScale.value
+            alpha = (.82f + heroScale.value * .18f).coerceIn(0f, 1f)
+            transformOrigin = TransformOrigin(.5f, .5f)
+        }) { Preview(post.art, Modifier.fillMaxSize()) }
+        DetailEntrance(1, reduced) { Text(post.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+        DetailEntrance(2, reduced) {
+            Text("Exemplo local · " + post.seconds + " s · " + post.fps + " FPS", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        DetailEntrance(3, reduced) { DetailLine("Resolução", post.resolution) }
+        DetailEntrance(4, reduced) { DetailLine("Quadros", post.frames.toString()) }
+        DetailEntrance(5, reduced) { DetailLine("Pastas partN", post.folders.toString()) }
+        DetailEntrance(6, reduced) {
+            Text("Dados ilustrativos, não extraídos de um arquivo .mrc.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun DetailEntrance(index: Int, reduced: Boolean, content: @Composable () -> Unit) {
+    var shown by remember(index) { mutableStateOf(false) }
+    LaunchedEffect(index, reduced) {
+        shown = false
+        if (reduced) shown = true else { delay(120L + index * 60L); shown = true }
+    }
+    val alpha by animateFloatAsState(if (shown || reduced) 1f else 0f,
+        animationSpec = if (reduced) snap() else tween(360, easing = LinearOutSlowInEasing),
+        label = "detail-alpha-$index")
+    val offset by animateDpAsState(if (shown || reduced) 0.dp else 20.dp,
+        animationSpec = if (reduced) snap() else tween(360, easing = FastOutSlowInEasing),
+        label = "detail-offset-$index")
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Box(Modifier.graphicsLayer {
+        this.alpha = alpha
+        translationY = with(density) { offset.toPx() }
+    }) { content() }
 }
 
 @Composable
