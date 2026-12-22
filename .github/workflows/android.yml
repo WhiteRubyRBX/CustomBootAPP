@@ -1,4 +1,4 @@
-name: Android build and tests
+name: Android build and tests # validate supported SDK package list
 on:
  push:
   branches: [main]
