@@ -1,7 +1,5 @@
 name: Android build and tests # validate supported SDK package list
 on:
- push:
-  branches: [main, first-version-review]
  pull_request:
  workflow_dispatch:
 permissions:
