@@ -79,7 +79,8 @@ class MainActivity : ComponentActivity() {
                 motionInitial = prefs.getBoolean("reduce_motion", false),
                 saveIntro = { prefs.edit().putBoolean("intro_seen", true).apply() },
                 saveTheme = { prefs.edit().putString("theme", it).apply() },
-                saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() }
+                saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() },
+                accountStore = LocalAccountStore(applicationContext)
             )
         }
     }
@@ -89,17 +90,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 internal fun CustomBootApp(
     introWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
-    saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit
+    saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit,
+    accountStore: LocalAccountStore
 ) {
     var theme by remember { mutableStateOf(themeInitial) }
     val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
     var firstIntro by remember { mutableStateOf(!introWasSeen) }
-    var auth by remember { mutableStateOf(!introWasSeen) }
+    var auth by remember { mutableStateOf(accountStore.current() == null) }
     var authPage by remember { mutableStateOf(AuthPage.LOGIN) }
-    var guest by remember { mutableStateOf(false) }
-    var signedIn by remember { mutableStateOf(false) }
+    var account by remember { mutableStateOf(accountStore.current()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf(Step.EMPTY) }
@@ -145,10 +146,9 @@ internal fun CustomBootApp(
             intro -> IntroScreen(reduceMotion) {
                 intro = false; saveIntro(); if (firstIntro) { auth = true; firstIntro = false }
             }
-            auth -> AuthScreen(authPage, { authPage = it }, { asGuest ->
-                guest = asGuest; signedIn = !asGuest; auth = false
-                message = if (asGuest) "Você está usando sem conta." else "Sessão de demonstração iniciada."
-            })
+            auth -> LocalAuthScreen(accountStore) { signedAccount ->
+                account = signedAccount; auth = false; message = "Bem-vindo, " + signedAccount.displayName + "."
+            }
             else -> {
                 Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -160,6 +160,7 @@ internal fun CustomBootApp(
                                 Tab.CREATE -> "Criar animação"
                                 Tab.PROJECTS -> "Projetos"
                                 Tab.SETTINGS -> "Ajustes"
+                                Tab.PROFILE -> "Perfil"
                                 else -> "CustomBoot"
                             }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                         } },
@@ -175,6 +176,7 @@ internal fun CustomBootApp(
                                 Tab.CREATE -> Icons.Rounded.Add
                                 Tab.PROJECTS -> Icons.Rounded.Folder
                                 Tab.SETTINGS -> Icons.Rounded.Settings
+                                Tab.PROFILE -> Icons.Rounded.Person
                             }
                             NavigationBarItem(tab == destination, { tab = destination }, icon = { Icon(icon, destination.title) }, label = { Text(destination.title) })
                         }
@@ -204,10 +206,15 @@ internal fun CustomBootApp(
                         Tab.HOME -> HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it }, { tab = Tab.CREATE })
                         Tab.CREATE -> CreateScreen(step, progress.value, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it })
                         Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
-                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, guest, signedIn,
+                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, false, account != null,
                             { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },
-                            { intro = true }, { authPage = AuthPage.LOGIN; auth = true; guest = false; signedIn = false })
+                            { intro = true }, { tab = Tab.PROFILE })
+                        Tab.PROFILE -> account?.let { current ->
+                            ProfileScreen(current, accountStore, { account = it }) {
+                                accountStore.logout(); account = null; authPage = AuthPage.LOGIN; auth = true; tab = Tab.HOME
+                            }
+                        } ?: run { auth = true; tab = Tab.HOME }
                     }
                 }
             }
