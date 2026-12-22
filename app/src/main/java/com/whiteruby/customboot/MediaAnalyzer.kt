@@ -40,7 +40,8 @@ object MediaAnalyzer {
    height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
    rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
   } finally { retriever.release() }
-  require(duration > 0 && width > 0 && height > 0) { "Vídeo sem duração ou dimensões válidas." }
+  require(duration in 1..15_000) { "A primeira versão aceita mídias com duração máxima de 15 segundos." }
+  require(width > 0 && height > 0) { "Vídeo sem dimensões válidas." }
   val sourceTimes = readVideoTimestamps(context, uri)
   val fps = sourceTimes.size * 1000.0 / duration
   val selected = if (fps <= 30.0) sourceTimes else sampleAtThirtyFps(sourceTimes, duration)
@@ -69,11 +70,13 @@ object MediaAnalyzer {
   val bytes = context.contentResolver.openInputStream(uri)?.use { input -> ByteArrayOutputStream().also { input.copyTo(it) }.toByteArray() } ?: error("Não foi possível abrir o GIF.")
   val movie = Movie.decodeStream(ByteArrayInputStream(bytes)) ?: error("GIF inválido ou não suportado.")
   val delays = GifTiming.frameDelays(bytes)
+  require(movie.width() > 0 && movie.height() > 0) { "Dimensões inválidas no GIF." }
   require(delays.isNotEmpty()) { "Não foi possível identificar os quadros e tempos do GIF." }
   val timestamps = mutableListOf<Long>()
   var cursor = 0L
   delays.forEach { delay -> timestamps.add(cursor); cursor += delay }
   val duration = cursor.coerceAtLeast(1)
+  require(duration <= 15_000) { "A primeira versão aceita mídias com duração máxima de 15 segundos." }
   val fps = delays.size * 1000.0 / duration
   val selected = if (fps <= 30.0) timestamps else sampleAtThirtyFps(timestamps, duration)
   return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected)

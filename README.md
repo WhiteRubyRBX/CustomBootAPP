@@ -12,6 +12,7 @@ Aplicativo Android nativo para converter vídeos e GIFs em arquivos MRC organiza
 - Compartilhamento do arquivo gerado.
 
 ## Regras
+- Duração máxima aceita nesta primeira versão: 15 segundos.
 - Cabeçalho de desc.txt: largura, altura e FPS.
 - Uma linha c 1 0 partN para cada pasta.
 - Máximo de 52 imagens por pasta, regra interna do CustomBootAPP.
