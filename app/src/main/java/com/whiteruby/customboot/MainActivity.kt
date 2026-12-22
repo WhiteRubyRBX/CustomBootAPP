@@ -1,151 +1,616 @@
 package com.whiteruby.customboot
-import android.net.Uri
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Collections
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
-private val Ink = Color(0xFF17191D)
-private val Muted = Color(0xFF777D87)
-private val CanvasColor = Color(0xFFF5F6F8)
-private val Accent = Color(0xFF5865F2)
+private val Brand = Color(0xFF5865F2)
+private val Mint = Color(0xFF5EE0C0)
+private val Orange = Color(0xFFFF8A5B)
+private val CanvasLight = Color(0xFFF5F6F8)
+private val CanvasDark = Color(0xFF0F1013)
+private val SurfaceDark = Color(0xFF191B20)
+
+private enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes") }
+private enum class Step { EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR }
+private enum class AuthPage { LOGIN, SIGNUP, FORGOT, SENT }
+
+private class ExamplePost(val id: Int, val title: String, val art: Int, val seconds: Int, val fps: Int, val resolution: String, val order: Int) {
+    var vote by mutableIntStateOf(0)
+    var saved by mutableStateOf(false)
+    val frames get() = seconds * fps
+    val folders get() = (frames + 51) / 52
+}
 
 class MainActivity : ComponentActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  setContent {
-   MaterialTheme(colorScheme = lightColorScheme(primary = Accent, onPrimary = Color.White, background = CanvasColor, surface = Color.White, onSurface = Ink)) {
-    var selectedUri by remember { mutableStateOf<Uri?>(null) }
-    var fileName by remember { mutableStateOf<String?>(null) }
-    var mediaInfo by remember { mutableStateOf<MediaInfo?>(null) }
-    var status by remember { mutableStateOf("Importe um vídeo ou GIF para começar.") }
-    var busy by remember { mutableStateOf(false) }
-    var output by remember { mutableStateOf<File?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-     if (uri != null) {
-      selectedUri = uri
-      runCatching { contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-      fileName = queryDisplayName(uri); busy = true; status = "Analisando mídia…"
-      lifecycleScope.launch {
-       try { mediaInfo = withContext(Dispatchers.IO) { MediaAnalyzer.analyze(this@MainActivity, uri) }; status = "Mídia analisada. Pronta para conversão." }
-       catch (e: Exception) { mediaInfo = null; status = e.message ?: "Não foi possível analisar o arquivo." }
-       finally { busy = false }
-      }
-     }
-    }
-    Scaffold(containerColor = CanvasColor, bottomBar = {
-     NavigationBar(containerColor = Color.White) {
-      NavigationBarItem(selected = true, onClick = {}, icon = { Icon(Icons.Rounded.Animation, null) }, label = { Text("Criar") })
-      NavigationBarItem(selected = false, onClick = {}, icon = { Icon(Icons.Rounded.Collections, null) }, label = { Text("Projetos") })
-      NavigationBarItem(selected = false, onClick = {}, icon = { Icon(Icons.Rounded.Settings, null) }, label = { Text("Ajustes") })
-     }
-    }) { padding ->
-     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-      item { Row(verticalAlignment = Alignment.CenterVertically) {
-       Column(Modifier.weight(1f)) {
-        Text("CUSTOM BOOT", style = MaterialTheme.typography.labelMedium, color = Accent, fontWeight = FontWeight.Bold)
-        Text("Sua inicialização.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Ink)
-       }
-       Box(Modifier.size(44.dp).background(Color(0xFFE8EAFE), CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Animation, null, tint = Accent) }
-      } }
-      item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-       Text("Crie uma boot animation", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-       Text("Transforme um vídeo ou GIF em uma animação de inicialização .mrc.", color = Muted, style = MaterialTheme.typography.bodyMedium)
-      } }
-      item { Surface(shape = RoundedCornerShape(24.dp), color = Color.White, tonalElevation = 1.dp) {
-       Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.VideoLibrary, null, tint = Accent); Spacer(Modifier.width(10.dp)); Text("Arquivo de origem", fontWeight = FontWeight.SemiBold) }
-        if (fileName == null) {
-         Box(Modifier.fillMaxWidth().height(145.dp).background(Color(0xFFF5F6FA), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-          Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-           Icon(Icons.Rounded.Add, null, tint = Accent, modifier = Modifier.size(32.dp))
-           Text("Selecione um vídeo ou GIF", fontWeight = FontWeight.SemiBold)
-           Text("MP4, GIF e outros formatos compatíveis", color = Muted, style = MaterialTheme.typography.bodySmall)
-          }
-         }
-        } else {
-         Text(fileName!!, fontWeight = FontWeight.SemiBold)
-         mediaInfo?.let { info ->
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-           Metric("Duração", "%.2f s".format(info.durationMs / 1000.0))
-           Metric("FPS", "%.2f → %d".format(info.sourceFps, info.outputFps))
-           Metric("Resolução", "${info.width} × ${info.height}")
-          }
-          Text("${info.frameCount} quadros · ${info.folderCount} pastas partN", color = Muted, style = MaterialTheme.typography.bodySmall)
-         }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("customboot-ui", MODE_PRIVATE)
+        setContent {
+            CustomBootApp(
+                introWasSeen = prefs.getBoolean("intro_seen", false),
+                themeInitial = prefs.getString("theme", "system") ?: "system",
+                motionInitial = prefs.getBoolean("reduce_motion", false),
+                saveIntro = { prefs.edit().putBoolean("intro_seen", true).apply() },
+                saveTheme = { prefs.edit().putString("theme", it).apply() },
+                saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() }
+            )
         }
-        Button(onClick = { picker.launch(arrayOf("video/*", "image/gif")) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-         Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(if (fileName == null) "Escolher arquivo" else "Trocar arquivo")
-        }
-       }
-      } }
-      item { Surface(shape = RoundedCornerShape(24.dp), color = Color.White) {
-       Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        Text("Configuração automática", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-        InfoLine("FPS de saída", "Original até 30 FPS; acima disso, limitado a 30.")
-        InfoLine("Organização", "Até 52 imagens em cada pasta partN.")
-        InfoLine("Qualidade", "PNG reprocessado sem perdas visuais.")
-        InfoLine("Estrutura", "ZIP .mrc com desc.txt e pastas sequenciais.")
-       }
-      } }
-      item { Button(enabled = selectedUri != null && mediaInfo != null && !busy, onClick = {
-       val uri = selectedUri ?: return@Button
-       val info = mediaInfo ?: return@Button
-       busy = true; status = "Gerando quadros e montando o .mrc…"
-       lifecycleScope.launch {
-        try { output = withContext(Dispatchers.IO) { MrcGenerator.generate(this@MainActivity, uri, cacheDir, info) }; status = "Arquivo criado e validado: ${output!!.name}" }
-        catch (e: Exception) { status = e.message ?: "Falha ao gerar o arquivo." }
-        finally { busy = false }
-       }
-      }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-       if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp) else Text("Gerar arquivo .MRC", fontWeight = FontWeight.Bold)
-      } }
-      item { Surface(color = Color(0xFFEDEFFE), shape = RoundedCornerShape(16.dp)) {
-       Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(if (output != null) "Pronto para exportar" else "Status", color = Accent, fontWeight = FontWeight.Bold)
-        Text(status, color = Ink, style = MaterialTheme.typography.bodyMedium)
-        output?.let { file -> TextButton(onClick = { shareFile(file) }) { Text("Compartilhar .mrc") } }
-       }
-      } }
-      item { Text("A aplicação no Theme Manager e o acesso à pasta do sistema ainda exigem validação específica por versão. Esta versão gera o arquivo, mas não altera a animação instalada.", color = Muted, style = MaterialTheme.typography.bodySmall) }
-     }
     }
-   }
-  }
- }
- private fun queryDisplayName(uri: Uri): String {
-  contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) return it.getString(0) ?: "Mídia selecionada" }
-  return uri.lastPathSegment ?: "Mídia selecionada"
- }
- private fun shareFile(file: File) {
-  val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.provider", file)
-  val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "application/zip"; putExtra(android.content.Intent.EXTRA_STREAM, uri); addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-  startActivity(android.content.Intent.createChooser(intent, "Exportar boot animation"))
- }
 }
-@Composable private fun Metric(label: String, value: String) { Column { Text(label, color = Muted, style = MaterialTheme.typography.labelSmall); Text(value, fontWeight = FontWeight.SemiBold) } }
-@Composable private fun InfoLine(label: String, value: String) { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(label, color = Muted, style = MaterialTheme.typography.bodySmall); Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium) } }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CustomBootApp(
+    introWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
+    saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit
+) {
+    var theme by remember { mutableStateOf(themeInitial) }
+    var dark by remember { mutableStateOf(themeInitial == "dark") }
+    var reduceMotion by remember { mutableStateOf(motionInitial) }
+    var intro by remember { mutableStateOf(!introWasSeen) }
+    var auth by remember { mutableStateOf(!introWasSeen) }
+    var authPage by remember { mutableStateOf(AuthPage.LOGIN) }
+    var guest by remember { mutableStateOf(false) }
+    var signedIn by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(Tab.HOME) }
+    var sortTop by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(Step.EMPTY) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    var generated by remember { mutableStateOf(false) }
+    var details by remember { mutableStateOf<ExamplePost?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val posts = remember {
+        mutableStateListOf(
+            ExamplePost(1, "Anel orbital", 0, 4, 30, "1080 × 2400", 1),
+            ExamplePost(2, "Ondas verdes", 1, 6, 24, "1080 × 2400", 2),
+            ExamplePost(3, "Bloco pulsante", 2, 3, 30, "720 × 1600", 3)
+        )
+    }
+    val scheme = if (dark) darkColorScheme(
+        primary = Color(0xFF9AA2FF), onPrimary = Color(0xFF10133C), secondary = Mint,
+        background = CanvasDark, surface = SurfaceDark, onSurface = Color(0xFFECEEF2),
+        onBackground = Color(0xFFECEEF2), surfaceVariant = Color(0xFF282C52),
+        onSurfaceVariant = Color(0xFFC7CCFF), outline = Color(0xFF454955), error = Color(0xFFFFB4AB)
+    ) else lightColorScheme(primary = Brand, onPrimary = Color.White, secondary = Color(0xFF278D78),
+        background = CanvasLight, surface = Color.White, onSurface = Color(0xFF17191D),
+        onBackground = Color(0xFF17191D), surfaceVariant = Color(0xFFECEEFE),
+        onSurfaceVariant = Color(0xFF626873), outline = Color(0xFFE1E4EA))
+    MaterialTheme(colorScheme = scheme) {
+        val snackbar = remember { SnackbarHostState() }
+        LaunchedEffect(message) {
+            message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); message = null }
+        }
+        LaunchedEffect(step) {
+            if (step == Step.ANALYZING) { delay(900); step = Step.READY }
+            if (step == Step.GENERATING) {
+                progress = 0f
+                repeat(30) { delay(65); progress = (it + 1) / 30f }
+                step = Step.DONE
+                generated = true
+            }
+        }
+        when {
+            intro -> IntroScreen(reduceMotion) {
+                intro = false; saveIntro(); auth = true
+            }
+            auth -> AuthScreen(authPage, { authPage = it }, { asGuest ->
+                guest = asGuest; signedIn = !asGuest; auth = false
+                message = if (asGuest) "Você está usando sem conta." else "Sessão de demonstração iniciada."
+            })
+            else -> Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                snackbarHost = { SnackbarHost(snackbar) },
+                topBar = {
+                    TopAppBar(
+                        title = { Column {
+                            Text("CustomBoot", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            Text("PROTÓTIPO NATIVO", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.2.sp)
+                        } },
+                        actions = { Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
+                            Text("UI", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                        }; Spacer(Modifier.width(16.dp)) },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                    )
+                },
+                bottomBar = {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        Tab.entries.forEach { destination ->
+                            val icon = when (destination) {
+                                Tab.HOME -> Icons.Rounded.Home
+                                Tab.CREATE -> Icons.Rounded.Add
+                                Tab.PROJECTS -> Icons.Rounded.Folder
+                                Tab.SETTINGS -> Icons.Rounded.Settings
+                            }
+                            NavigationBarItem(tab == destination, { tab = destination }, icon = { Icon(icon, destination.title) }, label = { Text(destination.title) })
+                        }
+                    }
+                }
+            ) { padding ->
+                AnimatedContent(
+                    targetState = tab, modifier = Modifier.fillMaxSize().padding(padding),
+                    transitionSpec = {
+                        if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
+                        else (slideInHorizontally(tween(360)) { it / 5 } + fadeIn(tween(260))) togetherWith
+                            (slideOutHorizontally(tween(300)) { -it / 7 } + fadeOut(tween(220)))
+                    }, label = "tab-motion"
+                ) { selected ->
+                    when (selected) {
+                        Tab.HOME -> HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it }, { tab = Tab.CREATE })
+                        Tab.CREATE -> CreateScreen(step, progress, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { message = it })
+                        Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
+                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, guest, signedIn,
+                            { value -> theme = value; dark = value == "dark"; saveTheme(value) },
+                            { value -> reduceMotion = value; saveMotion(value) },
+                            { intro = true }, { authPage = AuthPage.LOGIN; auth = true; guest = false; signedIn = false })
+                    }
+                }
+            }
+            details?.let { post ->
+                ModalBottomSheet(onDismissRequest = { details = null }) {
+                    PostDetails(post) { details = null }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
+    var page by remember { mutableIntStateOf(0) }
+    val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
+    val descriptions = listOf(
+        "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
+        "Vídeo ou GIF de até 15 segundos. O app analisa duração, FPS e resolução.",
+        "Até 30 FPS, com os quadros organizados em pastas de até 52 imagens.",
+        "Antes de aplicar, você confirma e um backup da animação original é feito. A compatibilidade varia entre aparelhos."
+    )
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) { Text("Pular") }
+        Spacer(Modifier.weight(1f))
+        AnimatedContent(page, label = "intro-content") { current ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                IntroArt(current)
+                Spacer(Modifier.height(30.dp))
+                Text(titles[current], style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
+                Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            repeat(4) { index ->
+                val width by animateDpAsState(if (page == index) 24.dp else 7.dp, animationSpec = spring(), label = "intro-indicator")
+                Box(Modifier.width(width).height(7.dp).clip(CircleShape).background(if (page == index) Brand else MaterialTheme.colorScheme.outlineVariant))
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Button(onClick = { if (page == 3) onFinish() else page++ }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
+            Text(if (page == 3) "Começar" else "Próximo", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun IntroArt(page: Int) {
+    Box(Modifier.size(184.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+        when (page) {
+            0 -> Text("✦", fontSize = 90.sp, color = Brand)
+            1 -> Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(90.dp))
+            2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(4) { col -> Box(Modifier.size(23.dp).clip(RoundedCornerShape(6.dp)).background(if (row + col < 4) Brand else Brand.copy(alpha = .28f))) }
+                } }
+            }
+            else -> Icon(Icons.Rounded.Shield, null, tint = Brand, modifier = Modifier.size(94.dp))
+        }
+    }
+}
+
+@Composable
+private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: (Boolean) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        TextButton(onClick = { onEnter(true) }, modifier = Modifier.align(Alignment.End)) { Text("Continuar sem conta") }
+        Spacer(Modifier.height(20.dp))
+        Mascot()
+        Spacer(Modifier.height(18.dp))
+        Text(when (page) {
+            AuthPage.LOGIN -> "Que bom te ver!"
+            AuthPage.SIGNUP -> "Criar conta"
+            AuthPage.FORGOT -> "Esqueceu a senha?"
+            AuthPage.SENT -> "Confira o seu e-mail"
+        }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(7.dp))
+        Text(when (page) {
+            AuthPage.LOGIN -> "Entre para salvar as suas animações."
+            AuthPage.SIGNUP -> "Leva menos de um minuto."
+            AuthPage.FORGOT -> "Informe o seu e-mail para receber o link de recuperação."
+            AuthPage.SENT -> "Se houver uma conta com esse endereço, o link vai chegar em instantes. (Simulação: nada foi enviado.)"
+        }, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp))
+        if (page == AuthPage.SIGNUP) {
+            OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth(), label = { Text("Nome ou apelido") }, singleLine = true)
+            Spacer(Modifier.height(10.dp))
+        }
+        if (page != AuthPage.SENT) {
+            OutlinedTextField(email, { email = it; error = "" }, Modifier.fillMaxWidth(), label = { Text("E-mail") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+        }
+        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(password, { password = it; error = "" }, Modifier.fillMaxWidth(),
+                label = { Text(if (page == AuthPage.SIGNUP) "Senha (mínimo 8 caracteres)" else "Senha") },
+                singleLine = true, visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) "Ocultar" else "Mostrar") } })
+        }
+        if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.FORGOT) }, Modifier.align(Alignment.End)) { Text("Esqueci a senha") }
+        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = {
+            error = when {
+                page == AuthPage.SENT -> ""
+                page == AuthPage.SIGNUP && name.isBlank() -> "Informe um nome ou apelido."
+                page != AuthPage.SENT && !email.matches(Regex("^\\S+@\\S+\\.\\S+$")) -> "Digite um e-mail válido."
+                page == AuthPage.LOGIN && password.isBlank() -> "Digite a senha."
+                page == AuthPage.SIGNUP && password.length < 8 -> "A senha precisa de pelo menos 8 caracteres."
+                else -> ""
+            }
+            if (error.isEmpty()) when (page) {
+                AuthPage.FORGOT -> changePage(AuthPage.SENT)
+                AuthPage.SENT -> changePage(AuthPage.LOGIN)
+                else -> busy = true
+            }
+        }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
+            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+            else Text(when (page) { AuthPage.LOGIN -> "Entrar"; AuthPage.SIGNUP -> "Criar conta"; AuthPage.FORGOT -> "Enviar link"; AuthPage.SENT -> "Voltar ao login" }, fontWeight = FontWeight.Bold)
+        }
+        if (page == AuthPage.LOGIN || page == AuthPage.SIGNUP) {
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HorizontalDivider(Modifier.weight(1f))
+                Text("  ou  ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalDivider(Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = { busy = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                Icon(Icons.Rounded.AccountCircle, null); Spacer(Modifier.width(8.dp)); Text("Continuar com Google")
+            }
+            TextButton(onClick = { onEnter(true) }) { Text("Continuar sem conta") }
+            Text("Protótipo: não digite uma senha de verdade.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            if (page == AuthPage.LOGIN) TextButton(onClick = { changePage(AuthPage.SIGNUP) }) { Text("Criar uma conta") }
+            else TextButton(onClick = { changePage(AuthPage.LOGIN) }) { Text("Já tenho conta") }
+        } else if (page == AuthPage.FORGOT) TextButton(onClick = { changePage(AuthPage.LOGIN) }) { Text("Voltar ao login") }
+    }
+}
+
+@Composable
+private fun Mascot() {
+    Box(Modifier.size(112.dp).clip(RoundedCornerShape(32.dp)).background(Color(0xFFFFE9E0)), contentAlignment = Alignment.Center) {
+        Text("✦", fontSize = 72.sp, fontWeight = FontWeight.Black, color = Orange)
+    }
+}
+
+@Composable
+private fun HomeScreen(posts: SnapshotStateList<ExamplePost>, sortTop: Boolean, onSort: (Boolean) -> Unit, onDetails: (ExamplePost) -> Unit, toast: (String) -> Unit, onCreate: () -> Unit) {
+    val sorted = if (sortTop) posts.sortedByDescending { it.vote }.thenBy { it.order } else posts.sortedBy { it.order }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Hero(onCreate) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!sortTop, { onSort(false) }, label = { Text("Recentes") })
+                FilterChip(sortTop, { onSort(true) }, label = { Text("Mais votadas") })
+            }
+        }
+        items(sorted, key = { it.id }) { PostCard(it, onDetails, toast) }
+        item { Text("Exemplos locais. Feed, votos e publicações não usam servidor nesta versão.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
+    }
+}
+
+@Composable
+private fun Hero(onCreate: () -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Color(0xFF20244A)) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Sua inicialização, do seu jeito", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                FilledTonalButton(onClick = onCreate, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White, contentColor = Brand)) {
+                    Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text("Criar animação")
+                }
+            }
+            Box(Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF30386D)), contentAlignment = Alignment.Center) { Orb(Modifier.size(42.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun PostCard(post: ExamplePost, details: (ExamplePost) -> Unit, toast: (String) -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f))) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("Exemplo local", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Preview(post.art, Modifier.fillMaxWidth().height(174.dp).clickable { details(post) })
+            Text(post.seconds.toString() + " s · " + post.fps + " FPS · " + post.resolution, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) { Icon(Icons.Rounded.ThumbUp, null, tint = if (post.vote == 1) Brand else MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Text(post.vote.toString(), fontWeight = FontWeight.Bold)
+                        IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) { Icon(Icons.Rounded.ThumbDown, null, tint = if (post.vote == -1) Brand else MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+                FilledTonalButton(onClick = { details(post) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Icon(Icons.Rounded.Info, null, Modifier.size(17.dp)); Spacer(Modifier.width(4.dp)); Text("Detalhes") }
+                FilledTonalButton(onClick = { post.saved = !post.saved; toast(if (post.saved) "Salvo em Projetos" else "Removido de Projetos") }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, Modifier.size(17.dp)); Spacer(Modifier.width(4.dp)); Text(if (post.saved) "Salvo" else "Salvar")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Preview(style: Int, modifier: Modifier = Modifier) {
+    Box(modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF08090C)), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(96.dp).height(156.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF11131A)), contentAlignment = Alignment.Center) {
+            when (style) { 0 -> Orb(Modifier.size(46.dp)); 1 -> Waves(); else -> Pulse() }
+        }
+    }
+}
+
+@Composable
+private fun Orb(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "orb")
+    val angle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "angle")
+    Canvas(modifier) {
+        drawArc(Color(0xFF2B2F55), 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
+        drawArc(Color(0xFF8D96FF), angle, 86f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+@Composable
+private fun Waves() {
+    val transition = rememberInfiniteTransition(label = "waves")
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(7) { index ->
+            val scale by transition.animateFloat(.35f, 1f, infiniteRepeatable(tween(700, delayMillis = index * 75), RepeatMode.Reverse), label = "wave-" + index)
+            Box(Modifier.width(6.dp).height(48.dp).scale(1f, scale).clip(CircleShape).background(Mint))
+        }
+    }
+}
+
+@Composable
+private fun Pulse() {
+    val transition = rememberInfiniteTransition(label = "pulse")
+    val scale by transition.animateFloat(1f, .72f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "pulse-scale")
+    Box(Modifier.size(52.dp).scale(scale).clip(RoundedCornerShape(14.dp)).background(Orange))
+}
+
+@Composable
+private fun PostDetails(post: ExamplePost, close: () -> Unit) {
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Detalhes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            TextButton(onClick = close) { Text("Voltar") }
+        }
+        Preview(post.art, Modifier.fillMaxWidth().height(220.dp))
+        Text(post.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Exemplo local · " + post.seconds + " s · " + post.fps + " FPS", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DetailLine("Resolução", post.resolution)
+        DetailLine("Quadros", post.frames.toString())
+        DetailLine("Pastas partN", post.folders.toString())
+        Text("Dados ilustrativos, não extraídos de um arquivo .mrc.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, toast: (String) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
+                    val active = index <= when (step) { Step.EMPTY, Step.ANALYZING, Step.ERROR -> 0; Step.READY, Step.GENERATING -> 1; Step.DONE -> 2 }
+                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(12.dp), color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(label, Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+        }
+        item {
+            when (step) {
+                Step.EMPTY -> Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(Icons.Rounded.Add, null, tint = Brand, modifier = Modifier.size(38.dp))
+                        Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
+                        Text("Máximo de 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = pick, Modifier.fillMaxWidth()) { Text("Selecionar mídia") }
+                        OutlinedButton(onClick = { toast("Estado de erro demonstrativo.") }, Modifier.fillMaxWidth()) { Text("Ver estado de erro") }
+                    }
+                }
+                Step.ANALYZING -> StatePanel("Analisando mídia…", "Verificando duração, resolução e taxa de quadros.", true)
+                Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
+                        Preview(0, Modifier.fillMaxWidth().height(180.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Metric("Duração", "5,00 s"); Metric("FPS", "60 → 30"); Metric("Resolução", "1080 × 2400")
+                        }
+                        Text("150 quadros em 3 pastas partN", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp)) { Text("Gerar arquivo .mrc") }
+                        OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
+                    }
+                }
+                Step.GENERATING -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Gerando quadros", fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth(), strokeCap = StrokeCap.Round)
+                        Text((progress * 150).toInt().toString() + " de 150 quadros (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Cancelar") }
+                    }
+                }
+                Step.DONE -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
+                        Text("Demonstração concluída", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.SemiBold)
+                        Text("Arquivo fictício. Nada foi criado ou validado.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        OutlinedButton(onClick = { toast("Compartilhamento será ligado à geração real posteriormente.") }, Modifier.fillMaxWidth()) { Text("Compartilhar .mrc") }
+                        OutlinedButton(onClick = {}, Modifier.fillMaxWidth(), enabled = false) { Text("Aplicar boot animation") }
+                        TextButton(onClick = reset) { Text("Criar outra") }
+                    }
+                }
+                Step.ERROR -> StatePanel("Vídeo longo demais", "O vídeo tem 22 s. Corte para até 15 s e tente de novo.", false, reset)
+            }
+        }
+        item {
+            SettingsGroup("Regras do arquivo") {
+                DetailLine("Duração máxima", "15 s")
+                DetailLine("FPS de saída", "Até 30")
+                DetailLine("Imagens por pasta", "Até 52")
+                Text("Seleção, análise e geração são demonstrações visuais. Nenhum .mrc é criado ou instalado.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatePanel(title: String, description: String, loading: Boolean, retry: (() -> Unit)? = null) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (loading) CircularProgressIndicator(color = Brand)
+            Text(title, fontWeight = FontWeight.Bold)
+            Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            retry?.let { Button(onClick = it, Modifier.fillMaxWidth()) { Text("Escolher outro arquivo") } }
+        }
+    }
+}
+
+@Composable
+private fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Boolean, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit) {
+    val saved = posts.filter { it.saved }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Projetos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+        if (generated) item {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.Bold)
+                    Text("Gerado nesta sessão (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        if (saved.isEmpty() && !generated) item {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Rounded.FolderOpen, null, tint = Brand, modifier = Modifier.size(48.dp))
+                    Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
+                    Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    OutlinedButton(onClick = home) { Text("Ver início") }
+                }
+            }
+        }
+        items(saved, key = { it.id }) { PostCard(it, details, toast) }
+    }
+}
+
+@Composable
+private fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
+    changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+        item {
+            SettingsGroup("Aparência") {
+                Text("Tema", fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("system" to "Sistema", "light" to "Claro", "dark" to "Escuro").forEach { (value, label) ->
+                        FilterChip(theme == value, { changeTheme(value) }, label = { Text(label) })
+                    }
+                }
+                HorizontalDivider()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Reduzir movimento", fontWeight = FontWeight.SemiBold)
+                        Text("Desativa animações decorativas.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(reduceMotion, changeMotion)
+                }
+            }
+        }
+        item {
+            SettingsGroup("Conta") {
+                Text(if (guest) "Sessão de visitante" else if (signedIn) "Sessão de demonstração" else "Sem sessão", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = account, Modifier.fillMaxWidth()) { Text(if (guest || signedIn) "Sair da conta" else "Entrar na conta") }
+            }
+        }
+        item { SettingsGroup("Ajuda") { OutlinedButton(onClick = showIntro, Modifier.fillMaxWidth()) { Text("Ver a introdução de novo") } } }
+        item {
+            SettingsGroup("Regras do arquivo") {
+                DetailLine("Duração máxima", "15 s")
+                DetailLine("FPS de saída", "Até 30")
+                DetailLine("Imagens por pasta", "Até 52")
+                DetailLine("Theme Manager", "Ainda não validado")
+            }
+        }
+        item { Text("Conta, feed e autenticação são demonstrativos. Nenhum dado é enviado a um serviço externo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
+    }
+}
+
+@Composable
+private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f))) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.SemiBold)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+}
+
+@Composable
+private fun Metric(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        Text(value, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+    }
+}
