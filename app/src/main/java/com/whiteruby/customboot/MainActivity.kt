@@ -241,5 +241,3 @@ internal fun CustomBootApp(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
