@@ -76,6 +76,7 @@ private fun CustomBootApp(
     var dark by remember { mutableStateOf(themeInitial == "dark") }
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
+    var firstIntro by remember { mutableStateOf(!introWasSeen) }
     var auth by remember { mutableStateOf(!introWasSeen) }
     var authPage by remember { mutableStateOf(AuthPage.LOGIN) }
     var guest by remember { mutableStateOf(false) }
@@ -119,7 +120,7 @@ private fun CustomBootApp(
         }
         when {
             intro -> IntroScreen(reduceMotion) {
-                intro = false; saveIntro(); auth = true
+                intro = false; saveIntro(); if (firstIntro) { auth = true; firstIntro = false }
             }
             auth -> AuthScreen(authPage, { authPage = it }, { asGuest ->
                 guest = asGuest; signedIn = !asGuest; auth = false
@@ -479,7 +480,7 @@ private fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate
                 Step.GENERATING -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Gerando quadros", fontWeight = FontWeight.Bold)
-                        LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth(), strokeCap = StrokeCap.Round)
+                        LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
                         Text((progress * 150).toInt().toString() + " de 150 quadros (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Cancelar") }
                     }
