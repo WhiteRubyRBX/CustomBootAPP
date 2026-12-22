@@ -52,12 +52,12 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
-    val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
+    val titles = listOf("Sua inicialização. Sua identidade.", "Escolha sua mídia", "Cada quadro no seu lugar", "Exporte com controle")
     val descriptions = listOf(
-        "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
-        "Vídeo ou GIF de até 15 segundos. O app analisa duração, FPS e resolução.",
-        "Até 30 FPS, com os quadros organizados em pastas de até 52 imagens.",
-        "Antes de aplicar, você confirma e um backup da animação original é feito. A compatibilidade varia entre aparelhos."
+        "Dê uma nova personalidade à inicialização do seu Xiaomi com suas próprias animações.",
+        "Use um vídeo ou GIF curto. Confira duração, resolução e taxa de quadros antes de continuar.",
+        "O CustomBoot organiza os quadros em uma estrutura .mrc, respeitando os limites do formato.",
+        "Revise o arquivo antes de usar. A instalação direta depende da compatibilidade e das permissões do aparelho."
     )
     val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
@@ -70,68 +70,93 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             previous = current
         }
     }
-    Column(
-        Modifier.fillMaxSize().background(
-            Brush.radialGradient(
-                listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .9f), MaterialTheme.colorScheme.background),
-                radius = 900f
-            )
-        ).statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) { Text("Pular") }
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            userScrollEnabled = true
-        ) { current ->
-            Column(
-                Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                IntroReveal(visible = current == page, index = 0, direction = direction, reduceMotion = reduceMotion) {
-                    IntroArt(current)
-                }
-                Spacer(Modifier.height(26.dp))
-                IntroReveal(visible = current == page, index = 1, direction = direction, reduceMotion = reduceMotion) {
-                    Text(titles[current], fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                }
-                Spacer(Modifier.height(12.dp))
-                IntroReveal(visible = current == page, index = 2, direction = direction, reduceMotion = reduceMotion) {
-                    Text(
-                        descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(max = 310.dp)
-                    )
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            repeat(4) { index ->
-                val width by animateDpAsState(
-                    if (page == index) 24.dp else 7.dp,
-                    animationSpec = if (reduceMotion) snap() else spring(),
-                    label = "intro-indicator"
-                )
-                Box(Modifier.width(width).height(7.dp).clip(CircleShape).background(if (page == index) Brand else MaterialTheme.colorScheme.outlineVariant))
-            }
-        }
-        Spacer(Modifier.height(22.dp))
-        Button(
-            onClick = {
-                if (page == 3) onFinish()
-                else {
-                    direction = 1
-                    scope.launch {
-                        if (reduceMotion) pager.scrollToPage(page + 1)
-                        else pager.animateScrollToPage(page + 1, animationSpec = tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
+    Box(Modifier.fillMaxSize().background(
+        Brush.radialGradient(
+            colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .18f), MaterialTheme.colorScheme.background),
+            radius = 1050f
+        )
+    )) {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .padding(horizontal = 22.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(99.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .82f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
+                ) {
+                    Row(Modifier.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("CUSTOMBOOT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
                     }
                 }
-            },
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(99.dp)
-        ) { Text(if (page == 3) "Começar" else "Próximo", fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onFinish) { Text("Pular") }
+            }
+            HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = true) { current ->
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    IntroReveal(visible = current == page, index = 0, direction = direction, reduceMotion = reduceMotion) {
+                        Surface(
+                            modifier = Modifier.size(width = 304.dp, height = 270.dp),
+                            shape = RoundedCornerShape(34.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = .76f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
+                            tonalElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(218.dp).background(
+                                    Brush.radialGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = .30f), Color.Transparent)),
+                                    CircleShape
+                                ))
+                                IntroArt(current)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(28.dp))
+                    IntroReveal(visible = current == page, index = 1, direction = direction, reduceMotion = reduceMotion) {
+                        Text(titles[current], fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.widthIn(max = 330.dp))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    IntroReveal(visible = current == page, index = 2, direction = direction, reduceMotion = reduceMotion) {
+                        Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 15.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = 320.dp))
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(4) { index ->
+                    val width by animateDpAsState(if (page == index) 26.dp else 7.dp,
+                        animationSpec = if (reduceMotion) snap() else spring(), label = "intro-indicator")
+                    Box(Modifier.width(width).height(7.dp).clip(CircleShape)
+                        .background(if (page == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = {
+                    if (page == 3) onFinish()
+                    else {
+                        direction = 1
+                        scope.launch {
+                            if (reduceMotion) pager.scrollToPage(page + 1)
+                            else pager.animateScrollToPage(page + 1, animationSpec = tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Text(if (page == 3) "Começar a explorar" else "Continuar", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.Rounded.ArrowForward, null, modifier = Modifier.size(18.dp))
+            }
+        }
     }
 }
 
@@ -197,10 +222,10 @@ internal fun IntroArt(page: Int) {
             }
             2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(10.dp)).background(Brand.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
+                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
                 } }
             }
-            else -> Icon(Icons.Rounded.Shield, null, tint = Brand, modifier = Modifier.size(128.dp))
+            else -> Icon(Icons.Rounded.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(128.dp))
         }
     }
 }

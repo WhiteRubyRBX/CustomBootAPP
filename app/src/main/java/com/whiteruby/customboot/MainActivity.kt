@@ -52,12 +52,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-internal val Brand = Color(0xFF5865F2)
-internal val Mint = Color(0xFF5EE0C0)
-internal val Orange = Color(0xFFFF8A5B)
-internal val CanvasLight = Color(0xFFF5F6F8)
+internal val Brand = Color(0xFFB9A5F5)
+internal val Lavender = Color(0xFFB9A5F5)
+internal val LavenderSoft = Color(0xFFD7CBFF)
+internal val Mint = Color(0xFFA9DCCB)
+internal val Orange = Color(0xFFFFB18C)
+internal val CanvasLight = Color(0xFFF6F3FA)
 internal val CanvasDark = Color(0xFF000000)
-internal val SurfaceDark = Color(0xFF111014)
+internal val SurfaceDark = Color(0xFF100D16)
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
@@ -119,17 +121,28 @@ internal fun CustomBootApp(
         )
     }
     val systemContext = androidx.compose.ui.platform.LocalContext.current
-    val scheme = if (theme == "system" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) dynamicDarkColorScheme(systemContext) else dynamicLightColorScheme(systemContext)
-    } else if (dark) darkColorScheme(
-        primary = Color(0xFF9AA2FF), onPrimary = Color(0xFF10133C), secondary = Mint,
-        background = CanvasDark, surface = SurfaceDark, onSurface = Color(0xFFECEEF2),
-        onBackground = Color(0xFFECEEF2), surfaceVariant = Color(0xFF282C52),
-        onSurfaceVariant = Color(0xFFC7CCFF), outline = Color(0xFF454955), error = Color(0xFFFFB4AB)
-    ) else lightColorScheme(primary = Brand, onPrimary = Color.White, secondary = Color(0xFF278D78),
-        background = CanvasLight, surface = Color.White, onSurface = Color(0xFF17191D),
-        onBackground = Color(0xFF17191D), surfaceVariant = Color(0xFFECEEFE),
-        onSurfaceVariant = Color(0xFF626873), outline = Color(0xFFE1E4EA))
+    val scheme = if (dark) darkColorScheme(
+        primary = Lavender, onPrimary = Color(0xFF211631),
+        primaryContainer = Color(0xFF302343), onPrimaryContainer = LavenderSoft,
+        secondary = LavenderSoft, onSecondary = Color(0xFF241A35),
+        secondaryContainer = Color(0xFF2B2139), onSecondaryContainer = Color(0xFFE5DCFF),
+        tertiary = Mint, onTertiary = Color(0xFF10251E),
+        background = Color(0xFF000000), onBackground = Color(0xFFF4EFFB),
+        surface = SurfaceDark, onSurface = Color(0xFFF4EFFB),
+        surfaceVariant = Color(0xFF211A2B), onSurfaceVariant = Color(0xFFC2B7D2),
+        outline = Color(0xFF594D68), outlineVariant = Color(0xFF342A40),
+        error = Color(0xFFFFB4AB)
+    ) else lightColorScheme(
+        primary = Color(0xFF7155A8), onPrimary = Color.White,
+        primaryContainer = Color(0xFFECE3FF), onPrimaryContainer = Color(0xFF2A174A),
+        secondary = Color(0xFF685783), onSecondary = Color.White,
+        secondaryContainer = Color(0xFFECE4F7), onSecondaryContainer = Color(0xFF251A35),
+        tertiary = Color(0xFF397B68), onTertiary = Color.White,
+        background = CanvasLight, onBackground = Color(0xFF211B29),
+        surface = Color(0xFFFFFBFF), onSurface = Color(0xFF211B29),
+        surfaceVariant = Color(0xFFEFE9F5), onSurfaceVariant = Color(0xFF62596D),
+        outline = Color(0xFF81768C), outlineVariant = Color(0xFFD9D0E2)
+    )
     MaterialTheme(colorScheme = scheme) {
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
         val snackbar = remember { SnackbarHostState() }

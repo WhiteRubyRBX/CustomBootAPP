@@ -69,45 +69,35 @@ internal fun HomeScreen(posts: SnapshotStateList<ExamplePost>, sortTop: Boolean,
 @Composable
 internal fun Hero(onCreate: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF241A35), Color(0xFF574276), Color(0xFF8069A9))))
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(
-                    "Sua inicialização, do seu jeito",
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    lineHeight = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Surface(
-                    onClick = onCreate,
-                    color = Color.White,
-                    contentColor = Color(0xFF2F3AB2),
-                    shape = RoundedCornerShape(99.dp)
-                ) {
-                    Row(Modifier.padding(horizontal = 15.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.align(Alignment.TopEnd).size(190.dp).offset(x = 48.dp, y = (-58).dp)
+            .clip(CircleShape).background(Color.White.copy(alpha = .06f)))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text("BOOT ANIMATION STUDIO", color = Color(0xFFE0D5FA), style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold, letterSpacing = 1.25.sp)
+                Text("Sua inicialização, do seu jeito.", color = Color.White, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Transforme sua mídia em uma identidade visual.", color = Color.White.copy(alpha = .78f),
+                    style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                Surface(onClick = onCreate, color = Color(0xFFE7DEFF), contentColor = Color(0xFF2C2041), shape = RoundedCornerShape(14.dp)) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Criar animação", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Text("Criar animação", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
             Box(
-                Modifier.padding(end = 3.dp).width(82.dp).height(144.dp)
-                    .graphicsLayer { rotationZ = -8f }
-                    .shadow(16.dp, RoundedCornerShape(22.dp))
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Color(0xFF171A35)),
+                Modifier.padding(start = 12.dp, end = 3.dp).width(82.dp).height(144.dp)
+                    .graphicsLayer { rotationZ = -8f }.shadow(16.dp, RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(22.dp)).background(Color(0xFF100C18)),
                 contentAlignment = Alignment.Center
             ) {
                 Orb(Modifier.size(42.dp))
-                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 9.dp).width(28.dp).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = .28f)))
+                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 9.dp).width(28.dp).height(3.dp)
+                    .clip(CircleShape).background(Color.White.copy(alpha = .42f)))
             }
         }
     }
@@ -115,8 +105,8 @@ internal fun Hero(onCreate: () -> Unit) {
 
 @Composable
 internal fun PostCard(post: ExamplePost, details: (ExamplePost) -> Unit, toast: (String) -> Unit) {
-    Surface(Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Surface(Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("Exemplo local", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Preview(post.art, Modifier.fillMaxWidth().height(174.dp).clickable { details(post) })
@@ -154,8 +144,8 @@ internal fun Orb(modifier: Modifier = Modifier) {
     val animatedAngle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "angle")
     val angle = if (reduced) 270f else animatedAngle
     Canvas(modifier) {
-        drawArc(Color(0xFF2B2F55), 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
-        drawArc(Color(0xFF8D96FF), angle, 86f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx(), cap = StrokeCap.Round))
+        drawArc(Color(0xFF382B4D), 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
+        drawArc(Lavender, angle, 86f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

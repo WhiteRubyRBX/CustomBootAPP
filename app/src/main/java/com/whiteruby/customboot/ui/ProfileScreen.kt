@@ -4,9 +4,11 @@ import android.net.Uri
 import android.widget.ImageView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -17,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAccountChanged: (LocalAccount) -> Unit, onLogout: () -> Unit) {
@@ -29,24 +32,62 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
             onAccountChanged(account.copy(avatarUri = uri.toString(), avatarIsVideo = video))
         }
     }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Seu perfil", style = MaterialTheme.typography.headlineMedium)
-        Box(Modifier.size(132.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-            if (account.avatarUri.isNotBlank() && !account.avatarIsVideo) {
-                AndroidView(factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(account.avatarUri)) } },
-                    update = { it.setImageURI(Uri.parse(account.avatarUri)) }, modifier = Modifier.fillMaxSize().clip(CircleShape))
-            } else Icon(if (account.avatarIsVideo) Icons.Rounded.Videocam else Icons.Rounded.Person, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Seu perfil", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Sua identidade dentro do CustomBoot.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        Text(account.displayName, style = MaterialTheme.typography.titleLarge)
-        Text("@${account.username}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = { picker.launch(arrayOf("image/*", "video/*")) }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text("Escolher foto ou vídeo")
+        Surface(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    Modifier.size(132.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(4.dp).clip(CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (account.avatarUri.isNotBlank() && !account.avatarIsVideo) {
+                        AndroidView(
+                            factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(account.avatarUri)) } },
+                            update = { it.setImageURI(Uri.parse(account.avatarUri)) },
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(if (account.avatarIsVideo) Icons.Rounded.Videocam else Icons.Rounded.Person,
+                            null, modifier = Modifier.size(58.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                Text(account.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text("@" + account.username, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelMedium)
+                }
+                Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
+                Button(onClick = { picker.launch(arrayOf("image/*", "video/*")) },
+                    modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(15.dp)) {
+                    Icon(Icons.Rounded.AddPhotoAlternate, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Alterar foto ou vídeo")
+                }
+                Text("A mídia permanece no dispositivo. Vídeos são reconhecidos como avatar, mas a prévia animada e o recorte ainda não estão disponíveis.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        Text("A mídia permanece no dispositivo. Vídeos são reconhecidos como avatar, mas a prévia animada e o recorte ainda precisam ser implementados.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.weight(1f))
-        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text("Sair da conta") }
+        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().height(50.dp),
+            shape = RoundedCornerShape(15.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+            Icon(Icons.Rounded.Logout, null)
+            Spacer(Modifier.width(8.dp))
+            Text("Sair da conta")
+        }
     }
 }

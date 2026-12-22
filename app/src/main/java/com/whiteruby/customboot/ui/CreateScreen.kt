@@ -54,11 +54,14 @@ import kotlinx.coroutines.launch
 internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, showError: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Prepare sua próxima boot animation.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
                     val active = index <= when (step) { Step.EMPTY, Step.ANALYZING, Step.ERROR -> 0; Step.READY, Step.GENERATING -> 1; Step.DONE -> 2 }
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(12.dp), color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant) {
+                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary.copy(alpha = .35f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f))) {
                         Text(label, Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.labelMedium)
                     }
                 }
@@ -66,17 +69,19 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
         }
         item {
             when (step) {
-                Step.EMPTY -> Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Step.EMPTY -> Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                     Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Icon(Icons.Rounded.Add, null, tint = Brand, modifier = Modifier.size(38.dp))
-                        Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
-                        Text("Máximo de 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = pick, Modifier.fillMaxWidth()) { Text("Selecionar mídia") }
-                        OutlinedButton(onClick = showError, Modifier.fillMaxWidth()) { Text("Ver estado de erro") }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Icon(Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(14.dp).size(34.dp))
+                        }
+                        Text("Escolha sua mídia", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("Vídeo ou GIF · até 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = pick, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) { Icon(Icons.Rounded.FileOpen, null); Spacer(Modifier.width(8.dp)); Text("Selecionar mídia", fontWeight = FontWeight.Bold) }
+                        TextButton(onClick = showError) { Text("Visualizar estado de erro") }
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "Verificando duração, resolução e taxa de quadros.", true)
-                Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
+                Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
                         Preview(0, Modifier.fillMaxWidth().height(180.dp))
