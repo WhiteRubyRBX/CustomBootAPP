@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
@@ -169,12 +171,23 @@ private fun CustomBootApp(
                 }
             ) { padding ->
                 AnimatedContent(
-                    targetState = tab, modifier = Modifier.fillMaxSize().padding(padding),
+                    targetState = tab,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                    contentKey = { it },
                     transitionSpec = {
-                        if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
-                        else (slideInHorizontally(tween(360)) { it / 5 } + fadeIn(tween(260))) togetherWith
-                            (slideOutHorizontally(tween(300)) { -it / 7 } + fadeOut(tween(220)))
-                    }, label = "tab-motion"
+                        if (reduceMotion) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            val forward = targetState.ordinal > initialState.ordinal
+                            val enterOffset = if (forward) 26 else -26
+                            val exitOffset = -enterOffset
+                            (fadeIn(tween(210, easing = LinearOutSlowInEasing)) +
+                                slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { enterOffset }) togetherWith
+                                (fadeOut(tween(150, easing = FastOutLinearInEasing)) +
+                                    slideOutHorizontally(tween(230, easing = FastOutLinearInEasing)) { exitOffset })
+                        }
+                    },
+                    label = "tab-motion"
                 ) { selected ->
                     when (selected) {
                         Tab.HOME -> HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it }, { tab = Tab.CREATE })
@@ -297,16 +310,26 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
     var busy by remember { mutableStateOf(false) }
     var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).animateContentSize(tween(260, easing = FastOutSlowInEasing)).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(20.dp))
         Mascot(wow = passwordFocused || busy)
         Spacer(Modifier.height(18.dp))
-        Text(when (page) {
-            AuthPage.LOGIN -> "Que bom te ver!"
-            AuthPage.SIGNUP -> "Criar conta"
-            AuthPage.FORGOT -> "Esqueceu a senha?"
-            AuthPage.SENT -> "Confira o seu e-mail"
-        }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                if (LocalReduceMotion.current) EnterTransition.None togetherWith ExitTransition.None
+                else (fadeIn(tween(180)) + slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it / 7 }) togetherWith
+                    (fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 9 })
+            },
+            label = "auth-heading"
+        ) { target ->
+            Text(when (target) {
+                AuthPage.LOGIN -> "Que bom te ver!"
+                AuthPage.SIGNUP -> "Criar conta"
+                AuthPage.FORGOT -> "Esqueceu a senha?"
+                AuthPage.SENT -> "Confira o seu e-mail"
+            }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
         Spacer(Modifier.height(7.dp))
         Text(when (page) {
             AuthPage.LOGIN -> "Entre para salvar as suas animações."
@@ -371,22 +394,68 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
 
 @Composable
 private fun Mascot(wow: Boolean = false) {
-    val bob = rememberInfiniteTransition(label = "mascot-float")
-    val offset by bob.animateFloat(
-        initialValue = 0f, targetValue = -5f,
-        animationSpec = infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "mascot-offset"
+    val reduced = LocalReduceMotion.current
+    val floatTransition = rememberInfiniteTransition(label = "mascot-float")
+    val floatY by floatTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = -5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = CubicBezierEasing(.42f, 0f, .58f, 1f)),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "mascot-float-y"
     )
-    val scale by animateFloatAsState(
-        targetValue = if (wow) 1f else .94f,
-        animationSpec = spring(dampingRatio = .62f, stiffness = 360f),
-        label = "mascot-scale"
+    val normalAlpha by animateFloatAsState(
+        targetValue = if (wow) 0f else 1f,
+        animationSpec = if (reduced) snap() else tween(160, easing = LinearOutSlowInEasing),
+        label = "mascot-normal-alpha"
     )
-    Crossfade(targetState = wow, animationSpec = tween(160), label = "mascot-expression") { surprised ->
+    val surprisedAlpha by animateFloatAsState(
+        targetValue = if (wow) 1f else 0f,
+        animationSpec = if (reduced) snap() else tween(160, easing = LinearOutSlowInEasing),
+        label = "mascot-surprised-alpha"
+    )
+    val normalScale by animateFloatAsState(
+        targetValue = if (wow) .8f else 1f,
+        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f),
+        label = "mascot-normal-scale"
+    )
+    val surprisedScale by animateFloatAsState(
+        targetValue = if (wow) 1f else .8f,
+        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f),
+        label = "mascot-surprised-scale"
+    )
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Box(
+        Modifier.size(width = 176.dp, height = 164.dp)
+            .graphicsLayer {
+                translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
+            },
+        contentAlignment = Alignment.BottomCenter
+    ) {
         Image(
-            painter = painterResource(if (surprised) R.drawable.mascote_olhao else R.drawable.mascote_normal),
-            contentDescription = if (surprised) "Mascote com os olhos arregalados" else "Mascote com expressão normal",
-            modifier = Modifier.size(width = 176.dp, height = 164.dp).offset(y = if (wow) 0.dp else offset.dp).scale(scale)
+            painter = painterResource(R.drawable.mascote_normal),
+            contentDescription = "Mascote do CustomBoot",
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = normalAlpha
+                scaleX = normalScale
+                scaleY = normalScale
+                transformOrigin = TransformOrigin(.5f, 1f)
+            }
+        )
+        Image(
+            painter = painterResource(R.drawable.mascote_olhao),
+            contentDescription = if (wow) "Mascote com os olhos arregalados" else null,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = surprisedAlpha
+                scaleX = surprisedScale
+                scaleY = surprisedScale
+                transformOrigin = TransformOrigin(.5f, 1f)
+            }
         )
     }
 }
