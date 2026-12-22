@@ -227,7 +227,15 @@ private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     )
     val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
+    var direction by remember { mutableIntStateOf(1) }
     val page = pager.currentPage
+    LaunchedEffect(pager) {
+        var previous = pager.currentPage
+        snapshotFlow { pager.currentPage }.collect { current ->
+            direction = if (current >= previous) 1 else -1
+            previous = current
+        }
+    }
     Column(
         Modifier.fillMaxSize().background(
             Brush.radialGradient(
@@ -241,37 +249,96 @@ private fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         HorizontalPager(
             state = pager,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            userScrollEnabled = !reduceMotion
+            userScrollEnabled = true
         ) { current ->
             Column(
                 Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                IntroArt(current)
+                IntroReveal(visible = current == page, index = 0, direction = direction, reduceMotion = reduceMotion) {
+                    IntroArt(current)
+                }
                 Spacer(Modifier.height(26.dp))
-                Text(titles[current], fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                IntroReveal(visible = current == page, index = 1, direction = direction, reduceMotion = reduceMotion) {
+                    Text(titles[current], fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 310.dp)
-                )
+                IntroReveal(visible = current == page, index = 2, direction = direction, reduceMotion = reduceMotion) {
+                    Text(
+                        descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 310.dp)
+                    )
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(4) { index ->
-                val width by animateDpAsState(if (page == index) 24.dp else 7.dp, animationSpec = spring(), label = "intro-indicator")
+                val width by animateDpAsState(
+                    if (page == index) 24.dp else 7.dp,
+                    animationSpec = if (reduceMotion) snap() else spring(),
+                    label = "intro-indicator"
+                )
                 Box(Modifier.width(width).height(7.dp).clip(CircleShape).background(if (page == index) Brand else MaterialTheme.colorScheme.outlineVariant))
             }
         }
         Spacer(Modifier.height(22.dp))
         Button(
-            onClick = { if (page == 3) onFinish() else scope.launch { pager.animateScrollToPage(page + 1) } },
+            onClick = {
+                if (page == 3) onFinish()
+                else {
+                    direction = 1
+                    scope.launch {
+                        if (reduceMotion) pager.scrollToPage(page + 1)
+                        else pager.animateScrollToPage(page + 1, animationSpec = tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(99.dp)
         ) { Text(if (page == 3) "Começar" else "Próximo", fontWeight = FontWeight.Bold) }
     }
+}
+
+@Composable
+private fun IntroReveal(
+    visible: Boolean,
+    index: Int,
+    direction: Int,
+    reduceMotion: Boolean,
+    content: @Composable () -> Unit
+) {
+    val alpha = remember { Animatable(0f) }
+    val offsetX = remember { Animatable(48f) }
+    val scale = remember { Animatable(.96f) }
+    LaunchedEffect(visible, direction, reduceMotion) {
+        if (!visible) {
+            alpha.snapTo(0f)
+            offsetX.snapTo(48f * direction)
+            scale.snapTo(.96f)
+        } else if (reduceMotion) {
+            alpha.snapTo(1f)
+            offsetX.snapTo(0f)
+            scale.snapTo(1f)
+        } else {
+            alpha.snapTo(0f)
+            offsetX.snapTo(48f * direction)
+            scale.snapTo(.96f)
+            delay(index * 70L)
+            coroutineScope {
+                launch { alpha.animateTo(1f, tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f))) }
+                launch { offsetX.animateTo(0f, tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f))) }
+                launch { scale.animateTo(1f, tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f))) }
+            }
+        }
+    }
+    Box(Modifier.graphicsLayer {
+        this.alpha = alpha.value
+        translationX = offsetX.value
+        scaleX = scale.value
+        scaleY = scale.value
+    }) { content() }
 }
 @Composable
 private fun IntroArt(page: Int) {
