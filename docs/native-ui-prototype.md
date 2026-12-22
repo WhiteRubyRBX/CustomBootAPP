@@ -17,7 +17,7 @@ The visual and interaction reference is the user-supplied `CustomBoot-prototipo 
 
 ## Mascot asset status
 
-The HTML contains two embedded WebP expressions. Their visual appearance and behavior were inspected. The current Kotlin branch includes native vector redraws for the normal and wide-eyed expressions so the UI compiles and the interaction can be reviewed. **These vector files are approximations, not the original embedded WebP files.** Replacing them with the exact original WebP assets remains an outstanding fidelity item; do not describe the mascot artwork as pixel-identical yet.
+The branch contains the user's original WebP assets `sticker_1797300513740.webp` (normal) and `sticker_1797300518756.webp` (wide-eyed). They are referenced from `drawable-nodpi` without re-encoding. The old approximate vector drawings were removed. Compose reproduces the HTML frame (176 × 164 dp), `ContentScale.Fit`, bottom alignment, overlapping layers, 3-second vertical float, 160 ms opacity crossfade, and a spring scale response with its transform origin at the bottom center. The wide-eyed image is shown while the password field is focused and while the simulated sign-in is in progress.
 
 ## Explicitly not implemented in this phase
 
@@ -32,9 +32,9 @@ The create flow uses sample values and timed UI-only progress. The sample filena
 
 ## Design and motion notes
 
-The current pass removes generic prototype labels, restores the HTML's indigo gradient hero and compact card treatment, and implements the onboarding pager and password/entry mascot states in Compose. The Android UI is structurally native; exact pixel parity with a browser is not guaranteed because typography metrics, text fields, insets, and rendering differ between platforms. Remaining work includes a full screen-by-screen visual comparison, exact mascot asset replacement, custom HTML-matched text fields/navigation/details transitions, and device screenshot review.
+The latest motion pass uses short, intentional transitions rather than applying one spring to every interaction: the mascot uses the HTML's 160 ms opacity / 380 ms overshooting scale behavior; tab changes use a restrained 26 px directional slide with a fade; auth headings use a short vertical fade/slide; and auth layout changes animate their size. The reduced-motion preference disables these transitions and the mascot float. The implementation uses Compose animation APIs, not a JavaScript motion dependency. Spring is used for interruptible, state-driven mascot scale; tween is used for fixed-duration opacity and navigation transitions. This follows the project motion requirements: movement communicates state, durations are consistent by interaction type, and decorative motion stops when reduced motion is enabled.
 
-Reduced-motion behavior and all transitions still require a dedicated audit.
+The Android UI is structurally native; exact pixel parity with a browser is not guaranteed because typography metrics, text fields, insets, and rendering differ between platforms. Remaining work includes a full screen-by-screen visual comparison, custom HTML-matched text fields/navigation/details transitions, and device screenshot review.
 
 ## Validation status
 
