@@ -49,15 +49,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Brand = Color(0xFF5865F2)
-private val Mint = Color(0xFF5EE0C0)
-private val Orange = Color(0xFFFF8A5B)
-private val CanvasLight = Color(0xFFF5F6F8)
-private val CanvasDark = Color(0xFF0F1013)
-private val SurfaceDark = Color(0xFF191B20)
-private val LocalReduceMotion = staticCompositionLocalOf { false }
 
-
+@Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
     val descriptions = listOf(
@@ -448,4 +441,3 @@ internal fun Mascot(wow: Boolean = false) {
     }
 }
 
-@Composable
