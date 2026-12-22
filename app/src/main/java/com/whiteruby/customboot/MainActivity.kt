@@ -302,6 +302,7 @@ private fun IntroArt(page: Int) {
 
 @Composable
 private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: (Boolean) -> Unit) {
+    val reduced = LocalReduceMotion.current
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -317,7 +318,7 @@ private fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter: 
         AnimatedContent(
             targetState = page,
             transitionSpec = {
-                if (LocalReduceMotion.current) EnterTransition.None togetherWith ExitTransition.None
+                if (reduced) EnterTransition.None togetherWith ExitTransition.None
                 else (fadeIn(tween(180)) + slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it / 7 }) togetherWith
                     (fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 9 })
             },
