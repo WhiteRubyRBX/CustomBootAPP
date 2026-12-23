@@ -6,6 +6,7 @@ import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,8 +49,8 @@ internal fun HomeScreen(
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Hero(onCreate) }
         item {
@@ -71,50 +72,32 @@ internal fun HomeScreen(
 
 @Composable
 internal fun Hero(onCreate: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)),
-        color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shape = RoundedCornerShape(24.dp)
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))
+            .padding(start = 20.dp, top = 20.dp, end = 14.dp, bottom = 20.dp)
     ) {
-        Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))) {
-        Box(Modifier.matchParentSize().background(Brush.radialGradient(
-            colors = listOf(Color(0xFFBFC5FF).copy(alpha = .42f), Color.Transparent),
-            center = androidx.compose.ui.geometry.Offset(0f, 0f),
-            radius = 620f
-        )))
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                "CUSTOMBOOT  /  STUDIO",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp,
-                color = Color.White.copy(alpha = .72f)
-            )
-            Text(
-                "Sua inicialização, do seu jeito.",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 30.sp
-            )
-            Text(
-                "Confira os vídeos de exemplo incluídos no CustomBoot ou escolha sua própria mídia.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .88f)
-            )
-            FilledTonalButton(
-                onClick = onCreate,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = Color.White,
-                    contentColor = Color(0xFF2F3AB2)
-                )
-            ) {
-                Text("Criar animação", fontWeight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Sua inicialização,\ndo seu jeito", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, lineHeight = 26.sp, color = Color.White)
+                Surface(onClick = onCreate, shape = RoundedCornerShape(99.dp),
+                    color = Color.White, contentColor = Color(0xFF2F3AB2)) {
+                    Text("+ Criar animação", Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+                        fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                }
             }
-        }
+            Box(Modifier.width(76.dp).height(150.dp).clip(RoundedCornerShape(17.dp))
+                .background(Color(0xFF050609))
+                .border(2.dp, Color.White.copy(alpha = .33f), RoundedCornerShape(17.dp))
+                .padding(7.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF10121A)),
+                contentAlignment = Alignment.Center) {
+                Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF8D96FF)))
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 3.dp).size(7.dp)
+                    .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
+            }
         }
     }
 }
@@ -133,12 +116,23 @@ internal fun PostCard(
         contentPadding = 12.dp
     ) {
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            VideoPreview(post, playback, Modifier.fillMaxWidth().height(190.dp).clickable { details(post) }, active)
-            Text(
-                post.fileName,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text("Incluído no CustomBoot", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall)
+            Box(Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(16.dp))
+                .background(Brush.radialGradient(
+                    colors = listOf(Color(0xFF1B1E2B), Color(0xFF07080B)),
+                    center = androidx.compose.ui.geometry.Offset(0f, 92f), radius = 520f
+                )), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(104.dp).height(206.dp).clip(RoundedCornerShape(20.dp))
+                    .background(Color.Black).border(3.dp, Color(0xFF4A5061), RoundedCornerShape(20.dp))
+                    .padding(5.dp).clip(RoundedCornerShape(14.dp))) {
+                    VideoPreview(post, playback, Modifier.fillMaxSize().clickable { details(post) }, active)
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 3.dp).size(8.dp)
+                        .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
+                }
+            }
+            Text(post.fileName, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
