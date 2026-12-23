@@ -60,13 +60,6 @@ internal fun HomeScreen(
             }
         }
         items(sorted, key = { it.id }) { PostCard(it, onDetails, toast, playback, active) }
-        item {
-            Text(
-                "Os nove vídeos desta lista estão incluídos no aplicativo. As prévias reproduzem os arquivos locais.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall
-            )
-        }
     }
 }
 
@@ -131,8 +124,6 @@ internal fun PostCard(
                         .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
                 }
             }
-            Text(post.fileName, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -216,25 +207,36 @@ internal fun VideoPreview(
 @Composable
 internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp)
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Detalhes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            TextButton(onClick = close) { Text("Voltar") }
+        Surface(onClick = close, shape = RoundedCornerShape(99.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant) {
+            Text("Voltar", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         }
-        VideoPreview(post, playback, Modifier.fillMaxWidth().height(280.dp))
-        Text(post.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        DetailLine("Arquivo", post.fileName)
-        DetailLine("Origem", "Incluído localmente no aplicativo")
-        Text(
-            "Esta prévia reproduz o MP4 original. Duração, resolução e FPS serão exibidos quando forem extraídos do arquivo, sem valores fictícios.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall
-        )
+        Box(
+            Modifier.fillMaxWidth().weight(1f).heightIn(max = 440.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Brush.radialGradient(
+                    colors = listOf(Color(0xFF1B1E2B), Color(0xFF07080B)),
+                    center = androidx.compose.ui.geometry.Offset(0f, 180f), radius = 760f
+                )),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.width(160.dp).height(340.dp).clip(RoundedCornerShape(22.dp))
+                .background(Color.Black).border(3.dp, Color(0xFF4A5061), RoundedCornerShape(22.dp))
+                .padding(6.dp).clip(RoundedCornerShape(16.dp))) {
+                VideoPreview(post, playback, Modifier.fillMaxSize(), active = true)
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).size(8.dp)
+                    .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
+            }
+        }
+        Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = 12.dp) {
+            DetailLine("Arquivo", post.fileName)
+            DetailLine("Origem", "Incluído no CustomBoot")
+        }
     }
 }
