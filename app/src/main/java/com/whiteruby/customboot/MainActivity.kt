@@ -236,30 +236,31 @@ internal fun CustomBootApp(
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
-                    TopAppBar(
-                        title = { Column {
-                            Text(if (tab == Tab.HOME) "CustomBoot" else when (tab) {
+                    if (details == null) {
+                        TopAppBar(
+                            title = { Text(if (tab == Tab.HOME) "CustomBoot" else when (tab) {
                                 Tab.CREATE -> "Criar animação"
                                 Tab.PROJECTS -> "Projetos"
                                 Tab.SETTINGS -> "Ajustes"
                                 Tab.PROFILE -> "Perfil"
                                 else -> "CustomBoot"
-                            }, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        } },
-                        actions = {
-                            IconButton(onClick = { tab = Tab.PROFILE }) {
-                                if (account?.avatarUri?.isNotBlank() == true) {
-                                    AvatarMedia(account!!.avatarUri, account!!.avatarIsVideo, Modifier.size(34.dp).clip(CircleShape))
-                                } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            scrolledContainerColor = MaterialTheme.colorScheme.background
+                            }, fontSize = 26.sp, fontWeight = FontWeight.Bold) },
+                            actions = {
+                                IconButton(onClick = { tab = Tab.PROFILE }) {
+                                    if (account?.avatarUri?.isNotBlank() == true) {
+                                        AvatarMedia(account!!.avatarUri, account!!.avatarIsVideo, Modifier.size(32.dp).clip(CircleShape))
+                                    } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                scrolledContainerColor = MaterialTheme.colorScheme.background
+                            )
                         )
-                    )
+                    }
                 },
                 bottomBar = {
+                    if (details == null) {
                     NavigationBar(
                         modifier = Modifier.height(68.dp),
                         containerColor = Color(0xFF15171D),
@@ -287,6 +288,7 @@ internal fun CustomBootApp(
                                 )
                             )
                         }
+                    }
                     }
                 }
             ) { padding ->
