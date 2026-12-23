@@ -27,11 +27,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun HomeScreen(
@@ -46,6 +50,22 @@ internal fun HomeScreen(
 ) {
     val sorted = if (sortTop) posts.sortedWith(compareByDescending<ExamplePost> { it.vote }.thenBy { it.order })
         else posts.sortedBy { it.order }
+    val context = LocalContext.current
+    LaunchedEffect(posts, context) {
+        posts.forEach { post ->
+            if (post.mediaInfo == null) {
+                val info = runCatching {
+                    withContext(Dispatchers.IO) {
+                        MediaAnalyzer.analyze(
+                            context,
+                            Uri.parse("android.resource://${context.packageName}/${post.videoRes}")
+                        )
+                    }
+                }.getOrNull()
+                if (info != null) post.mediaInfo = info
+            }
+        }
+    }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -109,8 +129,14 @@ internal fun PostCard(
         contentPadding = 12.dp
     ) {
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Incluído no CustomBoot", color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text("Exemplo local", color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
+            post.mediaInfo?.let { info ->
+                Text("%.1f s, %.0f FPS, %d × %d".format(
+                    info.durationMs / 1000.0, info.sourceFps, info.width, info.height
+                ), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
             Box(Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(16.dp))
                 .background(Brush.radialGradient(
                     colors = listOf(Color(0xFF1B1E2B), Color(0xFF07080B)),
@@ -240,8 +266,9 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
         }
         Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = 12.dp) {
-            DetailLine("Arquivo", post.fileName)
-            DetailLine("Origem", "Incluído no CustomBoot")
+            DetailLine("Resolução", post.mediaInfo?.let { "${it.width} × ${it.height}" } ?: "Indisponível")
+            DetailLine("Quadros", post.mediaInfo?.frameCount?.toString() ?: "Indisponível")
+            DetailLine("Pastas partN", post.mediaInfo?.folderCount?.toString() ?: "Indisponível")
         }
     }
 }
