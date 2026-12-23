@@ -192,7 +192,7 @@ internal fun IntroReveal(
 @Composable
 internal fun IntroArt(page: Int) {
     if (page == 0) {
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
         return
     }
     Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
@@ -398,27 +398,58 @@ internal fun Mascot(wow: Boolean = false) {
         ),
         label = "mascot-float-y"
     )
-    val normalAlpha by animateFloatAsState(if (wow) 0f else 1f,
-        animationSpec = if (reduced) snap() else tween(160), label = "mascot-normal-alpha")
-    val surprisedAlpha by animateFloatAsState(if (wow) 1f else 0f,
-        animationSpec = if (reduced) snap() else tween(160), label = "mascot-surprised-alpha")
-    val normalScale by animateFloatAsState(if (wow) .8f else 1f,
-        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f), label = "mascot-normal-scale")
-    val surprisedScale by animateFloatAsState(if (wow) 1f else .8f,
-        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f), label = "mascot-surprised-scale")
+    val normalAlpha by animateFloatAsState(
+        targetValue = if (wow) 0f else 1f,
+        animationSpec = if (reduced) snap() else tween(160, easing = LinearOutSlowInEasing),
+        label = "mascot-normal-alpha"
+    )
+    val surprisedAlpha by animateFloatAsState(
+        targetValue = if (wow) 1f else 0f,
+        animationSpec = if (reduced) snap() else tween(160, easing = LinearOutSlowInEasing),
+        label = "mascot-surprised-alpha"
+    )
+    val normalScale by animateFloatAsState(
+        targetValue = if (wow) .8f else 1f,
+        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f),
+        label = "mascot-normal-scale"
+    )
+    val surprisedScale by animateFloatAsState(
+        targetValue = if (wow) 1f else .8f,
+        animationSpec = if (reduced) snap() else spring(dampingRatio = .68f, stiffness = 500f),
+        label = "mascot-surprised-scale"
+    )
     val density = androidx.compose.ui.platform.LocalDensity.current
-    Box(Modifier.size(width = 176.dp, height = 164.dp).graphicsLayer {
-        translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
-    }, contentAlignment = Alignment.BottomCenter) {
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
-            Modifier.fillMaxSize().graphicsLayer {
-                alpha = normalAlpha; scaleX = normalScale; scaleY = normalScale
+    Box(
+        Modifier.size(width = 176.dp, height = 164.dp)
+            .graphicsLayer {
+                translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
+            },
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Image(
+            painter = painterResource(R.drawable.mascote_normal),
+            contentDescription = "Mascote do CustomBoot",
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = normalAlpha
+                scaleX = normalScale
+                scaleY = normalScale
                 transformOrigin = TransformOrigin(.5f, 1f)
-            })
-        MascotImage(R.drawable.mascote_olhao, if (wow) "Mascote com os olhos arregalados" else null,
-            Modifier.fillMaxSize().graphicsLayer {
-                alpha = surprisedAlpha; scaleX = surprisedScale; scaleY = surprisedScale
+            }
+        )
+        Image(
+            painter = painterResource(R.drawable.mascote_olhao),
+            contentDescription = if (wow) "Mascote com os olhos arregalados" else null,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = surprisedAlpha
+                scaleX = surprisedScale
+                scaleY = surprisedScale
                 transformOrigin = TransformOrigin(.5f, 1f)
-            })
+            }
+        )
     }
 }
+

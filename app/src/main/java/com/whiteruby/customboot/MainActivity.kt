@@ -1,6 +1,8 @@
 package com.whiteruby.customboot
 
 import android.os.Bundle
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import android.net.Uri
 import android.widget.ImageView
@@ -137,7 +139,7 @@ internal fun CustomBootApp(
         account?.let { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
     }
     DisposableEffect(playback, systemContext) {
-        val activity = systemContext as? ComponentActivity
+        val activity = systemContext.findComponentActivity()
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> playback?.setForeground(true)
@@ -287,3 +289,12 @@ internal fun CustomBootApp(
     }
 }
 
+
+private fun Context.findComponentActivity(): ComponentActivity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is ComponentActivity) return current
+        current = current.baseContext
+    }
+    return current as? ComponentActivity
+}

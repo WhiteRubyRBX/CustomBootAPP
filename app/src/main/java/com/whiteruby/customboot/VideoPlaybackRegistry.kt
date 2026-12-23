@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.ExoPlayer
 internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>) {
     private val players: Map<Int, ExoPlayer>
     private val visibleIds = mutableSetOf<Int>()
+    private val preparedIds = mutableSetOf<Int>()
     private var foreground = true
     private var released = false
 
@@ -21,7 +22,6 @@ internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>)
                 repeatMode = Player.REPEAT_MODE_ONE
                 setMediaItem(MediaItem.fromUri(uri))
                 playWhenReady = false
-                prepare()
             }
         }
     }
@@ -32,7 +32,12 @@ internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>)
 
     fun setVisible(id: Int, visible: Boolean) {
         if (released) return
-        if (visible) visibleIds.add(id) else visibleIds.remove(id)
+        if (visible) {
+            visibleIds.add(id)
+            if (preparedIds.add(id)) player(id).prepare()
+        } else {
+            visibleIds.remove(id)
+        }
         syncPlayback()
     }
 

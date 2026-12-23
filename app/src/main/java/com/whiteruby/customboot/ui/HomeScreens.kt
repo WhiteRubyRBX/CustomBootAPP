@@ -1,9 +1,8 @@
 package com.whiteruby.customboot
 
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.media3.ui.PlayerView
-import androidx.media3.ui.AspectRatioFrameLayout
+import android.net.Uri
+import android.view.ViewGroup
+import android.widget.VideoView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,9 +36,7 @@ internal fun HomeScreen(
     onSort: (Boolean) -> Unit,
     onDetails: (ExamplePost) -> Unit,
     toast: (String) -> Unit,
-    onCreate: () -> Unit,
-    playback: VideoPlaybackRegistry,
-    active: Boolean
+    onCreate: () -> Unit
 ) {
     val sorted = if (sortTop) posts.sortedWith(compareByDescending<ExamplePost> { it.vote }.thenBy { it.order })
         else posts.sortedBy { it.order }
@@ -56,7 +53,7 @@ internal fun HomeScreen(
                 FilterChip(sortTop, { onSort(true) }, label = { Text("Mais votadas") })
             }
         }
-        items(sorted, key = { it.id }) { PostCard(it, onDetails, toast, playback, active) }
+        items(sorted, key = { it.id }) { PostCard(it, onDetails, toast) }
         item {
             Text(
                 "Os nove vídeos desta lista estão incluídos no aplicativo. As prévias reproduzem os arquivos locais.",
@@ -107,9 +104,7 @@ internal fun Hero(onCreate: () -> Unit) {
 internal fun PostCard(
     post: ExamplePost,
     details: (ExamplePost) -> Unit,
-    toast: (String) -> Unit,
-    playback: VideoPlaybackRegistry,
-    active: Boolean
+    toast: (String) -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -122,7 +117,7 @@ internal fun PostCard(
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            VideoPreview(post, playback, Modifier.fillMaxWidth().height(190.dp).clickable { details(post) }, active)
+            VideoPreview(post.videoRes, Modifier.fillMaxWidth().height(190.dp).clickable { details(post) })
             Text(
                 post.fileName,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -160,47 +155,42 @@ internal fun PostCard(
 }
 
 @Composable
-internal fun VideoPreview(
-    post: ExamplePost,
-    playback: VideoPlaybackRegistry,
-    modifier: Modifier = Modifier,
-    active: Boolean = true
-) {
-    val rootView = LocalView.current.rootView
-    var inViewport by remember(post.id) { mutableStateOf(false) }
-    LaunchedEffect(post.id, inViewport, active, playback) {
-        playback.setVisible(post.id, active && inViewport)
-    }
-    DisposableEffect(post.id, playback) {
-        onDispose { playback.setVisible(post.id, false) }
-    }
-    val player = playback.player(post.id)
+internal fun VideoPreview(videoRes: Int, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val uri = Uri.parse("android.resource://${context.packageName}/$videoRes")
     AndroidView(
-        factory = { context ->
-            PlayerView(context).apply {
-                useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                this.player = player
+        factory = { viewContext ->
+            VideoView(viewContext).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                tag = videoRes
+                setVideoURI(uri)
+                setOnPreparedListener { player ->
+                    player.isLooping = true
+                    player.setVolume(0f, 0f)
+                    start()
+                }
             }
         },
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.Black)
-            .onGloballyPositioned { coordinates ->
-                val bounds = coordinates.boundsInWindow()
-                val viewportHeight = rootView.height.toFloat()
-                inViewport = viewportHeight > 0f &&
-                    bounds.bottom > 0f && bounds.top < viewportHeight &&
-                    bounds.width > 0f && bounds.height > 0f
-            },
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black),
         update = { view ->
-            if (view.player !== player) view.player = player
+            if (view.tag != videoRes) {
+                view.tag = videoRes
+                view.setVideoURI(uri)
+                view.setOnPreparedListener { player ->
+                    player.isLooping = true
+                    player.setVolume(0f, 0f)
+                    view.start()
+                }
+            }
         }
     )
 }
 
 @Composable
-internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {
+internal fun PostDetails(post: ExamplePost, close: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
@@ -213,7 +203,7 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
             Text("Detalhes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             TextButton(onClick = close) { Text("Voltar") }
         }
-        VideoPreview(post, playback, Modifier.fillMaxWidth().height(280.dp))
+        VideoPreview(post.videoRes, Modifier.fillMaxWidth().height(280.dp))
         Text(post.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         DetailLine("Arquivo", post.fileName)
         DetailLine("Origem", "Incluído localmente no aplicativo")
