@@ -70,11 +70,12 @@ internal fun HomeScreen(
 @Composable
 internal fun Hero(onCreate: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)),
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(24.dp)
     ) {
+        Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -99,6 +100,7 @@ internal fun Hero(onCreate: () -> Unit) {
             ) {
                 Text("Criar animação", fontWeight = FontWeight.SemiBold)
             }
+        }
         }
     }
 }

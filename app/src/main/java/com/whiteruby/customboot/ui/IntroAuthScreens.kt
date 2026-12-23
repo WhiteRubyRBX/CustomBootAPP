@@ -70,7 +70,10 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             previous = current
         }
     }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(
+        colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .13f), MaterialTheme.colorScheme.background),
+        radius = 1100f
+    ))) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                 .padding(horizontal = 22.dp, vertical = 12.dp),
@@ -191,8 +194,12 @@ internal fun IntroReveal(
 }
 @Composable
 internal fun IntroArt(page: Int) {
+    val reduced = LocalReduceMotion.current
+    val motion = rememberInfiniteTransition(label = "intro-art-motion")
+    val floatY by motion.animateFloat(0f, -8f, infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-float")
+    val pulse by motion.animateFloat(.42f, 1f, infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-pulse")
     if (page == 0) {
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
         return
     }
     Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
@@ -201,6 +208,7 @@ internal fun IntroArt(page: Int) {
                 listOf("MP4", "GIF").forEachIndexed { index, label ->
                     Column(
                         Modifier.size(width = 88.dp, height = 112.dp)
+                            .offset(y = if (reduced) 0.dp else (if (index == 0) floatY else -floatY * .7f).dp)
                             .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
@@ -213,10 +221,15 @@ internal fun IntroArt(page: Int) {
             }
             2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
+                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).graphicsLayer {
+                        val active = (row + col) % 3 == 0
+                        alpha = if (reduced || !active) .28f else pulse
+                        scaleX = if (reduced || !active) 1f else .88f + pulse * .12f
+                        scaleY = scaleX
+                    }.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
                 } }
             }
-            else -> Icon(Icons.Rounded.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(128.dp))
+            else -> Icon(Icons.Rounded.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(128.dp).offset(y = if (reduced) 0.dp else floatY.dp))
         }
     }
 }
@@ -232,7 +245,10 @@ internal fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter:
     var busy by remember { mutableStateOf(false) }
     var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(
+        colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .12f), MaterialTheme.colorScheme.background),
+        radius = 1050f
+    ))) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
@@ -410,7 +426,7 @@ internal fun Mascot(wow: Boolean = false) {
     Box(Modifier.size(width = 176.dp, height = 164.dp).graphicsLayer {
         translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
     }, contentAlignment = Alignment.BottomCenter) {
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
+        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
             Modifier.fillMaxSize().graphicsLayer {
                 alpha = normalAlpha; scaleX = normalScale; scaleY = normalScale
                 transformOrigin = TransformOrigin(.5f, 1f)

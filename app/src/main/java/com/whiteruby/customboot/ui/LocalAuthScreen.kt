@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -38,7 +39,10 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
     var googleEmail by remember { mutableStateOf("") }
     var googleUsername by remember { mutableStateOf("") }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(
+        colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .14f), MaterialTheme.colorScheme.background),
+        radius = 1050f
+    ))) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),

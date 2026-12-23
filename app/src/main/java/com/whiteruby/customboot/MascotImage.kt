@@ -26,7 +26,8 @@ internal fun MascotImage(
     val bitmap = produceState<Bitmap?>(initialValue = null, resourceId) {
         value = withContext(Dispatchers.Default) {
             BitmapFactory.decodeResource(context.resources, resourceId)?.let { source ->
-                removeMascotBackdrop(source, resourceId == R.drawable.mascote_normal)
+                if (resourceId == R.drawable.mascote_sem_fundo) source
+                else removeMascotBackdrop(source, resourceId == R.drawable.mascote_normal)
             }
         }
     }.value
