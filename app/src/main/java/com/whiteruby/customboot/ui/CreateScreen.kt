@@ -56,7 +56,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     share: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
                     val active = index <= when (step) {
@@ -79,7 +78,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.EMPTY -> Box(
                     Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(BorderStroke(2.dp, Color(0xFF3E4352), RoundedCornerShape(16.dp)))
+                        .border(2.dp, Color(0xFF3E4352), RoundedCornerShape(16.dp))
                         .clickable(onClick = pick).padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
