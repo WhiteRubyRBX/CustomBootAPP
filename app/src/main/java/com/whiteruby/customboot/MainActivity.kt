@@ -324,7 +324,7 @@ internal fun CustomBootApp(
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
                         Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
-                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, false, account != null,
+                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, account?.username == "visitante", account != null && account?.username != "visitante",
                             { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },
                             { intro = true }, { tab = Tab.PROFILE })
