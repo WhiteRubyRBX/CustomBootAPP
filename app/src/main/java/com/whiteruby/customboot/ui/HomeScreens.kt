@@ -30,7 +30,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.snapshots.SnapshotStateList
 
 @Composable
@@ -169,7 +168,6 @@ internal fun PostCard(
             }
         }
     }
-}
 
 @Composable
 internal fun VideoPreview(
