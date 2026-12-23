@@ -86,6 +86,7 @@ internal class ExamplePost(
 ) {
     var vote by mutableIntStateOf(0)
     var saved by mutableStateOf(false)
+    var mediaInfo by mutableStateOf<MediaInfo?>(null)
 }
 
 class MainActivity : ComponentActivity() {
@@ -166,15 +167,9 @@ internal fun CustomBootApp(
     }
     val posts = remember {
         mutableStateListOf(
-            ExamplePost(1, "Bloco pulsante", R.raw.example_01, "example_01.mp4", 1),
+            ExamplePost(1, "Anel orbital", R.raw.example_01, "example_01.mp4", 1),
             ExamplePost(2, "Ondas verdes", R.raw.example_02, "example_02.mp4", 2),
-            ExamplePost(3, "Anel orbital", R.raw.example_03, "example_03.mp4", 3),
-            ExamplePost(4, "Pulso violeta", R.raw.example_04, "example_04.mp4", 4),
-            ExamplePost(5, "Linhas de energia", R.raw.example_05, "example_05.mp4", 5),
-            ExamplePost(6, "Núcleo luminoso", R.raw.example_06, "example_06.mp4", 6),
-            ExamplePost(7, "Arco orbital", R.raw.example_07, "example_07.mp4", 7),
-            ExamplePost(8, "Grade dinâmica", R.raw.example_08, "example_08.mp4", 8),
-            ExamplePost(9, "Campo de partículas", R.raw.example_09, "example_09.mp4", 9)
+            ExamplePost(3, "Bloco pulsante", R.raw.example_03, "example_03.mp4", 3)
         )
     }
     val playback = remember(account?.username) {
