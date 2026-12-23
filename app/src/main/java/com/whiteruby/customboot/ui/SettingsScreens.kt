@@ -53,8 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text("Projetos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (generatedFileName != null) item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                 Column(Modifier.fillMaxWidth()) {
@@ -81,10 +80,6 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
 internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
     changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Personalize a aparência e o comportamento do app.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        } }
         item {
             SettingsGroup("Aparência") {
                 Text("Tema", fontWeight = FontWeight.SemiBold)
@@ -124,10 +119,11 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
 
 @Composable
 internal fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            content()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = 12.dp) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
         }
     }
 }
