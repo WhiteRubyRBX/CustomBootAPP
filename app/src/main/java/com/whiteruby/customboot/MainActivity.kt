@@ -244,7 +244,7 @@ internal fun CustomBootApp(
                                 Tab.SETTINGS -> "Ajustes"
                                 Tab.PROFILE -> "Perfil"
                                 else -> "CustomBoot"
-                            }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            }, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         } },
                         actions = {
                             IconButton(onClick = { tab = Tab.PROFILE }) {
@@ -309,7 +309,9 @@ internal fun CustomBootApp(
                     },
                     label = "tab-motion"
                 ) { selected ->
-                    when (selected) {
+                    if (details != null) {
+                        playback?.let { registry -> PostDetails(details!!, registry) { details = null } }
+                    } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
                                 { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
@@ -332,11 +334,6 @@ internal fun CustomBootApp(
                     }
                 }
             }
-                details?.let { post ->
-                    ModalBottomSheet(onDismissRequest = { details = null }) {
-                        playback?.let { PostDetails(post, it) { details = null } }
-                    }
-                }
             }
         }
       }
