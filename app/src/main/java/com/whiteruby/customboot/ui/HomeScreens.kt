@@ -105,7 +105,7 @@ internal fun PostCard(
 ) {
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         contentPadding = 12.dp
     ) {
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -129,12 +129,17 @@ internal fun PostCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
-                    Icon(Icons.Rounded.ThumbUp, null, tint = if (post.vote == 1) Brand else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(post.vote.toString(), fontWeight = FontWeight.Medium)
-                IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
-                    Icon(Icons.Rounded.ThumbDown, null, tint = if (post.vote == -1) Brand else MaterialTheme.colorScheme.onSurfaceVariant)
+                Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
+                            Icon(Icons.Rounded.ThumbUp, null, tint = if (post.vote == 1) Color(0xFF9AA2FF) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(post.vote.toString(), fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
+                            Icon(Icons.Rounded.ThumbDown, null, tint = if (post.vote == -1) Color(0xFF9AA2FF) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { details(post) }) {
