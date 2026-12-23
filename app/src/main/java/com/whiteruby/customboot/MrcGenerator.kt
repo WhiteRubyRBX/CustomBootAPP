@@ -9,8 +9,10 @@ import android.net.Uri
 import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.UUID
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -76,35 +78,26 @@ object MrcGenerator {
             val desc = buildString {
                 append("${info.width} ${info.height} ${info.outputFps}\n")
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
-            }
-            ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary))).use { zip ->
-                zip.setLevel(9)
-                zip.putNextEntry(ZipEntry("desc.txt"))
-                zip.write(desc.toByteArray(Charsets.UTF_8))
-                zip.closeEntry()
+            }.toByteArray(Charsets.UTF_8)
+
+            ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary), 128 * 1024)).use { zip ->
+                putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
                     currentCoroutineContext().ensureActive()
-                    zip.putNextEntry(ZipEntry("part$part/"))
-                    zip.closeEntry()
                     val first = part * 52
                     val last = minOf(first + 52, info.frameCount)
                     for (index in first until last) {
                         currentCoroutineContext().ensureActive()
                         val frame = File(framesDir, "frame_%05d.png".format(index))
-                        zip.putNextEntry(ZipEntry("part$part/1_${index.toString().padStart(5, '0')}.png"))
-                        frame.inputStream().use { input ->
-                            val buffer = ByteArray(16 * 1024)
-                            while (true) {
-                                currentCoroutineContext().ensureActive()
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                zip.write(buffer, 0, count)
-                            }
-                        }
-                        zip.closeEntry()
+                        putStoredFile(
+                            zip,
+                            "part$part/1_${index.toString().padStart(5, '0')}.png",
+                            frame
+                        )
                     }
                 }
             }
+
             currentCoroutineContext().ensureActive()
             validate(temporary, info.frameCount, info.folderCount)
             currentCoroutineContext().ensureActive()
@@ -115,6 +108,54 @@ object MrcGenerator {
             temporary.delete()
             work.deleteRecursively()
         }
+    }
+
+    /**
+     * PNG files are already internally compressed. STORED avoids spending CPU
+     * deflating them again. CRC and size are calculated before writing because
+     * the ZIP format requires them in the local header for STORED entries.
+     */
+    private suspend fun putStoredFile(zip: ZipOutputStream, name: String, file: File) {
+        val crc = CRC32()
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(128 * 1024)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val count = input.read(buffer)
+                if (count < 0) break
+                crc.update(buffer, 0, count)
+            }
+        }
+        val entry = ZipEntry(name).apply {
+            method = ZipEntry.STORED
+            size = file.length()
+            compressedSize = file.length()
+            this.crc = crc.value
+        }
+        zip.putNextEntry(entry)
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(128 * 1024)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val count = input.read(buffer)
+                if (count < 0) break
+                zip.write(buffer, 0, count)
+            }
+        }
+        zip.closeEntry()
+    }
+
+    private suspend fun putStoredBytes(zip: ZipOutputStream, name: String, bytes: ByteArray) {
+        val crc = CRC32().apply { update(bytes) }
+        val entry = ZipEntry(name).apply {
+            method = ZipEntry.STORED
+            size = bytes.size.toLong()
+            compressedSize = bytes.size.toLong()
+            this.crc = crc.value
+        }
+        zip.putNextEntry(entry)
+        zip.write(bytes)
+        zip.closeEntry()
     }
 
     private fun normalize(source: Bitmap, width: Int, height: Int): Bitmap {
@@ -135,34 +176,42 @@ object MrcGenerator {
         return output
     }
 
+    /**
+     * Validate the ZIP directory and expected paths without inflating every PNG
+     * a second time. ZipFile has already parsed the central directory; entry
+     * sizes and methods are checked here, while CRCs are recorded during write.
+     */
     private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int) {
         ZipFile(file).use { zip ->
-            require(zip.getEntry("desc.txt") != null) { "desc.txt ausente no arquivo final." }
-            var total = 0
-            for (part in 0 until expectedParts) {
-                currentCoroutineContext().ensureActive()
-                val entries = zip.entries().asSequence()
-                    .filter { it.name.startsWith("part$part/") && it.name.endsWith(".png") }
-                    .count()
-                require(entries in 1..52) { "Quantidade inválida de imagens em part$part." }
-                total += entries
+            val descEntry = checkNotNull(zip.getEntry("desc.txt")) {
+                "desc.txt ausente no arquivo final."
             }
-            require(total == expectedFrames) { "Validação falhou: $total/$expectedFrames quadros." }
-            val descEntry = checkNotNull(zip.getEntry("desc.txt"))
+            require(descEntry.size in 1..4096) { "Tamanho inválido de desc.txt." }
             val desc = zip.getInputStream(descEntry).bufferedReader().use { it.readLines() }
             require(
                 desc.size == expectedParts + 1 &&
                     desc.drop(1).mapIndexed { index, line -> line == "c 1 0 part$index" }.all { it }
             ) { "desc.txt não corresponde às pastas geradas." }
-            val entries = zip.entries()
-            while (entries.hasMoreElements()) {
+
+            var total = 0
+            for (part in 0 until expectedParts) {
                 currentCoroutineContext().ensureActive()
-                val entry = entries.nextElement()
-                if (entry.isDirectory) continue
-                zip.getInputStream(entry).use { input ->
-                    val buffer = ByteArray(8192)
-                    while (input.read(buffer) != -1) currentCoroutineContext().ensureActive()
+                val first = part * 52
+                val last = minOf(first + 52, expectedFrames)
+                for (index in first until last) {
+                    val name = "part$part/1_${index.toString().padStart(5, '0')}.png"
+                    val entry = checkNotNull(zip.getEntry(name)) {
+                        "Quadro ausente no arquivo final: $name"
+                    }
+                    require(!entry.isDirectory && entry.method == ZipEntry.STORED && entry.size > 0) {
+                        "Entrada inválida no arquivo final: $name"
+                    }
+                    total++
                 }
+            }
+            require(total == expectedFrames) { "Validação falhou: $total/$expectedFrames quadros." }
+            require(zip.entries().asSequence().count { !it.isDirectory } == expectedFrames + 1) {
+                "O arquivo contém entradas inesperadas."
             }
         }
     }
