@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, showError: () -> Unit, toast: (String) -> Unit) {
+internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, showError: () -> Unit, toast: (String) -> Unit, previewPost: ExamplePost, playback: VideoPlaybackRegistry) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -80,7 +80,7 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
                 Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
-                        VideoPreview(R.raw.example_01, Modifier.fillMaxWidth().height(180.dp))
+                        VideoPreview(previewPost, playback, Modifier.fillMaxWidth().height(180.dp), active = step == Step.READY)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Metric("Duração", "5,00 s"); Metric("FPS", "60 → 30"); Metric("Resolução", "1080 × 2400")
                         }

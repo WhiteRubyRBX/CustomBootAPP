@@ -214,12 +214,9 @@ internal fun CustomBootApp(
                         } },
                         actions = {
                             IconButton(onClick = { tab = Tab.PROFILE }) {
-                                if (account?.avatarUri?.isNotBlank() == true && account?.avatarIsVideo == false) {
-                                    AndroidView(factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(account!!.avatarUri)) } },
-                                        update = { view -> account?.avatarUri?.let { view.setImageURI(Uri.parse(it)) } },
-                                        modifier = Modifier.size(34.dp).clip(CircleShape))
-                                } else Icon(if (account?.avatarIsVideo == true) Icons.Rounded.Videocam else Icons.Rounded.AccountCircle,
-                                    contentDescription = "Abrir perfil")
+                                if (account?.avatarUri?.isNotBlank() == true) {
+                                    AvatarMedia(account!!.avatarUri, account!!.avatarIsVideo, Modifier.size(34.dp).clip(CircleShape))
+                                } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -264,8 +261,8 @@ internal fun CustomBootApp(
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
                                 { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
                         }
-                        Tab.CREATE -> CreateScreen(step, progress.value, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it })
-                        Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
+                        Tab.CREATE -> playback?.let { registry -> CreateScreen(step, progress.value, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it }, posts.first(), registry) }
+                        Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, false, account != null,
                             { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },

@@ -2,6 +2,10 @@ package com.whiteruby.customboot
 
 import android.net.Uri
 import android.widget.ImageView
+import android.view.TextureView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -53,15 +57,15 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
                         .padding(4.dp).clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (account.avatarUri.isNotBlank() && !account.avatarIsVideo) {
-                        AndroidView(
-                            factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(account.avatarUri)) } },
-                            update = { it.setImageURI(Uri.parse(account.avatarUri)) },
+                    if (account.avatarUri.isNotBlank()) {
+                        AvatarMedia(
+                            uri = account.avatarUri,
+                            isVideo = account.avatarIsVideo,
                             modifier = Modifier.fillMaxSize().clip(CircleShape)
                         )
                     } else {
-                        Icon(if (account.avatarIsVideo) Icons.Rounded.Videocam else Icons.Rounded.Person,
-                            null, modifier = Modifier.size(58.dp), tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Person, null, modifier = Modifier.size(58.dp),
+                            tint = MaterialTheme.colorScheme.primary)
                     }
                 }
                 Text(account.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -77,7 +81,7 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
                     Spacer(Modifier.width(8.dp))
                     Text("Alterar foto ou vídeo")
                 }
-                Text("A mídia permanece no dispositivo. Vídeos são reconhecidos como avatar, mas a prévia animada e o recorte ainda não estão disponíveis.",
+                Text("A mídia permanece no dispositivo. Vídeos são reproduzidos em loop, sem áudio, como sua foto de perfil.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -89,5 +93,40 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
             Spacer(Modifier.width(8.dp))
             Text("Sair da conta")
         }
+    }
+}
+
+
+@Composable
+internal fun AvatarMedia(uri: String, isVideo: Boolean, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    if (!isVideo) {
+        AndroidView(
+            factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageURI(Uri.parse(uri)) } },
+            update = { it.setImageURI(Uri.parse(uri)) },
+            modifier = modifier
+        )
+    } else {
+        val player = remember(uri) {
+            ExoPlayer.Builder(context.applicationContext).build().apply {
+                volume = 0f
+                repeatMode = Player.REPEAT_MODE_ONE
+                setMediaItem(MediaItem.fromUri(Uri.parse(uri)))
+                prepare()
+                playWhenReady = true
+            }
+        }
+        DisposableEffect(player) {
+            onDispose { player.release() }
+        }
+        AndroidView(
+            factory = { viewContext ->
+                TextureView(viewContext).apply {
+                    isOpaque = false
+                    player.setVideoTextureView(this)
+                }
+            },
+            modifier = modifier
+        )
     }
 }

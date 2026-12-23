@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Boolean, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit) {
+internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Boolean, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text("Projetos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
@@ -73,7 +73,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Bo
                 }
             }
         }
-        items(saved, key = { it.id }) { PostCard(it, details, toast) }
+        items(saved, key = { it.id }) { PostCard(it, details, toast, playback, active) }
     }
 }
 
