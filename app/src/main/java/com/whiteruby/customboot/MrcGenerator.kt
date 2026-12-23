@@ -84,6 +84,7 @@ object MrcGenerator {
                 putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
                     currentCoroutineContext().ensureActive()
+                    putStoredBytes(zip, "part$part/", ByteArray(0))
                     val first = part * 52
                     val last = minOf(first + 52, info.frameCount)
                     for (index in first until last) {
@@ -177,9 +178,8 @@ object MrcGenerator {
     }
 
     /**
-     * Validate the ZIP directory and expected paths without inflating every PNG
-     * a second time. ZipFile has already parsed the central directory; entry
-     * sizes and methods are checked here, while CRCs are recorded during write.
+     * Validate ZIP structure and expected paths without inflating every PNG a
+     * second time. Entry metadata and the desc file are checked after writing.
      */
     private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int) {
         ZipFile(file).use { zip ->
@@ -196,6 +196,10 @@ object MrcGenerator {
             var total = 0
             for (part in 0 until expectedParts) {
                 currentCoroutineContext().ensureActive()
+                val directory = checkNotNull(zip.getEntry("part$part/")) {
+                    "Pasta part$part ausente no arquivo final."
+                }
+                require(directory.isDirectory) { "Entrada de pasta inválida: part$part/." }
                 val first = part * 52
                 val last = minOf(first + 52, expectedFrames)
                 for (index in first until last) {
@@ -210,7 +214,7 @@ object MrcGenerator {
                 }
             }
             require(total == expectedFrames) { "Validação falhou: $total/$expectedFrames quadros." }
-            require(zip.entries().asSequence().count { !it.isDirectory } == expectedFrames + 1) {
+            require(zip.entries().asSequence().count() == expectedFrames + expectedParts + 1) {
                 "O arquivo contém entradas inesperadas."
             }
         }
