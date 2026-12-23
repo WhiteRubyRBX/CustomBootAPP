@@ -97,15 +97,9 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = true) { current ->
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     IntroReveal(visible = current == page, index = 0, direction = direction, reduceMotion = reduceMotion) {
-                        Surface(
-                            modifier = Modifier.size(width = 304.dp, height = 270.dp),
-                            shape = RoundedCornerShape(34.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = .76f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                IntroArt(current)
-                            }
+                        Box(Modifier.size(width = 304.dp, height = 270.dp),
+                            contentAlignment = Alignment.Center) {
+                            IntroArt(current)
                         }
                     }
                     Spacer(Modifier.height(28.dp))
@@ -426,6 +420,11 @@ internal fun Mascot(wow: Boolean = false) {
     Box(Modifier.size(width = 176.dp, height = 164.dp).graphicsLayer {
         translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
     }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.matchParentSize().background(Brush.radialGradient(
+            colors = listOf(Color(0x4D8D96FF), Color(0x1F8D96FF), Color.Transparent),
+            center = androidx.compose.ui.geometry.Offset(size.width * .5f, size.height * .55f),
+            radius = size.maxDimension * .62f
+        )))
         MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
             Modifier.fillMaxSize().graphicsLayer {
                 alpha = normalAlpha; scaleX = normalScale; scaleY = normalScale
