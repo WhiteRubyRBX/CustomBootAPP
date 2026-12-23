@@ -422,8 +422,7 @@ internal fun Mascot(wow: Boolean = false) {
     }, contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.matchParentSize().background(Brush.radialGradient(
             colors = listOf(Color(0x4D8D96FF), Color(0x1F8D96FF), Color.Transparent),
-            center = androidx.compose.ui.geometry.Offset(size.width * .5f, size.height * .55f),
-            radius = size.maxDimension * .62f
+            radius = 260f
         )))
         MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
             Modifier.fillMaxSize().graphicsLayer {
