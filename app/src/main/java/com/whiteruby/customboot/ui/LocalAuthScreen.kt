@@ -118,6 +118,9 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             Text("A integração Google ainda é local e demonstrativa.",
                 style = MaterialTheme.typography.labelSmall, color = Color(0xFFA9AFBC),
                 textAlign = TextAlign.Center)
+            TextButton(onClick = { onAuthenticated(LocalAccount("visitante", "Visitante", "")) }) {
+                Text("Continuar sem conta", color = Color(0xFF9AA2FF))
+            }
             TextButton(onClick = { signup = !signup; error = ""; showPassword = false }) {
                 Text(if (signup) "Já tenho conta" else "Criar uma conta", color = Color(0xFF9AA2FF))
             }
