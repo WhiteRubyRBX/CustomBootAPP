@@ -70,12 +70,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             previous = current
         }
     }
-    Box(Modifier.fillMaxSize().background(
-        Brush.radialGradient(
-            colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .18f), MaterialTheme.colorScheme.background),
-            radius = 1050f
-        )
-    )) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                 .padding(horizontal = 22.dp, vertical = 12.dp),
@@ -104,13 +99,8 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
                             shape = RoundedCornerShape(34.dp),
                             color = MaterialTheme.colorScheme.surface.copy(alpha = .76f),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
-                            tonalElevation = 2.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Box(Modifier.size(218.dp).background(
-                                    Brush.radialGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = .30f), Color.Transparent)),
-                                    CircleShape
-                                ))
                                 IntroArt(current)
                             }
                         }
@@ -210,8 +200,9 @@ internal fun IntroArt(page: Int) {
             1 -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf("MP4", "GIF").forEachIndexed { index, label ->
                     Column(
-                        Modifier.size(width = 88.dp, height = 112.dp).shadow(12.dp, RoundedCornerShape(16.dp))
-                            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface),
+                        Modifier.size(width = 88.dp, height = 112.dp)
+                            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
                         Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(34.dp))
@@ -241,10 +232,7 @@ internal fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter:
     var busy by remember { mutableStateOf(false) }
     var passwordFocused by remember { mutableStateOf(false) }
     LaunchedEffect(busy) { if (busy) { delay(850); busy = false; onEnter(false) } }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .68f),
-        MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background
-    )))) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
@@ -290,8 +278,7 @@ internal fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter:
             Spacer(Modifier.height(22.dp))
             AuthReveal(page, 4, reduced) {
                 Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f), tonalElevation = 3.dp,
-                    shadowElevation = 8.dp,
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .58f))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (page == AuthPage.SIGNUP) OutlinedTextField(name, { name = it; error = "" },

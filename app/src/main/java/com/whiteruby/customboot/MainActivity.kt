@@ -52,25 +52,29 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-internal val Brand = Color(0xFFB9A5F5)
-internal val Lavender = Color(0xFFB9A5F5)
-internal val LavenderSoft = Color(0xFFD7CBFF)
-internal val Mint = Color(0xFFA9DCCB)
-internal val Orange = Color(0xFFFFB18C)
-internal val CanvasLight = Color(0xFFF6F3FA)
-internal val CanvasDark = Color(0xFF000000)
-internal val SurfaceDark = Color(0xFF100D16)
+internal val Brand = Color(0xFF5865F2)
+internal val Lavender = Brand
+internal val LavenderSoft = Color(0xFFBFC5FF)
+internal val Mint = Color(0xFF5EE0C0)
+internal val Orange = Color(0xFFFF8A5B)
+internal val CanvasLight = Color(0xFFF5F6F8)
+internal val CanvasDark = Color(0xFF0F1013)
+internal val SurfaceDark = Color(0xFF191B20)
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
 internal enum class Step { EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR }
 internal enum class AuthPage { LOGIN, SIGNUP, FORGOT, SENT }
 
-internal class ExamplePost(val id: Int, val title: String, val art: Int, val seconds: Int, val fps: Int, val resolution: String, val order: Int) {
+internal class ExamplePost(
+    val id: Int,
+    val title: String,
+    val videoRes: Int,
+    val fileName: String,
+    val order: Int
+) {
     var vote by mutableIntStateOf(0)
     var saved by mutableStateOf(false)
-    val frames get() = seconds * fps
-    val folders get() = (frames + 51) / 52
 }
 
 class MainActivity : ComponentActivity() {
@@ -115,33 +119,39 @@ internal fun CustomBootApp(
     var message by remember { mutableStateOf<String?>(null) }
     val posts = remember {
         mutableStateListOf(
-            ExamplePost(1, "Anel orbital", 0, 4, 30, "1080 × 2400", 1),
-            ExamplePost(2, "Ondas verdes", 1, 6, 24, "1080 × 2400", 2),
-            ExamplePost(3, "Bloco pulsante", 2, 3, 30, "720 × 1600", 3)
+            ExamplePost(1, "Exemplo local 01", R.raw.example_01, "example_01.mp4", 1),
+            ExamplePost(2, "Exemplo local 02", R.raw.example_02, "example_02.mp4", 2),
+            ExamplePost(3, "Exemplo local 03", R.raw.example_03, "example_03.mp4", 3),
+            ExamplePost(4, "Exemplo local 04", R.raw.example_04, "example_04.mp4", 4),
+            ExamplePost(5, "Exemplo local 05", R.raw.example_05, "example_05.mp4", 5),
+            ExamplePost(6, "Exemplo local 06", R.raw.example_06, "example_06.mp4", 6),
+            ExamplePost(7, "Exemplo local 07", R.raw.example_07, "example_07.mp4", 7),
+            ExamplePost(8, "Exemplo local 08", R.raw.example_08, "example_08.mp4", 8),
+            ExamplePost(9, "Exemplo local 09", R.raw.example_09, "example_09.mp4", 9)
         )
     }
     val systemContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = if (dark) darkColorScheme(
-        primary = Lavender, onPrimary = Color(0xFF211631),
-        primaryContainer = Color(0xFF302343), onPrimaryContainer = LavenderSoft,
-        secondary = LavenderSoft, onSecondary = Color(0xFF241A35),
-        secondaryContainer = Color(0xFF2B2139), onSecondaryContainer = Color(0xFFE5DCFF),
-        tertiary = Mint, onTertiary = Color(0xFF10251E),
-        background = Color(0xFF000000), onBackground = Color(0xFFF4EFFB),
-        surface = SurfaceDark, onSurface = Color(0xFFF4EFFB),
-        surfaceVariant = Color(0xFF211A2B), onSurfaceVariant = Color(0xFFC2B7D2),
-        outline = Color(0xFF594D68), outlineVariant = Color(0xFF342A40),
+        primary = Color(0xFF8D96FF), onPrimary = Color(0xFF10111A),
+        primaryContainer = Color(0xFF282C52), onPrimaryContainer = Color(0xFFDDE0FF),
+        secondary = Mint, onSecondary = Color(0xFF10251E),
+        secondaryContainer = Color(0xFF203B35), onSecondaryContainer = Color(0xFFC8F6E8),
+        tertiary = Color(0xFFFFA47D), onTertiary = Color(0xFF2A160D),
+        background = CanvasDark, onBackground = Color(0xFFECEEF2),
+        surface = SurfaceDark, onSurface = Color(0xFFECEEF2),
+        surfaceVariant = Color(0xFF24262D), onSurfaceVariant = Color(0xFFA3A9B4),
+        outline = Color(0xFF686D78), outlineVariant = Color(0xFF343740),
         error = Color(0xFFFFB4AB)
     ) else lightColorScheme(
-        primary = Color(0xFF7155A8), onPrimary = Color.White,
-        primaryContainer = Color(0xFFECE3FF), onPrimaryContainer = Color(0xFF2A174A),
-        secondary = Color(0xFF685783), onSecondary = Color.White,
-        secondaryContainer = Color(0xFFECE4F7), onSecondaryContainer = Color(0xFF251A35),
-        tertiary = Color(0xFF397B68), onTertiary = Color.White,
-        background = CanvasLight, onBackground = Color(0xFF211B29),
-        surface = Color(0xFFFFFBFF), onSurface = Color(0xFF211B29),
-        surfaceVariant = Color(0xFFEFE9F5), onSurfaceVariant = Color(0xFF62596D),
-        outline = Color(0xFF81768C), outlineVariant = Color(0xFFD9D0E2)
+        primary = Brand, onPrimary = Color.White,
+        primaryContainer = Color(0xFFECEEFE), onPrimaryContainer = Color(0xFF2F3AB2),
+        secondary = Color(0xFF137A67), onSecondary = Color.White,
+        secondaryContainer = Color(0xFFDDF5EE), onSecondaryContainer = Color(0xFF123B33),
+        tertiary = Orange, onTertiary = Color(0xFF351A0D),
+        background = CanvasLight, onBackground = Color(0xFF17191D),
+        surface = Color.White, onSurface = Color(0xFF17191D),
+        surfaceVariant = Color(0xFFECEEF2), onSurfaceVariant = Color(0xFF626873),
+        outline = Color(0xFF858B96), outlineVariant = Color(0xFFE1E4EA)
     )
     MaterialTheme(colorScheme = scheme) {
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {

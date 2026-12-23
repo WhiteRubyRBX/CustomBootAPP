@@ -19,10 +19,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.rememberLottieComposition
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
@@ -84,7 +80,7 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
                 Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
-                        Preview(0, Modifier.fillMaxWidth().height(180.dp))
+                        VideoPreview(R.raw.example_01, Modifier.fillMaxWidth().height(180.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Metric("Duração", "5,00 s"); Metric("FPS", "60 → 30"); Metric("Resolução", "1080 × 2400")
                         }
@@ -129,24 +125,12 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
 
 @Composable
 internal fun MotionLoader() {
-    val reduced = LocalReduceMotion.current
-    if (reduced) CircularProgressIndicator(color = Brand, strokeWidth = 3.dp)
-    else {
-        val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.boot_loader))
-        LottieAnimation(composition = composition, iterations = LottieConstants.IterateForever,
-            modifier = Modifier.size(68.dp), contentScale = ContentScale.Fit)
-    }
+    CircularProgressIndicator(color = Brand, strokeWidth = 3.dp)
 }
 
 @Composable
 internal fun MotionSuccessMark() {
-    val reduced = LocalReduceMotion.current
-    if (reduced) Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
-    else {
-        val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.boot_success))
-        LottieAnimation(composition = composition, iterations = 1,
-            modifier = Modifier.size(72.dp), contentScale = ContentScale.Fit)
-    }
+    Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
 }
 
 @Composable
