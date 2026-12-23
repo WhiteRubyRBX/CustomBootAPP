@@ -69,8 +69,8 @@ internal val LavenderSoft = Color(0xFFBFC5FF)
 internal val Mint = Color(0xFF5EE0C0)
 internal val Orange = Color(0xFFFF8A5B)
 internal val CanvasLight = Color(0xFFF5F6F8)
-internal val CanvasDark = Color(0xFF0F1013)
-internal val SurfaceDark = Color(0xFF191B20)
+internal val CanvasDark = Color(0xFF0E0F13)
+internal val SurfaceDark = Color(0xFF1A1C23)
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
@@ -196,15 +196,15 @@ internal fun CustomBootApp(
         }
     }
     val scheme = if (dark) darkColorScheme(
-        primary = Color(0xFF8D96FF), onPrimary = Color(0xFF10111A),
-        primaryContainer = Color(0xFF282C52), onPrimaryContainer = Color(0xFFDDE0FF),
-        secondary = Mint, onSecondary = Color(0xFF10251E),
-        secondaryContainer = Color(0xFF203B35), onSecondaryContainer = Color(0xFFC8F6E8),
-        tertiary = Color(0xFFFFA47D), onTertiary = Color(0xFF2A160D),
-        background = CanvasDark, onBackground = Color(0xFFECEEF2),
-        surface = SurfaceDark, onSurface = Color(0xFFECEEF2),
-        surfaceVariant = Color(0xFF24262D), onSurfaceVariant = Color(0xFFA3A9B4),
-        outline = Color(0xFF686D78), outlineVariant = Color(0xFF343740),
+        primary = Color(0xFF5865F2), onPrimary = Color.White,
+        primaryContainer = Color(0xFF2B3060), onPrimaryContainer = Color(0xFFD3D7FF),
+        secondary = Color(0xFF9AA2FF), onSecondary = Color(0xFF0E0F13),
+        secondaryContainer = Color(0xFF252833), onSecondaryContainer = Color(0xFFECEEF2),
+        tertiary = Orange, onTertiary = Color(0xFF0E0F13),
+        background = Color(0xFF0E0F13), onBackground = Color(0xFFECEEF2),
+        surface = Color(0xFF1A1C23), onSurface = Color(0xFFECEEF2),
+        surfaceVariant = Color(0xFF252833), onSurfaceVariant = Color(0xFFA9AFBC),
+        outline = Color(0xFF686F80), outlineVariant = Color(0xFF2C303B),
         error = Color(0xFFFFB4AB)
     ) else lightColorScheme(
         primary = Brand, onPrimary = Color.White,
@@ -232,13 +232,8 @@ internal fun CustomBootApp(
             }
             else -> {
                 Scaffold(
-                modifier = Modifier.fillMaxSize().background(
-                    Brush.radialGradient(
-                        colors = listOf(Brand.copy(alpha = .105f), MaterialTheme.colorScheme.background),
-                        radius = 1250f
-                    )
-                ),
-                containerColor = MaterialTheme.colorScheme.background.copy(alpha = .965f),
+                modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
                     TopAppBar(
@@ -259,27 +254,18 @@ internal fun CustomBootApp(
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background.copy(alpha = .78f),
-                            scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = .92f)
+                            containerColor = MaterialTheme.colorScheme.background,
+                            scrolledContainerColor = MaterialTheme.colorScheme.background
                         )
                     )
                 },
                 bottomBar = {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-                            .shadow(18.dp, RoundedCornerShape(28.dp)),
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = .88f),
-                        border = BorderStroke(
-                            1.dp,
-                            Brush.horizontalGradient(
-                                listOf(Color.White.copy(alpha = .55f), Brand.copy(alpha = .22f), Mint.copy(alpha = .18f))
-                            )
-                        ),
+                    NavigationBar(
+                        modifier = Modifier.height(68.dp),
+                        containerColor = Color(0xFF15171D),
                         tonalElevation = 0.dp
                     ) {
-                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
-                        Tab.entries.forEach { destination ->
+                        Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
                             val icon = when (destination) {
                                 Tab.HOME -> Icons.Rounded.Home
                                 Tab.CREATE -> Icons.Rounded.Add
@@ -293,13 +279,14 @@ internal fun CustomBootApp(
                                 icon = { Icon(icon, destination.title) },
                                 label = { Text(destination.title) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = Brand.copy(alpha = .15f),
-                                    selectedIconColor = Brand,
-                                    selectedTextColor = Brand
+                                    indicatorColor = Color(0xFF2B3060),
+                                    selectedIconColor = Color(0xFFD3D7FF),
+                                    selectedTextColor = Color(0xFFECEEF2),
+                                    unselectedIconColor = Color(0xFFA9AFBC),
+                                    unselectedTextColor = Color(0xFFA9AFBC)
                                 )
                             )
                         }
-                    }
                     }
                 }
             ) { padding ->
