@@ -223,7 +223,7 @@ internal fun IntroArt(page: Int) {
                 repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).graphicsLayer {
                         val active = (row + col) % 3 == 0
-                        alpha = if (reduced || !active) .28f else pulse
+                        alpha = if (!active) .28f else if (reduced) .95f else pulse
                         scaleX = if (reduced || !active) 1f else .88f + pulse * .12f
                         scaleY = scaleX
                     }.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }

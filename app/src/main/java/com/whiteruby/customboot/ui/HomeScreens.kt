@@ -75,9 +75,9 @@ internal fun Hero(onCreate: () -> Unit) {
         contentColor = MaterialTheme.colorScheme.onPrimary,
         shape = RoundedCornerShape(24.dp)
     ) {
-        Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))) {
+        Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))) {
         Column(
-            Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
