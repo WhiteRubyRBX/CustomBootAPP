@@ -49,8 +49,8 @@ private fun removeMascotBackdrop(source: Bitmap, normal: Boolean): Bitmap {
         val red = (color shr 16) and 0xFF
         val green = (color shr 8) and 0xFF
         val blue = color and 0xFF
-        return if (normal) red > 115 && green in 42..190 && blue < 105 && red - green > 38
-        else red > 165 && green > 145 && blue < 185 && red > blue * 1.18f
+        return if (normal) red > 105 && green in 24..210 && blue < 130 && red - green > 26
+        else red > 145 && green > 125 && blue < 225 && red - blue > 18 && green - blue > 12
     }
     fun enqueue(index: Int) {
         if (!visited[index] && isBackdrop(pixels[index])) {
