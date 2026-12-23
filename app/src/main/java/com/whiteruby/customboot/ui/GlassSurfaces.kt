@@ -1,5 +1,6 @@
 package com.whiteruby.customboot
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -28,6 +29,7 @@ internal fun GlassPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val reduceMotion = LocalReduceMotion.current
     val border = Brush.linearGradient(
         listOf(
             Color.White.copy(alpha = if (scheme.background.luminanceForGlass() > .5f) .78f else .24f),
@@ -37,7 +39,7 @@ internal fun GlassPanel(
         )
     )
     Surface(
-        modifier = modifier.shadow(
+        modifier = modifier.then(if (reduceMotion) Modifier else Modifier.animateContentSize()).shadow(
             18.dp, shape,
             ambientColor = scheme.primary.copy(alpha = .10f),
             spotColor = Color.Black.copy(alpha = .12f)

@@ -205,7 +205,7 @@ internal fun CustomBootApp(
                         radius = 1250f
                     )
                 ),
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = MaterialTheme.colorScheme.background.copy(alpha = .965f),
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
                     TopAppBar(
@@ -254,7 +254,17 @@ internal fun CustomBootApp(
                                 Tab.SETTINGS -> Icons.Rounded.Settings
                                 Tab.PROFILE -> Icons.Rounded.Person
                             }
-                            NavigationBarItem(tab == destination, { tab = destination }, icon = { Icon(icon, destination.title) }, label = { Text(destination.title) })
+                            NavigationBarItem(
+                                selected = tab == destination,
+                                onClick = { tab = destination },
+                                icon = { Icon(icon, destination.title) },
+                                label = { Text(destination.title) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = Brand.copy(alpha = .15f),
+                                    selectedIconColor = Brand,
+                                    selectedTextColor = Brand
+                                )
+                            )
                         }
                     }
                     }

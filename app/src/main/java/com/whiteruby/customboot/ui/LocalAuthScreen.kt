@@ -63,12 +63,10 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 else "Entre para continuar de onde você parou.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(4.dp))
-            Surface(
-                Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
+            GlassPanel(
+                Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), contentPadding = 18.dp
             ) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (signup) {
                         OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth(),
                             label = { Text("Nome ou apelido") }, singleLine = true, shape = RoundedCornerShape(16.dp))
