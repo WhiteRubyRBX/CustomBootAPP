@@ -2,6 +2,8 @@ package com.whiteruby.customboot
 
 import android.os.Bundle
 import android.os.Build
+import android.net.Uri
+import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
@@ -35,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -48,48 +51,66 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int,
-    fileName: String?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
+    fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Transforme um vídeo ou GIF em uma boot animation .mrc.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
                     val active = index <= when (step) {
                         Step.EMPTY, Step.ANALYZING, Step.ERROR -> 0
                         Step.READY, Step.GENERATING -> 1
                         Step.DONE -> 2
                     }
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
-                        color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(label, Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.labelMedium)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(99.dp))
+                            .background(if (active) Color(0xFF9AA2FF) else Color(0xFF3E4352)))
+                        Text(label, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                            color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
         }
         item {
             when (step) {
-                Step.EMPTY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), contentPadding = 24.dp) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Icon(Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(14.dp).size(34.dp))
-                        }
-                        Text("Escolha sua mídia", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                        Text("Vídeo ou GIF · até 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = pick, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) {
-                            Icon(Icons.Rounded.FileOpen, null); Spacer(Modifier.width(8.dp)); Text("Selecionar mídia", fontWeight = FontWeight.Bold)
-                        }
+                Step.EMPTY -> Box(
+                    Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(BorderStroke(2.dp, Color(0xFF3E4352), RoundedCornerShape(16.dp)))
+                        .clickable(onClick = pick).padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Add, null, tint = Color(0xFF9AA2FF), modifier = Modifier.size(36.dp))
+                        Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
+                        Text("Máximo de 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "Lendo duração, resolução, quadros e taxa de quadros reais.", true)
                 Step.READY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(fileName ?: "Mídia selecionada", fontWeight = FontWeight.Bold)
+                        if (selectedUri != null && fileName?.substringAfterLast('.', "")?.lowercase() != "gif") {
+                            AndroidView(
+                                factory = { context -> VideoView(context).apply {
+                                    setVideoURI(selectedUri)
+                                    setOnPreparedListener { player -> player.isLooping = true; start() }
+                                } },
+                                update = { view ->
+                                    if (view.tag != selectedUri.toString()) {
+                                        view.tag = selectedUri.toString()
+                                        view.setVideoURI(selectedUri)
+                                        view.setOnPreparedListener { player -> player.isLooping = true; view.start() }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
+                                    .background(Color.Black)
+                            )
+                        }
                         mediaInfo?.let { info ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Metric("Duração", "%.2f s".format(info.durationMs / 1000.0))
@@ -113,7 +134,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         MotionSuccessMark()
-                        Text("Arquivo gerado e validado", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("Arquivo criado e validado", color = Color(0xFF86D9A4), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text(outputFileName ?: "Arquivo .mrc", fontWeight = FontWeight.SemiBold)
                         Text("O pacote foi criado no armazenamento privado do aplicativo e passou pela validação ZIP e da estrutura.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
