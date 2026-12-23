@@ -179,6 +179,14 @@ internal fun VideoPreview(
     val rootView = LocalView.current.rootView
     var visibleFraction by remember(post.id) { mutableFloatStateOf(0f) }
     val activePostId = playback.activePostId
+    val visibilityModifier = modifier.onGloballyPositioned { coordinates ->
+        val bounds = coordinates.boundsInWindow()
+        val viewportHeight = rootView.height.toFloat()
+        val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
+        visibleFraction = if (viewportHeight > 0f && bounds.height > 0f) {
+            (visibleHeight / bounds.height).coerceIn(0f, 1f)
+        } else 0f
+    }
     LaunchedEffect(post.id, visibleFraction, active, playback) {
         playback.setVisible(post.id, if (active) visibleFraction else 0f)
     }
@@ -195,24 +203,14 @@ internal fun VideoPreview(
                     this.player = player
                 }
             },
-            modifier = modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black)
-                .onGloballyPositioned { coordinates ->
-                    val bounds = coordinates.boundsInWindow()
-                    val viewportHeight = rootView.height.toFloat()
-                    val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
-                    visibleFraction = if (viewportHeight > 0f && bounds.height > 0f) {
-                        (visibleHeight / bounds.height).coerceIn(0f, 1f)
-                    } else 0f
-                },
+            modifier = visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
             update = { view ->
                 if (view.player !== player) view.player = player
             }
         )
     } else {
         Box(
-            modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
+            visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             Text("Prévia", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.labelSmall)
