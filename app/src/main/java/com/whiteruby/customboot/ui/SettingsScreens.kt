@@ -63,13 +63,14 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
             }
         }
         if (saved.isEmpty() && generatedFileName == null) item {
-            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 24.dp) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(width = 112.dp, height = 104.dp))
-                    Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
-                    Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                    OutlinedButton(onClick = home) { Text("Ver início") }
-                }
+            Column(Modifier.fillMaxWidth().padding(top = 76.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot",
+                    Modifier.size(width = 120.dp, height = 112.dp))
+                Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
+                Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center)
+                OutlinedButton(onClick = home) { Text("Ver início") }
             }
         }
         items(saved, key = { it.id }) { PostCard(it, details, toast, playback, active) }
@@ -79,7 +80,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
 @Composable
 internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
     changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             SettingsGroup("Aparência") {
                 Text("Tema", fontWeight = FontWeight.SemiBold)
@@ -100,7 +101,6 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
         }
         item {
             SettingsGroup("Conta") {
-                Text(if (guest) "Sessão de visitante" else if (signedIn) "Sessão de demonstração" else "Sem sessão", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = account, Modifier.fillMaxWidth()) { Text(if (guest || signedIn) "Sair da conta" else "Entrar na conta") }
             }
         }
