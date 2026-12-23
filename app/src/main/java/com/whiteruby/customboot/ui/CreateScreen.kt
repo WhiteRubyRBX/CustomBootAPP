@@ -47,9 +47,10 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun CreateScreen(step: Step, progress: Float, fileName: String?, mediaInfo: MediaInfo?,
-    outputFileName: String?, errorMessage: String?, pick: () -> Unit, generate: () -> Unit,
-    reset: () -> Unit, share: () -> Unit, toast: (String) -> Unit) {
+internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int,
+    fileName: String?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
+    pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
+    share: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -103,9 +104,10 @@ internal fun CreateScreen(step: Step, progress: Float, fileName: String?, mediaI
                 }
                 Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Gerando e validando o arquivo", fontWeight = FontWeight.Bold)
+                        Text("Gerando quadros", fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
-                        Text("${(progress * 100).toInt()}% · extraindo quadros e montando o pacote", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("$completedFrames de $totalFrames quadros", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = cancel, Modifier.fillMaxWidth()) { Text("Cancelar") }
                     }
                 }
                 Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {

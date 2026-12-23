@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("customboot-ui", MODE_PRIVATE)
+        val workflow = ViewModelProvider(this)[MediaWorkflowViewModel::class.java]
         setContent {
             CustomBootApp(
                 introWasSeen = prefs.getBoolean("intro_seen", false),
@@ -99,7 +101,8 @@ class MainActivity : ComponentActivity() {
                 saveIntro = { prefs.edit().putBoolean("intro_seen", true).apply() },
                 saveTheme = { prefs.edit().putString("theme", it).apply() },
                 saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() },
-                accountStore = LocalAccountStore(applicationContext)
+                accountStore = LocalAccountStore(applicationContext),
+                workflow = workflow
             )
         }
     }
@@ -110,7 +113,8 @@ class MainActivity : ComponentActivity() {
 internal fun CustomBootApp(
     introWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
     saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit,
-    accountStore: LocalAccountStore
+    accountStore: LocalAccountStore,
+    workflow: MediaWorkflowViewModel
 ) {
     var theme by remember { mutableStateOf(themeInitial) }
     val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
@@ -122,13 +126,14 @@ internal fun CustomBootApp(
     var account by remember { mutableStateOf(accountStore.current()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
-    var step by remember { mutableStateOf(Step.EMPTY) }
-    var selectedUri by remember { mutableStateOf<Uri?>(null) }
-    var selectedFileName by remember { mutableStateOf<String?>(null) }
-    var mediaInfo by remember { mutableStateOf<MediaInfo?>(null) }
-    var mediaError by remember { mutableStateOf<String?>(null) }
-    var generatedFile by remember { mutableStateOf<File?>(null) }
-    var generationProgress by remember { mutableFloatStateOf(0f) }
+    val step = workflow.step
+    val selectedFileName = workflow.selectedFileName
+    val mediaInfo = workflow.mediaInfo
+    val mediaError = workflow.mediaError
+    val generatedFile = workflow.generatedFile
+    val generationProgress = workflow.progress
+    val completedFrames = workflow.completedFrames
+    val totalFrames = workflow.totalFrames
     var details by remember { mutableStateOf<ExamplePost?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val systemContext = LocalContext.current
@@ -136,16 +141,10 @@ internal fun CustomBootApp(
     val mediaPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { systemContext.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            selectedUri = uri
-            selectedFileName = systemContext.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            val name = systemContext.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
                 ?: uri.lastPathSegment ?: "Mídia selecionada"
-            mediaInfo = null; mediaError = null; generatedFile = null; step = Step.ANALYZING
-            coroutineScope.launch {
-                runCatching { withContext(Dispatchers.IO) { MediaAnalyzer.analyze(systemContext, uri) } }
-                    .onSuccess { info -> mediaInfo = info; step = Step.READY; message = "Mídia analisada e pronta para conversão." }
-                    .onFailure { error -> mediaError = error.message ?: "Não foi possível analisar esta mídia."; step = Step.ERROR }
-            }
+            workflow.selectMedia(systemContext.applicationContext, uri, name)
         }
     }
     val shareGeneratedFile: () -> Unit = {
@@ -160,25 +159,10 @@ internal fun CustomBootApp(
     }
     val pickMedia: () -> Unit = { mediaPicker.launch(arrayOf("video/*", "image/gif")) }
     val resetMedia: () -> Unit = {
-        selectedUri = null; selectedFileName = null; mediaInfo = null; mediaError = null
-        generatedFile = null; generationProgress = 0f; step = Step.EMPTY
+        workflow.reset()
     }
     val generateMrc: () -> Unit = {
-        val uri = selectedUri; val info = mediaInfo
-        if (uri != null && info != null && step == Step.READY) {
-            step = Step.GENERATING; generationProgress = 0f; mediaError = null
-            coroutineScope.launch {
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        val outputDirectory = File(systemContext.filesDir, "generated").apply { mkdirs() }
-                        MrcGenerator.generate(systemContext, uri, systemContext.cacheDir, outputDirectory, info) { fraction ->
-                            generationProgress = fraction.coerceIn(0f, 1f)
-                        }
-                    }
-                }.onSuccess { file -> generatedFile = file; generationProgress = 1f; step = Step.DONE; message = "Arquivo .mrc gerado e validado." }
-                    .onFailure { error -> mediaError = error.message ?: "Falha ao gerar o arquivo .mrc."; step = Step.ERROR }
-            }
-        }
+        workflow.generate(systemContext.applicationContext) { message = it }
     }
     val posts = remember {
         mutableStateListOf(
@@ -344,8 +328,9 @@ internal fun CustomBootApp(
                                 { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
                         }
                         Tab.CREATE -> playback?.let {
-                            CreateScreen(step, generationProgress, selectedFileName, mediaInfo, generatedFile?.name, mediaError,
-                                pickMedia, generateMrc, resetMedia, shareGeneratedFile, { message = it })
+                            CreateScreen(step, generationProgress, completedFrames, totalFrames, selectedFileName, mediaInfo,
+                                generatedFile?.name, mediaError, pickMedia, generateMrc, workflow::cancelGeneration,
+                                resetMedia, shareGeneratedFile, { message = it })
                         }
                         Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, false, account != null,

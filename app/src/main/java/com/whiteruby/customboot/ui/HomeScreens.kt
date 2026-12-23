@@ -177,37 +177,49 @@ internal fun VideoPreview(
     active: Boolean = true
 ) {
     val rootView = LocalView.current.rootView
-    var inViewport by remember(post.id) { mutableStateOf(false) }
-    LaunchedEffect(post.id, inViewport, active, playback) {
-        playback.setVisible(post.id, active && inViewport)
+    var visibleFraction by remember(post.id) { mutableFloatStateOf(0f) }
+    val activePostId = playback.activePostId
+    LaunchedEffect(post.id, visibleFraction, active, playback) {
+        playback.setVisible(post.id, if (active) visibleFraction else 0f)
     }
     DisposableEffect(post.id, playback) {
-        onDispose { playback.setVisible(post.id, false) }
+        onDispose { playback.setVisible(post.id, 0f) }
     }
-    val player = playback.player(post.id)
-    AndroidView(
-        factory = { context ->
-            PlayerView(context).apply {
-                useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                this.player = player
-            }
-        },
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.Black)
-            .onGloballyPositioned { coordinates ->
-                val bounds = coordinates.boundsInWindow()
-                val viewportHeight = rootView.height.toFloat()
-                inViewport = viewportHeight > 0f &&
-                    bounds.bottom > 0f && bounds.top < viewportHeight &&
-                    bounds.width > 0f && bounds.height > 0f
+    if (active && activePostId == post.id) {
+        val player = playback.player(post.id)
+        AndroidView(
+            factory = { context ->
+                PlayerView(context).apply {
+                    useController = false
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    this.player = player
+                }
             },
-        update = { view ->
-            if (view.player !== player) view.player = player
+            modifier = modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Black)
+                .onGloballyPositioned { coordinates ->
+                    val bounds = coordinates.boundsInWindow()
+                    val viewportHeight = rootView.height.toFloat()
+                    val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
+                    visibleFraction = if (viewportHeight > 0f && bounds.height > 0f) {
+                        (visibleHeight / bounds.height).coerceIn(0f, 1f)
+                    } else 0f
+                },
+            update = { view ->
+                if (view.player !== player) view.player = player
+            }
+        )
+    } else {
+        Box(
+            modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Prévia", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.labelSmall)
         }
-    )
+    }
 }
+
 
 @Composable
 internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {

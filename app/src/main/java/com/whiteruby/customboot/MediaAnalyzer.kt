@@ -113,7 +113,7 @@ object GifTiming {
       offset++
       val delay = ((data[offset].toInt() and 0xFF) or ((data[offset + 1].toInt() and 0xFF) shl 8)) * 10
       delays.add(delay.coerceAtLeast(10))
-      offset += 3
+      offset = skipSubBlocks(data, offset + 3)
      } else offset = skipSubBlocks(data, offset)
     }
     0x2C -> {
