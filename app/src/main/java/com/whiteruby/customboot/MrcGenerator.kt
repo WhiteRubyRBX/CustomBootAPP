@@ -14,7 +14,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 object MrcGenerator {
- fun generate(context: Context, uri: Uri, cacheDir: File, info: MediaInfo): File {
+ fun generate(context: Context, uri: Uri, cacheDir: File, outputDir: File, info: MediaInfo, onProgress: (Float) -> Unit = {}): File {
   require(info.frameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
   val work = File(cacheDir, "mrc-work").apply { deleteRecursively(); mkdirs() }
   val framesDir = File(work, "frames").apply { mkdirs() }
@@ -38,11 +38,13 @@ object MrcGenerator {
     FileOutputStream(frameFile).use { check(normalized.compress(Bitmap.CompressFormat.PNG, 100, it)) { "Falha ao codificar PNG $index." } }
     if (normalized !== bitmap) normalized.recycle()
     bitmap.recycle()
+    onProgress((index + 1).toFloat() / info.frameCount * 0.9f)
    }
   } finally { retriever?.release() }
   val fps = info.outputFps
   val desc = buildString { append("${info.width} ${info.height} $fps\n"); repeat(info.folderCount) { append("c 1 0 part$it\n") } }
-  val output = File(cacheDir, "CustomBoot-${System.currentTimeMillis()}.mrc")
+  outputDir.mkdirs()
+  val output = File(outputDir, "CustomBoot-${System.currentTimeMillis()}.mrc")
   try {
    ZipOutputStream(BufferedOutputStream(FileOutputStream(output))).use { zip ->
     zip.setLevel(9)
@@ -57,6 +59,7 @@ object MrcGenerator {
     }
    }
    validate(output, info.frameCount, info.folderCount)
+   onProgress(1f)
   } catch (error: Exception) { output.delete(); throw error }
   finally { work.deleteRecursively() }
   return output

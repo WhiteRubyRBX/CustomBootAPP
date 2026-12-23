@@ -47,18 +47,26 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generate: () -> Unit, reset: () -> Unit, showError: () -> Unit, toast: (String) -> Unit, previewPost: ExamplePost, playback: VideoPlaybackRegistry) {
+internal fun CreateScreen(step: Step, progress: Float, fileName: String?, mediaInfo: MediaInfo?,
+    outputFileName: String?, errorMessage: String?, pick: () -> Unit, generate: () -> Unit,
+    reset: () -> Unit, share: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Criar animação", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Prepare sua próxima boot animation.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text("Transforme um vídeo ou GIF em uma boot animation .mrc.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
-                    val active = index <= when (step) { Step.EMPTY, Step.ANALYZING, Step.ERROR -> 0; Step.READY, Step.GENERATING -> 1; Step.DONE -> 2 }
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary.copy(alpha = .35f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f))) {
-                        Text(label, Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.labelMedium)
+                    val active = index <= when (step) {
+                        Step.EMPTY, Step.ANALYZING, Step.ERROR -> 0
+                        Step.READY, Step.GENERATING -> 1
+                        Step.DONE -> 2
+                    }
+                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
+                        color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(label, Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -72,51 +80,60 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
                         }
                         Text("Escolha sua mídia", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text("Vídeo ou GIF · até 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = pick, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) { Icon(Icons.Rounded.FileOpen, null); Spacer(Modifier.width(8.dp)); Text("Selecionar mídia", fontWeight = FontWeight.Bold) }
-                        TextButton(onClick = showError) { Text("Visualizar estado de erro") }
+                        Button(onClick = pick, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) {
+                            Icon(Icons.Rounded.FileOpen, null); Spacer(Modifier.width(8.dp)); Text("Selecionar mídia", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
-                Step.ANALYZING -> StatePanel("Analisando mídia…", "Verificando duração, resolução e taxa de quadros.", true)
+                Step.ANALYZING -> StatePanel("Analisando mídia…", "Lendo duração, resolução, quadros e taxa de quadros reais.", true)
                 Step.READY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
-                        VideoPreview(previewPost, playback, Modifier.fillMaxWidth().height(180.dp), active = step == Step.READY)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Metric("Duração", "5,00 s"); Metric("FPS", "60 → 30"); Metric("Resolução", "1080 × 2400")
+                        Text(fileName ?: "Mídia selecionada", fontWeight = FontWeight.Bold)
+                        mediaInfo?.let { info ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Metric("Duração", "%.2f s".format(info.durationMs / 1000.0))
+                                Metric("FPS", "%.2f → %d".format(info.sourceFps, info.outputFps))
+                                Metric("Resolução", "${info.width} × ${info.height}")
+                            }
+                            Text("${info.frameCount} quadros em ${info.folderCount} pastas partN", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        Text("150 quadros em 3 pastas partN", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp)) { Text("Gerar arquivo .mrc") }
-                        OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
+                        Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp), enabled = mediaInfo != null) { Text("Gerar arquivo .mrc") }
+                        OutlinedButton(onClick = pick, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
                     }
                 }
                 Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Gerando quadros", fontWeight = FontWeight.Bold)
+                        Text("Gerando e validando o arquivo", fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
-                        Text((progress * 150).toInt().toString() + " de 150 quadros (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Cancelar") }
+                        Text("${(progress * 100).toInt()}% · extraindo quadros e montando o pacote", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         MotionSuccessMark()
-                        Text("Demonstração concluída", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                        Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.SemiBold)
-                        Text("Arquivo fictício. Nada foi criado ou validado.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                        OutlinedButton(onClick = { toast("Compartilhamento será ligado à geração real posteriormente.") }, Modifier.fillMaxWidth()) { Text("Compartilhar .mrc") }
-                        OutlinedButton(onClick = {}, Modifier.fillMaxWidth(), enabled = false) { Text("Aplicar boot animation") }
+                        Text("Arquivo gerado e validado", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text(outputFileName ?: "Arquivo .mrc", fontWeight = FontWeight.SemiBold)
+                        Text("O pacote foi criado no armazenamento privado do aplicativo e passou pela validação ZIP e da estrutura.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Button(onClick = share, Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Compartilhar .mrc")
+                        }
+                        OutlinedButton(onClick = { toast("A aplicação direta ainda não foi validada neste dispositivo. Exporte o arquivo para aplicá-lo manualmente.") },
+                            Modifier.fillMaxWidth()) { Text("Como aplicar") }
                         TextButton(onClick = reset) { Text("Criar outra") }
                     }
                 }
-                Step.ERROR -> StatePanel("Vídeo longo demais", "O vídeo tem 22 s. Corte para até 15 s e tente de novo.", false, reset)
+                Step.ERROR -> StatePanel("Não foi possível processar a mídia",
+                    errorMessage ?: "O arquivo não pôde ser analisado ou convertido. Escolha outro arquivo e tente novamente.", false, pick)
             }
         }
         item {
             SettingsGroup("Regras do arquivo") {
                 DetailLine("Duração máxima", "15 s")
-                DetailLine("FPS de saída", "Até 30")
+                DetailLine("FPS de saída", "Até 30, sem aumentar quadros")
                 DetailLine("Imagens por pasta", "Até 52")
-                Text("Seleção, análise e geração são demonstrações visuais. Nenhum .mrc é criado ou instalado.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Text("O arquivo só é marcado como concluído depois de validar desc.txt, as pastas e a quantidade de quadros.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
         }
     }

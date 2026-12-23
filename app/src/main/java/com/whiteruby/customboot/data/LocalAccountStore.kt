@@ -72,6 +72,9 @@ class LocalAccountStore(context: Context) {
         for (i in 0 until list.length()) {
             val item = list.getJSONObject(i)
             if (normalize(item.optString("username")) == key || normalize(item.optString("email")) == key) {
+                if (item.optString("provider") == "google-demo" || item.optString("salt").isBlank() || item.optString("hash").isBlank()) {
+                    return AuthResult(error = "Esta conta foi criada pelo acesso Google demonstrativo e não possui senha local. Entre pelo fluxo demonstrativo do Google.")
+                }
                 val salt = Base64.decode(item.optString("salt"), Base64.NO_WRAP)
                 val expected = Base64.decode(item.optString("hash"), Base64.NO_WRAP)
                 val actual = hashPassword(password, salt)

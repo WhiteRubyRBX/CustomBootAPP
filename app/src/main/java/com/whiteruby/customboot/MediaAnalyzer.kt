@@ -98,37 +98,47 @@ object GifTiming {
  fun frameDelays(data: ByteArray): List<Int> {
   val delays = mutableListOf<Int>()
   if (data.size < 13 || data[0] != 'G'.code.toByte()) return delays
-  var i = 13
+  var offset = 13
   val packed = data[10].toInt() and 0xFF
-  if (packed and 0x80 != 0) i += 3 * (1 shl ((packed and 7) + 1))
-  while (i < data.size) {
-   when (data[i++].toInt() and 0xFF) {
+  if (packed and 0x80 != 0) offset += 3 * (1 shl ((packed and 7) + 1))
+  while (offset < data.size) {
+   when (data[offset++].toInt() and 0xFF) {
     0x21 -> {
-     if (i >= data.size) break
-     val label = data[i++].toInt() and 0xFF
-     if (label == 0xF9 && i + 5 < data.size) {
-      val size = data[i++].toInt() and 0xFF
-      if (size == 4 && i + 4 < data.size) {
-       i++
-       val delay = ((data[i].toInt() and 0xFF) or ((data[i + 1].toInt() and 0xFF) shl 8)) * 10
-       delays.add(delay.coerceAtLeast(10)); i += 3
-      }
-     }
-     while (i < data.size) { val n = data[i++].toInt() and 0xFF; if (n == 0) break; i += n }
+     if (offset >= data.size) break
+     val label = data[offset++].toInt() and 0xFF
+     if (label == 0xF9) {
+      if (offset >= data.size) break
+      val blockSize = data[offset++].toInt() and 0xFF
+      if (blockSize != 4 || offset + blockSize > data.size) break
+      offset++
+      val delay = ((data[offset].toInt() and 0xFF) or ((data[offset + 1].toInt() and 0xFF) shl 8)) * 10
+      delays.add(delay.coerceAtLeast(10))
+      offset += 3
+     } else offset = skipSubBlocks(data, offset)
     }
     0x2C -> {
-     if (i + 9 >= data.size) break
-     val local = data[i + 8].toInt() and 0xFF
-     i += 9
-     if (local and 0x80 != 0) i += 3 * (1 shl ((local and 7) + 1))
-     if (i >= data.size) break
-     i++
-     while (i < data.size) { val n = data[i++].toInt() and 0xFF; if (n == 0) break; i += n }
+     if (offset + 9 > data.size) break
+     val localPacked = data[offset + 8].toInt() and 0xFF
+     offset += 9
+     if (localPacked and 0x80 != 0) offset += 3 * (1 shl ((localPacked and 7) + 1))
+     if (offset >= data.size) break
+     offset++
+     offset = skipSubBlocks(data, offset)
     }
     0x3B -> break
     else -> break
    }
   }
   return delays
+ }
+ private fun skipSubBlocks(data: ByteArray, start: Int): Int {
+  var offset = start
+  while (offset < data.size) {
+   val size = data[offset++].toInt() and 0xFF
+   if (size == 0) return offset
+   if (offset + size > data.size) return data.size
+   offset += size
+  }
+  return offset
  }
 }

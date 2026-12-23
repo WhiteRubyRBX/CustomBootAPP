@@ -51,19 +51,19 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generated: Boolean, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
+internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text("Projetos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-        if (generated) item {
+        if (generatedFileName != null) item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.Bold)
-                    Text("Gerado nesta sessão (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(generatedFileName, fontWeight = FontWeight.Bold)
+                    Text("Arquivo gerado e validado neste dispositivo", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-        if (saved.isEmpty() && !generated) item {
+        if (saved.isEmpty() && generatedFileName == null) item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 24.dp) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot", Modifier.size(width = 112.dp, height = 104.dp))
