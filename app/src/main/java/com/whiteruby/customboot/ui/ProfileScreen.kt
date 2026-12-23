@@ -45,12 +45,10 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
             Text("Seu perfil", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Sua identidade dentro do CustomBoot.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        Surface(
-            Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+        GlassPanel(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), contentPadding = 22.dp
         ) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
                     Modifier.size(132.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)

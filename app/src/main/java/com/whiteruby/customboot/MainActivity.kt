@@ -199,6 +199,12 @@ internal fun CustomBootApp(
             }
             else -> {
                 Scaffold(
+                modifier = Modifier.fillMaxSize().background(
+                    Brush.radialGradient(
+                        colors = listOf(Brand.copy(alpha = .105f), MaterialTheme.colorScheme.background),
+                        radius = 1250f
+                    )
+                ),
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
@@ -219,11 +225,27 @@ internal fun CustomBootApp(
                                 } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
                             }
                         },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.background.copy(alpha = .78f),
+                            scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = .92f)
+                        )
                     )
                 },
                 bottomBar = {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                            .shadow(18.dp, RoundedCornerShape(28.dp)),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = .88f),
+                        border = BorderStroke(
+                            1.dp,
+                            Brush.horizontalGradient(
+                                listOf(Color.White.copy(alpha = .55f), Brand.copy(alpha = .22f), Mint.copy(alpha = .18f))
+                            )
+                        ),
+                        tonalElevation = 0.dp
+                    ) {
+                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
                         Tab.entries.forEach { destination ->
                             val icon = when (destination) {
                                 Tab.HOME -> Icons.Rounded.Home
@@ -234,6 +256,7 @@ internal fun CustomBootApp(
                             }
                             NavigationBarItem(tab == destination, { tab = destination }, icon = { Icon(icon, destination.title) }, label = { Text(destination.title) })
                         }
+                    }
                     }
                 }
             ) { padding ->

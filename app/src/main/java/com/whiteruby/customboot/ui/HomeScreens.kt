@@ -30,6 +30,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.snapshots.SnapshotStateList
 
 @Composable
@@ -78,10 +79,22 @@ internal fun Hero(onCreate: () -> Unit) {
         shape = RoundedCornerShape(24.dp)
     ) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))) {
+        Box(Modifier.matchParentSize().background(Brush.radialGradient(
+            colors = listOf(Color(0xFFBFC5FF).copy(alpha = .42f), Color.Transparent),
+            center = androidx.compose.ui.geometry.Offset(0f, 0f),
+            radius = 620f
+        )))
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(
+                "CUSTOMBOOT  /  STUDIO",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 2.sp,
+                color = Color.White.copy(alpha = .72f)
+            )
             Text(
                 "Sua inicialização, do seu jeito.",
                 style = MaterialTheme.typography.headlineSmall,
@@ -115,16 +128,11 @@ internal fun PostCard(
     playback: VideoPlaybackRegistry,
     active: Boolean
 ) {
-    Surface(
+    GlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shape = RoundedCornerShape(22.dp),
+        contentPadding = 12.dp
     ) {
-        Column(
-            Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
             Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             VideoPreview(post, playback, Modifier.fillMaxWidth().height(190.dp).clickable { details(post) }, active)
             Text(
@@ -188,7 +196,7 @@ internal fun VideoPreview(
             }
         },
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.Black)
             .onGloballyPositioned { coordinates ->
                 val bounds = coordinates.boundsInWindow()

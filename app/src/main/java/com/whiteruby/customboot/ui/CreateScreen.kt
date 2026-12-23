@@ -65,8 +65,8 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
         }
         item {
             when (step) {
-                Step.EMPTY -> Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Step.EMPTY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), contentPadding = 24.dp) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                             Icon(Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(14.dp).size(34.dp))
                         }
@@ -77,8 +77,8 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "Verificando duração, resolução e taxa de quadros.", true)
-                Step.READY -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Step.READY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("video_exemplo.mp4", fontWeight = FontWeight.Bold)
                         VideoPreview(previewPost, playback, Modifier.fillMaxWidth().height(180.dp), active = step == Step.READY)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -89,16 +89,16 @@ internal fun CreateScreen(step: Step, progress: Float, pick: () -> Unit, generat
                         OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
                     }
                 }
-                Step.GENERATING -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Gerando quadros", fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
                         Text((progress * 150).toInt().toString() + " de 150 quadros (simulação)", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedButton(onClick = reset, Modifier.fillMaxWidth()) { Text("Cancelar") }
                     }
                 }
-                Step.DONE -> Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         MotionSuccessMark()
                         Text("Demonstração concluída", color = Color(0xFF278D55), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text("CustomBoot-exemplo.mrc", fontWeight = FontWeight.SemiBold)
@@ -135,8 +135,8 @@ internal fun MotionSuccessMark() {
 
 @Composable
 internal fun StatePanel(title: String, description: String, loading: Boolean, retry: (() -> Unit)? = null) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 22.dp) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (loading) MotionLoader()
             Text(title, fontWeight = FontWeight.Bold)
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
