@@ -41,6 +41,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -131,6 +133,24 @@ internal fun CustomBootApp(
         )
     }
     val systemContext = androidx.compose.ui.platform.LocalContext.current
+    val playback = remember(account?.username) {
+        account?.let { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
+    }
+    DisposableEffect(playback, systemContext) {
+        val activity = systemContext as? ComponentActivity
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> playback?.setForeground(true)
+                Lifecycle.Event.ON_STOP -> playback?.setForeground(false)
+                else -> Unit
+            }
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose {
+            activity?.lifecycle?.removeObserver(observer)
+            playback?.release()
+        }
+    }
     val scheme = if (dark) darkColorScheme(
         primary = Color(0xFF8D96FF), onPrimary = Color(0xFF10111A),
         primaryContainer = Color(0xFF282C52), onPrimaryContainer = Color(0xFFDDE0FF),
@@ -238,7 +258,10 @@ internal fun CustomBootApp(
                     label = "tab-motion"
                 ) { selected ->
                     when (selected) {
-                        Tab.HOME -> HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it }, { tab = Tab.CREATE })
+                        Tab.HOME -> playback?.let { playerRegistry ->
+                            HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
+                                { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
+                        }
                         Tab.CREATE -> CreateScreen(step, progress.value, { step = Step.ANALYZING }, { step = Step.GENERATING }, { step = Step.EMPTY; generated = false }, { step = Step.ERROR }, { message = it })
                         Tab.PROJECTS -> ProjectsScreen(posts, generated, { details = it }, { tab = Tab.HOME }, { message = it })
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, false, account != null,
@@ -255,7 +278,7 @@ internal fun CustomBootApp(
             }
                 details?.let { post ->
                     ModalBottomSheet(onDismissRequest = { details = null }) {
-                        PostDetails(post) { details = null }
+                        playback?.let { PostDetails(post, it) { details = null } }
                     }
                 }
             }
