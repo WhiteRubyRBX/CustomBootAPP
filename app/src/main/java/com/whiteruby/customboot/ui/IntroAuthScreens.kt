@@ -52,12 +52,12 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
-    val titles = listOf("Sua inicialização. Sua identidade.", "Escolha sua mídia", "Cada quadro no seu lugar", "Exporte com controle")
+    val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
     val descriptions = listOf(
-        "Dê uma nova personalidade à inicialização do seu Xiaomi com suas próprias animações.",
-        "Use um vídeo ou GIF curto. Confira duração, resolução e taxa de quadros antes de continuar.",
-        "O CustomBoot organiza os quadros em uma estrutura .mrc, respeitando os limites do formato.",
-        "Revise o arquivo antes de usar. A instalação direta depende da compatibilidade e das permissões do aparelho."
+        "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
+        "Vídeo ou GIF de até 15 segundos. O app analisa duração, FPS e resolução.",
+        "Até 30 FPS, com os quadros organizados em pastas de até 52 imagens.",
+        "Antes de aplicar, você confirma e um backup da animação original é feito. A compatibilidade varia entre aparelhos."
     )
     val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
@@ -199,7 +199,7 @@ internal fun IntroArt(page: Int) {
     val floatY by motion.animateFloat(0f, -8f, infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-float")
     val pulse by motion.animateFloat(.42f, 1f, infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-pulse")
     if (page == 0) {
-        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
         return
     }
     Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
@@ -426,7 +426,7 @@ internal fun Mascot(wow: Boolean = false) {
     Box(Modifier.size(width = 176.dp, height = 164.dp).graphicsLayer {
         translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
     }, contentAlignment = Alignment.BottomCenter) {
-        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
+        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
             Modifier.fillMaxSize().graphicsLayer {
                 alpha = normalAlpha; scaleX = normalScale; scaleY = normalScale
                 transformOrigin = TransformOrigin(.5f, 1f)
