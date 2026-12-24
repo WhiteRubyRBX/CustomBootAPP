@@ -275,7 +275,7 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
         val previewHeight = (maxHeight * 0.48f).coerceIn(220.dp, 440.dp)
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .rubberBandBottom().verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
