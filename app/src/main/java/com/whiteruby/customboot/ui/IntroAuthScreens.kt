@@ -81,7 +81,8 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
                     IntroArt(current)
                 }
                 Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
-                    Text(titles[current], fontSize = 34.sp, lineHeight = 39.sp,
+                    Text(titles[current], style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 34.sp, lineHeight = 39.sp),
                         fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
                     Spacer(Modifier.height(10.dp))
                     Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
