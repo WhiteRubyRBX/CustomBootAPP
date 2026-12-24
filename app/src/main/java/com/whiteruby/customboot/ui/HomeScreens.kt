@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -191,35 +192,42 @@ internal fun VideoPreview(
 
 @Composable
 internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {
-    Column(
+    BoxWithConstraints(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Surface(onClick = close, shape = RoundedCornerShape(99.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant) {
-            Text("Voltar", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-        }
-        Box(
-            Modifier.fillMaxWidth().weight(1f).heightIn(max = 440.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black),
-            contentAlignment = Alignment.Center
+        val previewHeight = (maxHeight * 0.48f).coerceIn(220.dp, 440.dp)
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(Modifier.width(160.dp).height(340.dp).clip(RoundedCornerShape(22.dp))
-                .background(Color.Black).border(3.dp, Color(0xFF4A5061), RoundedCornerShape(22.dp))
-                .padding(6.dp).clip(RoundedCornerShape(16.dp))) {
-                VideoPreview(post, playback, Modifier.fillMaxSize(), active = true)
-                Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).size(8.dp)
-                    .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
+            Surface(onClick = close, shape = RoundedCornerShape(99.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text("Voltar", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             }
-        }
-        Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Column(Modifier.fillMaxWidth()) {
-            DetailLine("Resolução", post.mediaInfo?.let { "${it.width} × ${it.height}" } ?: "Indisponível")
-            DetailLine("Quadros", post.mediaInfo?.frameCount?.toString() ?: "Indisponível")
-            DetailLine("Pastas partN", post.mediaInfo?.folderCount?.toString() ?: "Indisponível")
+            Box(
+                Modifier.fillMaxWidth().height(previewHeight)
+                    .clip(RoundedCornerShape(16.dp)).background(Color.Black),
+                contentAlignment = Alignment.Center
+            ) {
+                val phoneHeight = minOf(previewHeight * 0.78f, 340.dp)
+                val phoneWidth = phoneHeight * (160f / 340f)
+                Box(Modifier.width(phoneWidth).height(phoneHeight).clip(RoundedCornerShape(22.dp))
+                    .background(Color.Black).border(3.dp, Color(0xFF4A5061), RoundedCornerShape(22.dp))
+                    .padding(6.dp).clip(RoundedCornerShape(16.dp))) {
+                    VideoPreview(post, playback, Modifier.fillMaxSize(), active = true)
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).size(8.dp)
+                        .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
+                }
+            }
+            Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Column(Modifier.fillMaxWidth()) {
+                DetailLine("Resolução", post.mediaInfo?.let { "${it.width} × ${it.height}" } ?: "Indisponível")
+                DetailLine("Quadros", post.mediaInfo?.frameCount?.toString() ?: "Indisponível")
+                DetailLine("Pastas partN", post.mediaInfo?.folderCount?.toString() ?: "Indisponível")
+            }
         }
     }
 }
