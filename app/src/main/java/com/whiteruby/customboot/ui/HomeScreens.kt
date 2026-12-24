@@ -164,29 +164,20 @@ internal fun VideoPreview(
     DisposableEffect(post.id, playback) {
         onDispose { playback.setVisible(post.id, 0f) }
     }
-    if (active && activePostId == post.id) {
-        val player = playback.player(post.id)
-        AndroidView(
-            factory = { context ->
-                PlayerView(context).apply {
-                    useController = false
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    this.player = player
-                }
-            },
-            modifier = visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
-            update = { view ->
-                if (view.player !== player) view.player = player
+    val player = playback.player(post.id)
+    AndroidView(
+        factory = { context ->
+            PlayerView(context).apply {
+                useController = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                this.player = player
             }
-        )
-    } else {
-        Box(
-            visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
-            contentAlignment = Alignment.Center
-        ) {
-
+        },
+        modifier = visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
+        update = { view ->
+            if (view.player !== player) view.player = player
         }
-    }
+    )
 }
 
 
