@@ -51,11 +51,6 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground
             )
-            Text(
-                if (signup) "Leva menos de um minuto." else "Entre para salvar as suas animações.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
-            )
             Spacer(Modifier.height(8.dp))
             if (signup) {
                 AuthFieldLabel("Nome ou apelido")
@@ -63,7 +58,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                     singleLine = true, shape = RoundedCornerShape(12.dp))
                 AuthFieldLabel("Username")
                 OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
-                    singleLine = true, shape = RoundedCornerShape(16.dp))
+                    singleLine = true, shape = RoundedCornerShape(12.dp))
             }
             AuthFieldLabel(if (signup) "E-mail" else "E-mail ou username")
             OutlinedTextField(identifier, { identifier = it; error = "" },
@@ -101,19 +96,14 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-                Text("  ou  ", color = Color(0xFFA9AFBC), style = MaterialTheme.typography.labelMedium)
-                HorizontalDivider(Modifier.weight(1f), color = Color(0xFF2C303B))
+                Text("  ou  ", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
             }
             OutlinedButton(onClick = { googleDialog = true },
                 Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFECEEF2))) {
-                Text("G", color = Color(0xFF4285F4), fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(9.dp))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                 Text("Continuar com Google", fontWeight = FontWeight.SemiBold)
             }
-            Text("A integração Google ainda é local e demonstrativa.",
-                style = MaterialTheme.typography.labelSmall, color = Color(0xFFA9AFBC),
-                textAlign = TextAlign.Center)
             TextButton(onClick = { onAuthenticated(LocalAccount("visitante", "Visitante", "")) }) {
                 Text("Continuar sem conta", color = Color(0xFF9AA2FF))
             }
