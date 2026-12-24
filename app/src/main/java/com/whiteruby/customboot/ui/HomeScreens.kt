@@ -56,62 +56,26 @@ internal fun HomeScreen(
             if (post.mediaInfo == null) {
                 val info = runCatching {
                     withContext(Dispatchers.IO) {
-                        MediaAnalyzer.analyze(
-                            context,
-                            Uri.parse("android.resource://${context.packageName}/${post.videoRes}")
-                        )
+                        MediaAnalyzer.analyze(context,
+                            Uri.parse("android.resource://${context.packageName}/${post.videoRes}"))
                     }
                 }.getOrNull()
                 if (info != null) post.mediaInfo = info
             }
         }
     }
-
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item { Hero(onCreate) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp)) {
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!sortTop, { onSort(false) }, label = { Text("Recentes") })
-                FilterChip(sortTop, { onSort(true) }, label = { Text("Mais votadas") })
+            SingleChoiceSegmentedButtonRow(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                SegmentedButton(selected = !sortTop, onClick = { onSort(false) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2), label = { Text("Recentes") })
+                SegmentedButton(selected = sortTop, onClick = { onSort(true) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2), label = { Text("Mais votadas") })
             }
         }
         items(sorted, key = { it.id }) { PostCard(it, onDetails, toast, playback, active) }
-    }
-}
-
-@Composable
-internal fun Hero(onCreate: () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF5865F2), Color(0xFF343CA8))))
-            .padding(start = 20.dp, top = 20.dp, end = 14.dp, bottom = 20.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Sua inicialização,\ndo seu jeito", style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, lineHeight = 26.sp, color = Color.White)
-                Surface(onClick = onCreate, shape = RoundedCornerShape(99.dp),
-                    color = Color.White, contentColor = Color(0xFF2F3AB2)) {
-                    Text("+ Criar animação", Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                        fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-            Box(Modifier.width(76.dp).height(150.dp).clip(RoundedCornerShape(17.dp))
-                .background(Color(0xFF050609))
-                .border(2.dp, Color.White.copy(alpha = .33f), RoundedCornerShape(17.dp))
-                .padding(7.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF10121A)),
-                contentAlignment = Alignment.Center) {
-                Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF8D96FF)))
-                Box(Modifier.align(Alignment.TopCenter).padding(top = 3.dp).size(7.dp)
-                    .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
-            }
-        }
     }
 }
 
@@ -123,67 +87,56 @@ internal fun PostCard(
     playback: VideoPlaybackRegistry,
     active: Boolean
 ) {
-    GlassPanel(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        contentPadding = 12.dp
-    ) {
-            Text(post.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Exemplo local", color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
+        Text(post.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
+            fontWeight = FontWeight.SemiBold)
+        post.mediaInfo?.let { info ->
+            Text("%.1f s · %.0f FPS · %d × %d".format(
+                info.durationMs / 1000.0, info.sourceFps, info.width, info.height
+            ), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
-            post.mediaInfo?.let { info ->
-                Text("%.1f s, %.0f FPS, %d × %d".format(
-                    info.durationMs / 1000.0, info.sourceFps, info.width, info.height
-                ), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(312.dp).clip(RoundedCornerShape(16.dp))
+            .background(Color.Black), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(112.dp).height(224.dp).clip(RoundedCornerShape(17.dp))
+                .background(Color.Black)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(17.dp))
+                .padding(5.dp).clip(RoundedCornerShape(13.dp))) {
+                VideoPreview(post, playback, Modifier.fillMaxSize().clickable { details(post) }, active)
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).size(7.dp)
+                    .clip(CircleShape).background(Color(0xFF292020)))
             }
-            Box(Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(16.dp))
-                .background(Brush.radialGradient(
-                    colors = listOf(Color(0xFF1B1E2B), Color(0xFF07080B)),
-                    center = androidx.compose.ui.geometry.Offset(0f, 92f), radius = 520f
-                )), contentAlignment = Alignment.Center) {
-                Box(Modifier.width(104.dp).height(206.dp).clip(RoundedCornerShape(20.dp))
-                    .background(Color.Black).border(3.dp, Color(0xFF4A5061), RoundedCornerShape(20.dp))
-                    .padding(5.dp).clip(RoundedCornerShape(14.dp))) {
-                    VideoPreview(post, playback, Modifier.fillMaxSize().clickable { details(post) }, active)
-                    Box(Modifier.align(Alignment.TopCenter).padding(top = 3.dp).size(8.dp)
-                        .clip(RoundedCornerShape(99.dp)).background(Color(0xFF20232C)))
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
-                            Icon(Icons.Rounded.ThumbUp, null, tint = if (post.vote == 1) Color(0xFF9AA2FF) else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(post.vote.toString(), fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface)
-                        IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
-                            Icon(Icons.Rounded.ThumbDown, null, tint = if (post.vote == -1) Color(0xFF9AA2FF) else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
+                        Icon(Icons.Rounded.ThumbUp, null,
+                            tint = if (post.vote == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(post.vote.toString(), fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
+                        Icon(Icons.Rounded.ThumbDown, null,
+                            tint = if (post.vote == -1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = { details(post) }) {
-                    Icon(Icons.Rounded.Info, null)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Detalhes")
-                }
-                TextButton(onClick = {
-                    post.saved = !post.saved
-                    toast(if (post.saved) "Salvo em Projetos" else "Removido de Projetos")
-                }) {
-                    Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null)
-                    Spacer(Modifier.width(4.dp))
-                    Text(if (post.saved) "Salvo" else "Salvar")
-                }
+            }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = { details(post) }) {
+                Icon(Icons.Rounded.Info, null); Spacer(Modifier.width(4.dp)); Text("Detalhes")
+            }
+            TextButton(onClick = {
+                post.saved = !post.saved
+                toast(if (post.saved) "Salvo em Projetos" else "Removido de Projetos")
+            }) {
+                Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null)
+                Spacer(Modifier.width(4.dp)); Text(if (post.saved) "Salvo" else "Salvar")
             }
         }
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
 
 @Composable
 internal fun VideoPreview(
@@ -229,7 +182,7 @@ internal fun VideoPreview(
             visibilityModifier.clip(RoundedCornerShape(16.dp)).background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
-            Text("Prévia", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.labelSmall)
+
         }
     }
 }
