@@ -12,8 +12,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.whiteruby.customboot.R
 
 /**
- * Centralized visual system for the dark-first CustomBoot interface.
- * Motion preference is provided by the app root so every feature shares it.
+ * One semantic color and type system for every screen.
+ * The dark palette is the product's primary visual mode.
  */
 @Composable
 internal fun CustomBootTheme(
@@ -23,60 +23,62 @@ internal fun CustomBootTheme(
     val colors = if (dark) {
         darkColorScheme(
             primary = Brand,
-            onPrimary = Color(0xFF220C00),
-            primaryContainer = Color(0xFF4B2414),
-            onPrimaryContainer = Color(0xFFFFD6C0),
-            secondary = LavenderSoft,
-            onSecondary = Color(0xFF220C00),
-            secondaryContainer = Color(0xFF2C2223),
-            onSecondaryContainer = Color(0xFFF5EDE8),
+            onPrimary = Color(0xFF271006),
+            primaryContainer = Color(0xFF512817),
+            onPrimaryContainer = Color(0xFFFFDCCB),
+            secondary = Lavender,
+            onSecondary = Color(0xFF251C3C),
+            secondaryContainer = Color(0xFF342B49),
+            onSecondaryContainer = Color(0xFFE8DEFF),
             tertiary = Mint,
-            onTertiary = Color(0xFF102417),
+            onTertiary = Color(0xFF10251D),
             background = CanvasDark,
-            onBackground = Color(0xFFF5EDE8),
+            onBackground = Color(0xFFF4F1F0),
             surface = SurfaceDark,
-            onSurface = Color(0xFFF5EDE8),
-            surfaceVariant = Color(0xFF2C2223),
-            onSurfaceVariant = Color(0xFFBBABA8),
-            outline = Color(0xFF4C3C3E),
-            outlineVariant = Color(0xFF322728),
-            error = Color(0xFFFF8DA1)
+            onSurface = Color(0xFFF4F1F0),
+            surfaceVariant = SurfaceDarkRaised,
+            onSurfaceVariant = TextMutedDark,
+            surfaceContainer = SurfaceDark,
+            surfaceContainerHigh = SurfaceDarkRaised,
+            outline = OutlineDark,
+            outlineVariant = Color(0xFF2B2E38),
+            error = Color(0xFFFF8B9B)
         )
     } else {
         lightColorScheme(
-            primary = Color(0xFFA93D08),
+            primary = Color(0xFFB64B25),
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFFFE0CF),
-            onPrimaryContainer = Color(0xFF5C1F00),
-            secondary = Color(0xFFA93D08),
+            primaryContainer = Color(0xFFFFE1D4),
+            onPrimaryContainer = Color(0xFF4A1907),
+            secondary = Color(0xFF66519A),
             onSecondary = Color.White,
-            secondaryContainer = Color(0xFFEFE9E7),
-            onSecondaryContainer = Color(0xFF5C1F00),
-            tertiary = Color(0xFF176B3A),
+            secondaryContainer = Color(0xFFECE5FF),
+            onSecondaryContainer = Color(0xFF2E2252),
+            tertiary = Color(0xFF236B4D),
             onTertiary = Color.White,
             background = CanvasLight,
-            onBackground = Color(0xFF211719),
-            surface = Color.White,
-            onSurface = Color(0xFF211719),
-            surfaceVariant = Color(0xFFEFE9E7),
-            onSurfaceVariant = Color(0xFF6C5C5E),
-            outline = Color(0xFFCDBFBD),
-            outlineVariant = Color(0xFFE5DCDA),
-            error = Color(0xFFB3123A)
+            onBackground = Color(0xFF211A18),
+            surface = SurfaceLight,
+            onSurface = Color(0xFF211A18),
+            surfaceVariant = Color(0xFFF0EAE7),
+            onSurfaceVariant = Color(0xFF625854),
+            surfaceContainer = SurfaceLight,
+            surfaceContainerHigh = SurfaceLightRaised,
+            outline = Color(0xFFBEB2AD),
+            outlineVariant = Color(0xFFE5DCD8),
+            error = Color(0xFFB32645)
         )
     }
 
     val base = Typography()
-    val fredoka = FontFamily(Font(R.font.fredoka, FontWeight.Normal))
+    val display = FontFamily(Font(R.font.fredoka, FontWeight.Normal))
     val typography = base.copy(
-        displayLarge = base.displayLarge.copy(fontFamily = fredoka),
-        displayMedium = base.displayMedium.copy(fontFamily = fredoka),
-        displaySmall = base.displaySmall.copy(fontFamily = fredoka),
-        headlineLarge = base.headlineLarge.copy(fontFamily = fredoka),
-        headlineMedium = base.headlineMedium.copy(fontFamily = fredoka),
-        headlineSmall = base.headlineSmall.copy(fontFamily = fredoka),
-        titleLarge = base.titleLarge.copy(fontFamily = fredoka),
-        titleMedium = base.titleMedium.copy(fontFamily = fredoka)
+        displayLarge = base.displayLarge.copy(fontFamily = display, fontWeight = FontWeight.SemiBold),
+        displayMedium = base.displayMedium.copy(fontFamily = display, fontWeight = FontWeight.SemiBold),
+        displaySmall = base.displaySmall.copy(fontFamily = display, fontWeight = FontWeight.SemiBold),
+        headlineLarge = base.headlineLarge.copy(fontFamily = display, fontWeight = FontWeight.SemiBold),
+        headlineMedium = base.headlineMedium.copy(fontFamily = display, fontWeight = FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.copy(fontFamily = display, fontWeight = FontWeight.SemiBold)
     )
 
     MaterialTheme(colorScheme = colors, typography = typography, content = content)

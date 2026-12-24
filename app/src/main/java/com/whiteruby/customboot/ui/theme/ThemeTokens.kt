@@ -3,13 +3,29 @@ package com.whiteruby.customboot.ui.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-internal val Brand = Color(0xFFFF7A33)
-internal val Lavender = Brand
-internal val LavenderSoft = Color(0xFFFF9C66)
-internal val Mint = Color(0xFF90D7A2)
-internal val Orange = Color(0xFFFF7A33)
-internal val CanvasLight = Color(0xFFF7F4F3)
-internal val CanvasDark = Color(0xFF151011)
-internal val SurfaceDark = Color(0xFF201819)
+// Primitive palette: warm creative studio, with dark mode as the default.
+internal val Brand = Color(0xFFFF8758)
+internal val BrandPressed = Color(0xFFE96E40)
+internal val Lavender = Color(0xFFC4AEFF)
+internal val LavenderSoft = Color(0xFFD8C9FF)
+internal val Mint = Color(0xFF8DDFC0)
+internal val Orange = Brand
+
+internal val CanvasLight = Color(0xFFF5F2EF)
+internal val SurfaceLight = Color(0xFFFFFDFC)
+internal val SurfaceLightRaised = Color(0xFFFFFFFF)
+internal val CanvasDark = Color(0xFF111217)
+internal val SurfaceDark = Color(0xFF1A1C24)
+internal val SurfaceDarkRaised = Color(0xFF222530)
+internal val OutlineDark = Color(0xFF363A46)
+internal val TextMutedDark = Color(0xFFB5B8C4)
 
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
+
+internal object MotionTokens {
+    const val Fast = 140
+    const val Standard = 220
+    const val Emphasized = 320
+    const val PageEnter = 280
+    const val PageExit = 170
+}
