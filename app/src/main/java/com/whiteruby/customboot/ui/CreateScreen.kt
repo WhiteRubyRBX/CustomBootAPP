@@ -26,6 +26,10 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
@@ -360,7 +364,16 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     Box(
                         Modifier.width(216.dp).height(420.dp).clip(RoundedCornerShape(28.dp))
                             .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
+                            .drawBehind {
+                                drawRoundRect(
+                                    color = MaterialTheme.colorScheme.outline,
+                                    cornerRadius = CornerRadius(28.dp.toPx()),
+                                    style = Stroke(
+                                        width = 1.dp.toPx(),
+                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))
+                                    )
+                                )
+                            }
                             .clickable(onClick = pick).padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
