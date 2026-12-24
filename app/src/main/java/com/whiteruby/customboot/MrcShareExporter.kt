@@ -31,7 +31,8 @@ internal object MrcShareExporter {
             try {
                 val output = resolver.openOutputStream(uri, "w")
                     ?: error("Não foi possível abrir o arquivo de exportação.")
-                FileInputStream(source).use { input -> output.use { input.copyTo(it, 1024 * 1024) } }
+                val copiedBytes = FileInputStream(source).use { input -> output.use { input.copyTo(it, 1024 * 1024) } }
+                check(copiedBytes == source.length()) { "A cópia exportada ficou incompleta." }
                 val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
                 check(resolver.update(uri, published, null, null) == 1) {
                     "A cópia foi criada, mas não pôde ser publicada em Downloads."
