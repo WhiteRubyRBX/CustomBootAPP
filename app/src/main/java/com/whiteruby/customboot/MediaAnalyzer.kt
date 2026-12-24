@@ -90,6 +90,9 @@ object MediaAnalyzer {
   val selected = if (fps <= 30.0) timestamps else sampleAtThirtyFps(timestamps, duration)
   return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected)
  }
+ private fun sampleAtThirtyFps(source: List<Long>, durationMs: Long): List<Long> =
+  sampleIndicesAtThirtyFps(source, durationMs).map(source::get)
+
  private fun sampleIndicesAtThirtyFps(source: List<Long>, durationMs: Long): List<Int> {
   val result = mutableListOf<Int>()
   var cursor = 0
