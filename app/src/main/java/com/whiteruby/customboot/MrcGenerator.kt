@@ -62,28 +62,28 @@ object MrcGenerator {
                     currentCoroutineContext().ensureActive()
                     val count = minOf(batchSize, sourceCount - start)
                     val batch = runCatching { retriever!!.getFramesAtIndex(start, count) }.getOrNull()
-                    if (batch != null) {
-                        batch.forEachIndexed { offset, bitmap ->
-                            val sourceIndex = start + offset
-                            val outputIndex = selected[sourceIndex]
-                            if (outputIndex != null) {
-                                writeFrame(bitmap, info, framesDir, outputIndex)
-                                completed++
-                                onProgress(completed, info.frameCount)
-                            } else bitmap.recycle()
-                        }
-                    } else {
-                        for (sourceIndex in start until start + count) {
-                            val outputIndex = selected[sourceIndex] ?: continue
-                            currentCoroutineContext().ensureActive()
-                            val timestamp = info.frameTimestampsMs[outputIndex]
-                            val bitmap = retriever!!.getFrameAtTime(
-                                timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
-                            ) ?: error("Falha ao decodificar o quadro ${outputIndex + 1}.")
+                    val writtenInBatch = mutableSetOf<Int>()
+                    batch?.forEachIndexed { offset, bitmap ->
+                        val sourceIndex = start + offset
+                        val outputIndex = selected[sourceIndex]
+                        if (outputIndex != null) {
                             writeFrame(bitmap, info, framesDir, outputIndex)
+                            writtenInBatch.add(sourceIndex)
                             completed++
                             onProgress(completed, info.frameCount)
-                        }
+                        } else bitmap.recycle()
+                    }
+                    for (sourceIndex in start until start + count) {
+                        val outputIndex = selected[sourceIndex] ?: continue
+                        if (sourceIndex in writtenInBatch) continue
+                        currentCoroutineContext().ensureActive()
+                        val timestamp = info.frameTimestampsMs[outputIndex]
+                        val bitmap = retriever!!.getFrameAtTime(
+                            timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
+                        ) ?: error("Falha ao decodificar o quadro ${outputIndex + 1}.")
+                        writeFrame(bitmap, info, framesDir, outputIndex)
+                        completed++
+                        onProgress(completed, info.frameCount)
                     }
                 }
                 check(completed == info.frameCount) {
