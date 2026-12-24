@@ -1,5 +1,7 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring

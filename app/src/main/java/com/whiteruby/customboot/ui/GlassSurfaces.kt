@@ -1,5 +1,7 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
