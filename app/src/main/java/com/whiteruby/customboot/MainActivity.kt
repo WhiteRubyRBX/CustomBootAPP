@@ -158,6 +158,7 @@ internal fun CustomBootApp(
     var themeError by remember { mutableStateOf<String?>(null) }
     var themeDiagnostics by remember { mutableStateOf("") }
     var themeInstalling by remember { mutableStateOf(false) }
+    var themeInstallSuccess by remember { mutableStateOf(false) }
     var shizukuStatus by remember { mutableStateOf("Desconectado") }
     var shizukuUid by remember { mutableIntStateOf(-1) }
     val shizukuBinderListener = remember {
@@ -249,14 +250,19 @@ internal fun CustomBootApp(
             themeError = "Gere um arquivo .mrc antes de substituir."
         } else {
             themeInstalling = true
+            themeInstallSuccess = false
             coroutineScope.launch(Dispatchers.IO) {
                 val result = runCatching { themeInstaller.replaceBootAnimation(targetName, source.absolutePath) }
                 withContext(Dispatchers.Main) {
                     themeInstalling = false
                     result.onSuccess { backup ->
                         themeError = null
+                        themeInstallSuccess = true
                         message = "Boot animation substituída. Backup salvo em: $backup"
-                    }.onFailure { themeError = it.message ?: "Falha ao substituir a animação." }
+                    }.onFailure {
+                        themeInstallSuccess = false
+                        themeError = it.message ?: "Falha ao substituir a animação."
+                    }
                 }
             }
         }
@@ -475,7 +481,7 @@ internal fun CustomBootApp(
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
                                 generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
-                                themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling,
+                                themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling, themeInstallSuccess,
                                 { if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
                                 installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
