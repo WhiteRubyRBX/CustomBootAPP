@@ -9,17 +9,15 @@ import java.util.zip.ZipFile
 class ThemeFileService : IThemeFileService.Stub() {
     override fun listBootAnimations(): MutableList<String> {
         val found = linkedMapOf<String, File>()
-        val readableDirectories = mutableListOf<File>()
+        var scannedDirectories = 0
         for (directory in candidateDirectories()) {
             if (!directory.isDirectory || !directory.canRead()) continue
-            readableDirectories += directory
-            val files = directory.listFiles() ?: throw IllegalStateException(
-                "A pasta existe, mas o Android não permitiu listar seu conteúdo: ${directory.absolutePath}"
-            )
+            val files = directory.listFiles() ?: continue
+            scannedDirectories++
             files.filter { it.isFile && it.name.endsWith(".mrc", ignoreCase = true) }
                 .forEach { found.putIfAbsent(it.name, it) }
         }
-        if (readableDirectories.isEmpty()) throw IllegalStateException(
+        if (scannedDirectories == 0) throw IllegalStateException(
             "Nenhum caminho da pasta de boot animation está acessível pelo serviço Shizuku. UID do serviço: ${Os.getuid()}. Verifique se o Shizuku foi iniciado com root."
         )
         return found.keys.sortedBy { it.lowercase() }.toMutableList()
