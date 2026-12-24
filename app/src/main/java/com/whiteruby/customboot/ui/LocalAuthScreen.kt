@@ -36,11 +36,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
     var googleEmail by remember { mutableStateOf("") }
     var googleUsername by remember { mutableStateOf("") }
 
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(
-        colors = listOf(Color(0xFF2B3060).copy(alpha = .48f), Color(0xFF0E0F13)),
-        center = androidx.compose.ui.geometry.Offset(500f, 0f),
-        radius = 1100f
-    ))) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
@@ -53,18 +49,18 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 if (signup) "Criar conta" else "Que bom te ver!",
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center, color = Color(0xFFECEEF2)
+                textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 if (signup) "Leva menos de um minuto." else "Entre para salvar as suas animações.",
-                color = Color(0xFFA9AFBC), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
             if (signup) {
                 AuthFieldLabel("Nome ou apelido")
                 OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
-                    singleLine = true, shape = RoundedCornerShape(16.dp))
+                    singleLine = true, shape = RoundedCornerShape(12.dp))
                 AuthFieldLabel("Username")
                 OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
                     singleLine = true, shape = RoundedCornerShape(16.dp))
@@ -78,7 +74,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AuthFieldLabel("Senha", Modifier.weight(1f))
                     TextButton(onClick = { showPassword = !showPassword }, contentPadding = PaddingValues(0.dp)) {
-                        Text(if (showPassword) "Ocultar" else "Mostrar", color = Color(0xFF9AA2FF))
+                        Text(if (showPassword) "Ocultar" else "Mostrar", color = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else AuthFieldLabel("Senha (mínimo 8 caracteres)")
@@ -104,7 +100,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 Text(if (signup) "Criar conta" else "Entrar", fontWeight = FontWeight.Bold)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                HorizontalDivider(Modifier.weight(1f), color = Color(0xFF2C303B))
+                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
                 Text("  ou  ", color = Color(0xFFA9AFBC), style = MaterialTheme.typography.labelMedium)
                 HorizontalDivider(Modifier.weight(1f), color = Color(0xFF2C303B))
             }
@@ -133,8 +129,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
         title = { Text("Criar perfil demonstrativo") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Este fluxo é local e não solicita acesso à sua conta Google.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                
                 OutlinedTextField(googleName, { googleName = it }, label = { Text("Nome") }, singleLine = true)
                 OutlinedTextField(googleEmail, { googleEmail = it }, label = { Text("E-mail") }, singleLine = true)
                 OutlinedTextField(googleUsername, { googleUsername = it }, label = { Text("Username") }, singleLine = true)
