@@ -1,0 +1,93 @@
+package com.whiteruby.customboot
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalOverscrollConfiguration
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
+import kotlin.math.min
+
+/**
+ * Adds a damped, bottom-only rubber-band response to a vertical scroll container.
+ *
+ * The content follows an over-scroll gesture with resistance, then settles back
+ * using a spring. The top edge remains unchanged so normal pull gestures are not
+ * hijacked. Respect the app's reduced-motion preference.
+ */
+internal fun Modifier.rubberBandBottom(
+    maxStretch: androidx.compose.ui.unit.Dp = 58.dp,
+    resistance: Float = 0.2f
+): Modifier = composed {
+    if (LocalReduceMotion.current) {
+        this
+    } else {
+        val maxStretchPx = with(LocalDensity.current) { maxStretch.toPx() }
+        var translationY by remember { mutableFloatStateOf(0f) }
+
+        val connection = remember(maxStretchPx, resistance) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    // When the finger moves down again, first release the stored stretch.
+                    if (translationY < 0f && available.y > 0f) {
+                        val consumedY = min(available.y, -translationY)
+                        translationY = (translationY + consumedY).coerceAtMost(0f)
+                        return Offset(0f, consumedY)
+                    }
+                    return Offset.Zero
+                }
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    // Negative unconsumed Y means the scroll reached its bottom boundary.
+                    if (available.y < 0f) {
+                        translationY = (translationY + available.y * resistance)
+                            .coerceIn(-maxStretchPx, 0f)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPostFling(
+                    consumed: Velocity,
+                    available: Velocity
+                ): Velocity {
+                    if (translationY != 0f) {
+                        Animatable(translationY).animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(
+                                dampingRatio = 0.48f,
+                                stiffness = Spring.StiffnessMedium
+                            )
+                        ) {
+                            translationY = value
+                        }
+                    }
+                    return Velocity.Zero
+                }
+            }
+        }
+
+        this
+            .nestedScroll(connection)
+            .graphicsLayer { this.translationY = translationY }
+    }
+}
