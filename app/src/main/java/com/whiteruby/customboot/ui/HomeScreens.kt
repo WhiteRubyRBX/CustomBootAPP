@@ -84,11 +84,12 @@ internal fun HomeScreen(
 
 @Composable
 private fun MediaInfoSkeleton() {
+    val reduceMotion = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "media-info-shimmer")
     val shimmer by transition.animateFloat(
-        initialValue = -180f,
-        targetValue = 420f,
-        animationSpec = infiniteRepeatable(
+        initialValue = if (reduceMotion) 0f else -180f,
+        targetValue = if (reduceMotion) 0f else 420f,
+        animationSpec = if (reduceMotion) snap() else infiniteRepeatable(
             animation = tween(1150, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
@@ -120,20 +121,21 @@ internal fun PostCard(
     toast: (String) -> Unit,
     playback: VideoPlaybackRegistry,
     active: Boolean
-) {
+ ) {
+    val reduceMotion = LocalReduceMotion.current
     val likeScale = animateFloatAsState(
         targetValue = if (post.vote == 1) 1.18f else 1f,
-        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.48f, stiffness = 520f),
         label = "post-like-scale"
     )
     val dislikeScale = animateFloatAsState(
         targetValue = if (post.vote == -1) 1.18f else 1f,
-        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.48f, stiffness = 520f),
         label = "post-dislike-scale"
     )
     val saveScale = animateFloatAsState(
         targetValue = if (post.saved) 1.14f else 1f,
-        animationSpec = spring(dampingRatio = 0.42f, stiffness = 480f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.42f, stiffness = 480f),
         label = "post-save-scale"
     )
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
