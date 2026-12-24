@@ -56,15 +56,17 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         "Boas-vindas ao CustomBoot",
         "Escolha a sua mídia",
         "O app monta o .mrc",
-        "Aplique com segurança"
+        "Aplique com segurança",
+        "Antes de começar: instale um tema Xiaomi"
     )
     val descriptions = listOf(
         "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
         "Vídeo ou GIF de até 15 segundos, analisado antes da conversão.",
         "Os quadros são organizados em pastas de até 52 imagens.",
-        "A animação original fica guardada antes de qualquer substituição."
+        "A animação original fica guardada antes de qualquer substituição.",
+        "Antes de gerar ou substituir, abra a Loja de Temas oficial da Xiaomi, baixe e aplique um tema que tenha animação de inicialização. Exemplos conhecidos: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade muda conforme região e catálogo."
     )
-    val pager = rememberPagerState(pageCount = { 4 })
+    val pager = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
     val page = pager.currentPage
     Column(
@@ -91,7 +93,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(4) { index ->
+            repeat(5) { index ->
                 Box(Modifier.weight(1f).height(2.dp).clip(CircleShape)
                     .background(if (page == index) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.outlineVariant))
@@ -199,6 +201,28 @@ internal fun IntroArt(page: Int) {
                         else MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+        4 -> Surface(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Storefront, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Loja de Temas Xiaomi", fontWeight = FontWeight.Bold)
+                }
+                Text("1. Abra o app Temas oficial da Xiaomi.")
+                Text("2. Procure um tema com boot animation, baixe e aplique.")
+                Text("3. Volte ao CustomBoot e abra a aba Criar para localizar o arquivo .mrc.")
+                HorizontalDivider()
+                Text("Exemplos conhecidos", fontWeight = FontWeight.SemiBold)
+                Text("Saturn · Cyberpunk 2077 · Decent Blue · Azyteck - LineUi · Orreng",
+                    color = MaterialTheme.colorScheme.primary)
+                Text("Os nomes são referências, não garantia de disponibilidade. O catálogo pode variar por região, versão do sistema e atualizações da loja.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
         else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
