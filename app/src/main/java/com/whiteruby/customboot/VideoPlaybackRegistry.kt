@@ -2,52 +2,38 @@ package com.whiteruby.customboot
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 
 /**
- * One decoder and one PlayerView attachment at a time. The feed may contain nine
- * cards, but it must never allocate nine independent ExoPlayer instances.
+ * Prepares every feed video as soon as the signed-in feed is created.
+ * Visibility controls playback only: players and their media items remain loaded
+ * while cards are off-screen, and resume without rebuilding the player.
  */
 internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>) {
     private val appContext = context.applicationContext
-    private val videoUris = posts.associate { post ->
-        post.id to Uri.parse("android.resource://${appContext.packageName}/${post.videoRes}")
-    }
-    private val exoPlayer = ExoPlayer.Builder(appContext).build().apply {
-        volume = 0f
-        repeatMode = Player.REPEAT_MODE_ONE
-        playWhenReady = false
+    private val players: Map<Int, ExoPlayer> = posts.associate { post ->
+        val uri = Uri.parse("android.resource://${appContext.packageName}/${post.videoRes}")
+        post.id to ExoPlayer.Builder(appContext).build().apply {
+            volume = 0f
+            repeatMode = Player.REPEAT_MODE_ONE
+            playWhenReady = false
+            setMediaItem(MediaItem.fromUri(uri))
+            prepare()
+        }
     }
     private val visibleFractions = mutableMapOf<Int, Float>()
-    var activePostId by mutableIntStateOf(-1)
-        private set
     private var foreground = true
     private var released = false
 
-    fun player(id: Int): ExoPlayer {
-        check(id in videoUris) { "No video registered for post $id" }
-        return exoPlayer
-    }
+    fun player(id: Int): ExoPlayer =
+        checkNotNull(players[id]) { "No video registered for post $id" }
 
     fun setVisible(id: Int, visibleFraction: Float) {
-        if (released || id !in videoUris) return
+        if (released || id !in players) return
         if (visibleFraction > 0f) visibleFractions[id] = visibleFraction.coerceIn(0f, 1f)
         else visibleFractions.remove(id)
-        val nextId = visibleFractions.maxByOrNull { it.value }?.key ?: -1
-        if (nextId != activePostId) {
-            activePostId = nextId
-            if (nextId >= 0) {
-                exoPlayer.setMediaItem(MediaItem.fromUri(videoUris.getValue(nextId)))
-                exoPlayer.prepare()
-            } else {
-                exoPlayer.pause()
-            }
-        }
         syncPlayback()
     }
 
@@ -58,14 +44,21 @@ internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>)
     }
 
     private fun syncPlayback() {
-        exoPlayer.playWhenReady = !released && foreground && activePostId >= 0
+        if (released) return
+        players.forEach { (id, player) ->
+            val shouldPlay = foreground && (visibleFractions[id] ?: 0f) > 0f
+            player.playWhenReady = shouldPlay
+            if (!shouldPlay && player.isPlaying) player.pause()
+        }
     }
 
     fun release() {
         if (released) return
         released = true
         visibleFractions.clear()
-        activePostId = -1
-        exoPlayer.release()
+        players.values.forEach { player ->
+            player.playWhenReady = false
+            player.release()
+        }
     }
 }
