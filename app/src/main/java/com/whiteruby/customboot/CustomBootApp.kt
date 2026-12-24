@@ -3,7 +3,6 @@ package com.whiteruby.customboot
 import com.whiteruby.customboot.data.LocalAccountStore
 import com.whiteruby.customboot.ui.theme.CustomBootTheme
 
-import com.whiteruby.customboot.model.AuthPage
 import com.whiteruby.customboot.model.ExamplePost
 import com.whiteruby.customboot.model.Step
 import com.whiteruby.customboot.model.Tab
@@ -96,7 +95,6 @@ internal fun CustomBootApp(
     var intro by remember { mutableStateOf(!introWasSeen) }
     var firstIntro by remember { mutableStateOf(!introWasSeen) }
     var auth by remember { mutableStateOf(accountStore.current() == null) }
-    var authPage by remember { mutableStateOf(AuthPage.LOGIN) }
     var account by remember { mutableStateOf(accountStore.current()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
@@ -383,13 +381,32 @@ internal fun CustomBootApp(
                 topBar = {
                     if (details == null) {
                         TopAppBar(
-                            title = { Text(if (tab == Tab.HOME) "CustomBoot" else when (tab) {
-                                Tab.CREATE -> "Criar animação"
-                                Tab.PROJECTS -> "Projetos"
-                                Tab.SETTINGS -> "Ajustes"
-                                Tab.PROFILE -> "Perfil"
-                                else -> "CustomBoot"
-                            }, fontSize = 24.sp, fontWeight = FontWeight.Bold) },
+                            title = {
+                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        when (tab) {
+                                            Tab.HOME -> "CustomBoot"
+                                            Tab.CREATE -> "Criar animação"
+                                            Tab.PROJECTS -> "Projetos"
+                                            Tab.SETTINGS -> "Ajustes"
+                                            Tab.PROFILE -> "Perfil"
+                                        },
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        when (tab) {
+                                            Tab.HOME -> "Seu estúdio criativo"
+                                            Tab.CREATE -> "Do vídeo ao arquivo MRC"
+                                            Tab.PROJECTS -> "Sua biblioteca pessoal"
+                                            Tab.SETTINGS -> "Personalize sua experiência"
+                                            Tab.PROFILE -> "Sua identidade no app"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            },
                             actions = {
                                 IconButton(onClick = { tab = Tab.PROFILE }, modifier = Modifier.semantics { contentDescription = "Abrir perfil" }) {
                                     if (account?.avatarUri?.isNotBlank() == true) {
@@ -510,7 +527,7 @@ internal fun CustomBootApp(
                             { intro = true }, { tab = Tab.PROFILE })
                         Tab.PROFILE -> account?.let { current ->
                             ProfileScreen(current, accountStore, { account = it }) {
-                                accountStore.logout(); account = null; authPage = AuthPage.LOGIN; auth = true; tab = Tab.HOME
+                                accountStore.logout(); account = null; auth = true; tab = Tab.HOME
                             }
                         } ?: run { auth = true; tab = Tab.HOME }
                     }

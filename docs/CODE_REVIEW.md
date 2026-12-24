@@ -90,7 +90,7 @@ O serviço valida o arquivo, cria backup SHA-256, escreve temporário e usa rena
 
 ## UI, movimento e acessibilidade
 
-A direção visual aprovada em `docs/native-ui-prototype.md` e `skills.md` continua sendo a referência: superfícies sólidas, feed plano, sem blur decorativo ou glassmorphism. A reformulação deve melhorar a qualidade do movimento sem contrariar essa identidade.
+O HTML e o documento de protótipo anterior foram arquivados. A fonte de verdade é o app Kotlin atual. A reformulação atual estabelece um sistema visual dark-first com superfícies sólidas, acentos quentes e transições funcionais; não há obrigação de reproduzir layouts antigos.
 
 - Rubber-banding usa `ui/RubberBandScroll.kt:29-100` e deve permanecer amortecido, interrompível e desativado com Reduzir movimento.
 - Navegação e detalhes usam `CustomBootApp.kt:429-468` com `AnimatedContent`, transições curtas e alternativa sem movimento.

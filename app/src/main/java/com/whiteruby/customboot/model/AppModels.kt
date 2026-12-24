@@ -18,9 +18,6 @@ internal enum class Step {
     EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR
 }
 
-internal enum class AuthPage {
-    LOGIN, SIGNUP, FORGOT, SENT
-}
 
 internal class ExamplePost(
     val id: Int,

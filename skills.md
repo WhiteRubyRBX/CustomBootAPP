@@ -89,7 +89,7 @@ O CustomBootAPP é um aplicativo Android destinado a personalizar boot animation
 
 ### 3.5.1 Implementação de movimento no aplicativo
 
-A implementação deve preservar a hierarquia visual aprovada no protótipo v3: feed plano, superfícies sólidas, sem blur decorativo ou gradientes de fundo. Efeitos devem melhorar resposta e orientação, não substituir o layout.
+O aplicativo Kotlin/Jetpack Compose atual é a única fonte de verdade para o produto. Protótipos HTML anteriores e documentos de referência visual foram arquivados: não devem limitar nem ditar o rework. A direção atual é um estúdio criativo Android, dark-first, acolhedor e expressivo, com hierarquia clara, superfícies bem definidas e acentos laranja, lavanda e menta. Gradientes podem ser usados em áreas de destaque com contraste verificado, sem transformar cada cartão em decoração.
 
 - Rolagem vertical usa `rubberBandOverscroll` em `ui/RubberBandScroll.kt`: rubber-banding amortecido nas bordas superior e inferior, resistência durante o gesto e retorno com spring ao soltar. O efeito respeita a opção Reduzir movimento.
 - Lottie (Airbnb) é usado para feedback de análise e conclusão; reutilizar a dependência existente antes de adicionar outra biblioteca.
@@ -521,7 +521,7 @@ Para cada tópico importante:
 
 ## 14. Direção técnica inicial (proposta, não decisão imutável)
 
-A base sugerida para o produto é Android nativo com Kotlin e Jetpack Compose, usando Material 3 como estrutura inicial. A escolha final de bibliotecas deve ocorrer após análise de requisitos, protótipo e compatibilidade.
+A base sugerida para o produto é Android nativo com Kotlin e Jetpack Compose, usando Material 3 como estrutura inicial. A escolha final de bibliotecas deve ocorrer após análise de requisitos, app Kotlin atual e compatibilidade.
 
 Possíveis áreas:
 - Interface e navegação.
