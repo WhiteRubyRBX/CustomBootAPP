@@ -16,7 +16,9 @@ data class MediaInfo(
  val height: Int,
  val sourceFps: Double,
  val isGif: Boolean,
- val frameTimestampsMs: List<Long>
+ val frameTimestampsMs: List<Long>,
+ val frameIndices: List<Int> = frameTimestampsMs.indices.toList(),
+ val sourceFrameCount: Int = frameTimestampsMs.size
 ) {
  val outputFps: Int get() = sourceFps.coerceAtMost(30.0).roundToInt().coerceIn(1, 30)
  val frameCount: Int get() = frameTimestampsMs.size
@@ -44,8 +46,15 @@ object MediaAnalyzer {
   require(width > 0 && height > 0) { "Vídeo sem dimensões válidas." }
   val sourceTimes = readVideoTimestamps(context, uri)
   val fps = sourceTimes.size * 1000.0 / duration
-  val selected = if (fps <= 30.0) sourceTimes else sampleAtThirtyFps(sourceTimes, duration)
-  return MediaInfo(duration, if (rotation % 180 == 0) width else height, if (rotation % 180 == 0) height else width, fps, false, selected)
+  val selectedIndices = if (fps <= 30.0) sourceTimes.indices.toList()
+      else sampleIndicesAtThirtyFps(sourceTimes, duration)
+  val selected = selectedIndices.map(sourceTimes::get)
+  return MediaInfo(
+      duration,
+      if (rotation % 180 == 0) width else height,
+      if (rotation % 180 == 0) height else width,
+      fps, false, selected, selectedIndices, sourceTimes.size
+  )
  }
  private fun readVideoTimestamps(context: Context, uri: Uri): List<Long> {
   val extractor = MediaExtractor()
@@ -81,13 +90,14 @@ object MediaAnalyzer {
   val selected = if (fps <= 30.0) timestamps else sampleAtThirtyFps(timestamps, duration)
   return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected)
  }
- private fun sampleAtThirtyFps(source: List<Long>, durationMs: Long): List<Long> {
-  val result = mutableListOf<Long>()
+ private fun sampleIndicesAtThirtyFps(source: List<Long>, durationMs: Long): List<Int> {
+  val result = mutableListOf<Int>()
   var cursor = 0
   var target = 0.0
   while (target < durationMs && cursor < source.size) {
-   while (cursor + 1 < source.size && abs(source[cursor + 1] - target) <= abs(source[cursor] - target)) cursor++
-   result.add(source[cursor])
+   while (cursor + 1 < source.size &&
+       abs(source[cursor + 1] - target) <= abs(source[cursor] - target)) cursor++
+   result.add(cursor)
    cursor++
    target += 1000.0 / 30.0
   }
