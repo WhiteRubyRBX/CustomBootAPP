@@ -198,7 +198,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             else -> LazyColumn(
-                                Modifier.weight(1f).fillMaxWidth(),
+                                Modifier.weight(1f).fillMaxWidth().rubberBandBottom(),
                                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp)
                             ) {
                                 items(filteredThemeFiles, key = { it }) { name ->
@@ -242,7 +242,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 if (showDiagnostics) Text(
                                     themeDiagnostics,
                                     Modifier.fillMaxWidth().heightIn(max = 120.dp)
-                                        .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                                        .rubberBandBottom().rubberBandBottom().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -389,7 +389,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
