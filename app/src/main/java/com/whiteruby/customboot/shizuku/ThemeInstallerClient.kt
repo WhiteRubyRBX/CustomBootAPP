@@ -42,6 +42,9 @@ internal class ThemeInstallerClient(context: Context) {
     fun listBootAnimations(): List<String> =
         checkNotNull(service) { "Serviço privilegiado ainda não conectado." }.listBootAnimations()
 
+    fun getBootAnimationDiagnostics(): String =
+        checkNotNull(service) { "Serviço privilegiado ainda não conectado." }.getBootAnimationDiagnostics()
+
     fun replaceBootAnimation(name: String, sourcePath: String): String =
         checkNotNull(service) { "Serviço privilegiado ainda não conectado." }
             .replaceBootAnimation(name, sourcePath)
