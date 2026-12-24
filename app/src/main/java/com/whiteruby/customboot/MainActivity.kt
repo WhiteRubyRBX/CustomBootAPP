@@ -147,6 +147,7 @@ internal fun CustomBootApp(
     val generationProgress = workflow.progress
     val completedFrames = workflow.completedFrames
     val totalFrames = workflow.totalFrames
+    val generationStage = workflow.generationStage
     var details by remember { mutableStateOf<ExamplePost?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val systemContext = LocalContext.current
@@ -448,7 +449,7 @@ internal fun CustomBootApp(
                                 { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
                         }
                         Tab.CREATE -> playback?.let {
-                            CreateScreen(step, generationProgress, completedFrames, totalFrames, selectedFileName, workflow.selectedUri, mediaInfo,
+                            CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
                                 generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
                                 themeFiles, themeLoading, themeError, themeInstalling,
                                 { if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
