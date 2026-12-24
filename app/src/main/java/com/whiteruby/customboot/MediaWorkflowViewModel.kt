@@ -75,6 +75,7 @@ internal class MediaWorkflowViewModel : ViewModel() {
         operation?.cancel()
         completedFrames = 0
         totalFrames = info.frameCount
+        generationStage = "Iniciando conversão"
         mediaError = null
         step = Step.GENERATING
         operation = viewModelScope.launch {
