@@ -48,7 +48,6 @@ internal fun HomeScreen(
     onSort: (Boolean) -> Unit,
     onDetails: (ExamplePost) -> Unit,
     toast: (String) -> Unit,
-    onCreate: () -> Unit,
     playback: VideoPlaybackRegistry,
     active: Boolean
 ) {
