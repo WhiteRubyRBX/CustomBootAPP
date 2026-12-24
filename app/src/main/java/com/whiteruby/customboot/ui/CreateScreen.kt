@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int, generationStage: String,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
     shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
-    themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeInstalling: Boolean,
+    themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeDiagnostics: String, themeInstalling: Boolean,
     openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
@@ -103,6 +103,16 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             Text("Criando backup e substituindo…")
                         }
                         themeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                    if (themeDiagnostics.isNotBlank()) {
+                        HorizontalDivider()
+                        Text("Diagnóstico da pasta", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            themeDiagnostics,
+                            modifier = Modifier.heightIn(max = 120.dp).verticalScroll(rememberScrollState()),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
                     }
                 }
             },
