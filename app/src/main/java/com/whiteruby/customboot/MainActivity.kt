@@ -63,14 +63,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-internal val Brand = Color(0xFF5865F2)
+internal val Brand = Color(0xFFFF7A33)
 internal val Lavender = Brand
-internal val LavenderSoft = Color(0xFFBFC5FF)
-internal val Mint = Color(0xFF5EE0C0)
-internal val Orange = Color(0xFFFF8A5B)
-internal val CanvasLight = Color(0xFFF5F6F8)
-internal val CanvasDark = Color(0xFF0E0F13)
-internal val SurfaceDark = Color(0xFF1A1C23)
+internal val LavenderSoft = Color(0xFFFF9C66)
+internal val Mint = Color(0xFF90D7A2)
+internal val Orange = Color(0xFFFF7A33)
+internal val CanvasLight = Color(0xFFF7F4F3)
+internal val CanvasDark = Color(0xFF151011)
+internal val SurfaceDark = Color(0xFF201819)
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
@@ -191,26 +191,27 @@ internal fun CustomBootApp(
         }
     }
     val scheme = if (dark) darkColorScheme(
-        primary = Color(0xFF5865F2), onPrimary = Color.White,
-        primaryContainer = Color(0xFF2B3060), onPrimaryContainer = Color(0xFFD3D7FF),
-        secondary = Color(0xFF9AA2FF), onSecondary = Color(0xFF0E0F13),
-        secondaryContainer = Color(0xFF252833), onSecondaryContainer = Color(0xFFECEEF2),
-        tertiary = Orange, onTertiary = Color(0xFF0E0F13),
-        background = Color(0xFF0E0F13), onBackground = Color(0xFFECEEF2),
-        surface = Color(0xFF1A1C23), onSurface = Color(0xFFECEEF2),
-        surfaceVariant = Color(0xFF252833), onSurfaceVariant = Color(0xFFA9AFBC),
-        outline = Color(0xFF686F80), outlineVariant = Color(0xFF2C303B),
-        error = Color(0xFFFFB4AB)
+        primary = Color(0xFFFF7A33), onPrimary = Color(0xFF220C00),
+        primaryContainer = Color(0xFF4B2414), onPrimaryContainer = Color(0xFFFFD6C0),
+        secondary = Color(0xFFFF9C66), onSecondary = Color(0xFF220C00),
+        secondaryContainer = Color(0xFF2C2223), onSecondaryContainer = Color(0xFFF5EDE8),
+        tertiary = Color(0xFF90D7A2), onTertiary = Color(0xFF102417),
+        background = Color(0xFF151011), onBackground = Color(0xFFF5EDE8),
+        surface = Color(0xFF201819), onSurface = Color(0xFFF5EDE8),
+        surfaceVariant = Color(0xFF2C2223), onSurfaceVariant = Color(0xFFBBABA8),
+        outline = Color(0xFF4C3C3E), outlineVariant = Color(0xFF322728),
+        error = Color(0xFFFF8DA1)
     ) else lightColorScheme(
-        primary = Brand, onPrimary = Color.White,
-        primaryContainer = Color(0xFFECEEFE), onPrimaryContainer = Color(0xFF2F3AB2),
-        secondary = Color(0xFF137A67), onSecondary = Color.White,
-        secondaryContainer = Color(0xFFDDF5EE), onSecondaryContainer = Color(0xFF123B33),
-        tertiary = Orange, onTertiary = Color(0xFF351A0D),
-        background = CanvasLight, onBackground = Color(0xFF17191D),
-        surface = Color.White, onSurface = Color(0xFF17191D),
-        surfaceVariant = Color(0xFFECEEF2), onSurfaceVariant = Color(0xFF626873),
-        outline = Color(0xFF858B96), outlineVariant = Color(0xFFE1E4EA)
+        primary = Color(0xFFA93D08), onPrimary = Color.White,
+        primaryContainer = Color(0xFFFFE0CF), onPrimaryContainer = Color(0xFF5C1F00),
+        secondary = Color(0xFFA93D08), onSecondary = Color.White,
+        secondaryContainer = Color(0xFFEFE9E7), onSecondaryContainer = Color(0xFF5C1F00),
+        tertiary = Color(0xFF176B3A), onTertiary = Color.White,
+        background = Color(0xFFF7F4F3), onBackground = Color(0xFF211719),
+        surface = Color.White, onSurface = Color(0xFF211719),
+        surfaceVariant = Color(0xFFEFE9E7), onSurfaceVariant = Color(0xFF6C5C5E),
+        outline = Color(0xFFCDBFBD), outlineVariant = Color(0xFFE5DCDA),
+        error = Color(0xFFB3123A)
     )
     MaterialTheme(colorScheme = scheme) {
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
@@ -239,7 +240,7 @@ internal fun CustomBootApp(
                                 Tab.SETTINGS -> "Ajustes"
                                 Tab.PROFILE -> "Perfil"
                                 else -> "CustomBoot"
-                            }, fontSize = 26.sp, fontWeight = FontWeight.Bold) },
+                            }, fontSize = 24.sp, fontWeight = FontWeight.Bold) },
                             actions = {
                                 IconButton(onClick = { tab = Tab.PROFILE }) {
                                     if (account?.avatarUri?.isNotBlank() == true) {
@@ -257,8 +258,7 @@ internal fun CustomBootApp(
                 bottomBar = {
                     if (details == null) {
                     NavigationBar(
-                        modifier = Modifier.height(68.dp),
-                        containerColor = Color(0xFF15171D),
+                        containerColor = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp
                     ) {
                         Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
@@ -275,11 +275,11 @@ internal fun CustomBootApp(
                                 icon = { Icon(icon, destination.title) },
                                 label = { Text(destination.title) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = Color(0xFF2B3060),
-                                    selectedIconColor = Color(0xFFD3D7FF),
-                                    selectedTextColor = Color(0xFFECEEF2),
-                                    unselectedIconColor = Color(0xFFA9AFBC),
-                                    unselectedTextColor = Color(0xFFA9AFBC)
+                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
