@@ -23,6 +23,7 @@ dependencies {
  implementation("dev.rikka.shizuku:api:13.1.5")
  implementation("dev.rikka.shizuku:provider:13.1.5")
  implementation("dev.ffmpegkit-maintained:ffmpeg-kit-min:8.1.7")
+ implementation("com.arthenica:smart-exception-java:0.2.1")
  debugImplementation("androidx.compose.ui:ui-tooling")
  testImplementation("junit:junit:4.13.2")
 }
