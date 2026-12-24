@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int, generationStage: String,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
     shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
-    themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeDiagnostics: String, themeInstalling: Boolean,
+    themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeDiagnostics: String, themeInstalling: Boolean, themeInstallSuccess: Boolean,
     openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
@@ -318,6 +318,14 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             if (themeInstalling) {
                                 CircularProgressIndicator()
                                 Text("Criando backup e substituindo o arquivo…")
+                            } else if (themeInstallSuccess) {
+                                Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(42.dp))
+                                Text("Substituição concluída", fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.tertiary)
+                                Text("O novo .mrc foi aplicado e o backup do original foi validado.",
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             themeError?.let { Text(it, color = MaterialTheme.colorScheme.error,
                                 textAlign = TextAlign.Center) }
@@ -327,15 +335,25 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                OutlinedButton(onClick = { selectedThemeFile = null },
-                                    enabled = !themeInstalling, modifier = Modifier.weight(1f).height(52.dp),
-                                    shape = RoundedCornerShape(50)) { Text("Voltar") }
-                                Button(onClick = {
-                                    installTheme(selectedThemeFile!!)
-                                    showThemePicker = false
-                                }, enabled = !themeInstalling,
-                                    modifier = Modifier.weight(1f).height(52.dp),
-                                    shape = RoundedCornerShape(50)) { Text("Substituir arquivo") }
+                                if (themeInstallSuccess) {
+                                    Button(
+                                        onClick = {
+                                            showThemePicker = false
+                                            selectedThemeFile = null
+                                            themeSearch = ""
+                                        },
+                                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                                        shape = RoundedCornerShape(50)
+                                    ) { Text("Concluir") }
+                                } else {
+                                    OutlinedButton(onClick = { selectedThemeFile = null },
+                                        enabled = !themeInstalling, modifier = Modifier.weight(1f).height(52.dp),
+                                        shape = RoundedCornerShape(50)) { Text("Voltar") }
+                                    Button(onClick = { installTheme(selectedThemeFile!!) },
+                                        enabled = !themeInstalling,
+                                        modifier = Modifier.weight(1f).height(52.dp),
+                                        shape = RoundedCornerShape(50)) { Text("Substituir arquivo") }
+                                }
                             }
                         }
                     }
