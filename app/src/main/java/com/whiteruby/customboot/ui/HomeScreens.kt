@@ -65,7 +65,7 @@ internal fun HomeScreen(
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             SingleChoiceSegmentedButtonRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
@@ -193,7 +193,7 @@ internal fun VideoPreview(
 internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp),
+            .statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Surface(onClick = close, shape = RoundedCornerShape(99.dp),
