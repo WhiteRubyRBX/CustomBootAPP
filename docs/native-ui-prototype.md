@@ -40,3 +40,14 @@ A referência vigente é `CustomBoot-prototipo-v3.html`, acompanhada de `ajuste-
 - Build e testes unitários no GitHub Actions após as alterações mais recentes.
 - Comparação visual em aparelho nas telas escura e clara, incluindo 360 × 640 dp e escala de fonte 1,3.
 - Teste de instalação/substituição/restauração com um MRC real no Theme Manager do Xiaomi.
+
+## Revisão responsiva e áreas seguras
+
+- O app usa edge-to-edge; telas principais recebem o espaço reservado pelo `Scaffold`, com `TopAppBar` e `NavigationBar` responsáveis pelos próprios insets.
+- O explorador MRC em diálogo de tela cheia aplica `safeDrawingPadding()` e `imePadding()` no conteúdo inteiro. O rodapé não aplica um segundo inset de navegação, evitando deslocamento e sobreposição da ação principal.
+- Listas das abas não adicionam um rodapé artificial de 104 dp: o espaço da navegação inferior já é fornecido pelo `Scaffold`.
+- Detalhes, perfil, introdução e autenticação permitem rolagem quando a altura disponível diminui; a prévia de detalhes reduz proporcionalmente em telas compactas.
+- O perfil usa uma lista rolável, sem botão preso por `Spacer(weight)` fora da área visível.
+- Textos repetidos sobre o tipo de arquivo e explicações redundantes foram removidos. Informações de segurança do backup foram mantidas em formato curto.
+- Alvos de toque permanecem com pelo menos 48 dp; botões principais usam 52 dp.
+- Referência de validação compacta: 360 × 640 dp com escala de fonte 1,3. Essa validação visual em dispositivo/emulador ainda precisa ser executada; a build não substitui esse teste.
