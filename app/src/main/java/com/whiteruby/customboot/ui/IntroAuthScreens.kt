@@ -53,18 +53,18 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     val titles = listOf(
+        "Antes de começar: instale um tema Xiaomi",
         "Boas-vindas ao CustomBoot",
         "Escolha a sua mídia",
         "O app monta o .mrc",
-        "Aplique com segurança",
-        "Antes de começar: instale um tema Xiaomi"
+        "Aplique com segurança"
     )
     val descriptions = listOf(
+        "Antes de gerar ou substituir, abra a Loja de Temas oficial da Xiaomi, baixe e aplique um tema que tenha animação de inicialização. Exemplos conhecidos: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade muda conforme região e catálogo.",
         "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
         "Vídeo ou GIF de até 15 segundos, analisado antes da conversão.",
         "Os quadros são organizados em pastas de até 52 imagens.",
-        "A animação original fica guardada antes de qualquer substituição.",
-        "Antes de gerar ou substituir, abra a Loja de Temas oficial da Xiaomi, baixe e aplique um tema que tenha animação de inicialização. Exemplos conhecidos: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade muda conforme região e catálogo."
+        "A animação original fica guardada antes de qualquer substituição."
     )
     val pager = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
@@ -102,7 +102,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = {
-                if (page == 3) onFinish()
+                if (page == 4) onFinish()
                 else scope.launch {
                     if (reduceMotion) pager.scrollToPage(page + 1)
                     else pager.animateScrollToPage(page + 1,
@@ -112,7 +112,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp)
         ) {
-            Text(if (page == 3) "Começar a explorar" else "Continuar",
+            Text(if (page == 4) "Começar a explorar" else "Continuar",
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         }
     }
@@ -159,51 +159,8 @@ internal fun IntroReveal(
 }
 @Composable
 internal fun IntroArt(page: Int) {
-    if (page == 0) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
-                Modifier.size(width = 210.dp, height = 200.dp))
-            HorizontalDivider(Modifier.width(220.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        return
-    }
     when (page) {
-        1 -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                repeat(10) { index ->
-                    Column(Modifier.weight(1f).height(112.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(Color.Black)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(5.dp)),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Box(Modifier.size(10.dp).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary))
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("0 s", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall)
-                Text("15 s", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        2 -> Surface(
-            Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("boot.mrc", "  desc.txt", "  part0/   52 imagens",
-                    "  part1/   52 imagens", "  part2/   até 52").forEach { line ->
-                    Text(line, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = if (line.startsWith("boot")) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-        4 -> Surface(
+        0 -> Surface(
             Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -223,6 +180,42 @@ internal fun IntroArt(page: Int) {
                     color = MaterialTheme.colorScheme.primary)
                 Text("Os nomes são referências, não garantia de disponibilidade. O catálogo pode variar por região, versão do sistema e atualizações da loja.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        1 -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
+                Modifier.size(width = 210.dp, height = 200.dp))
+            HorizontalDivider(Modifier.width(220.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        2 -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                repeat(10) {
+                    Box(Modifier.weight(1f).height(112.dp).clip(RoundedCornerShape(5.dp))
+                        .background(Color.Black)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(5.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("0 s", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Text("15 s", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        3 -> Surface(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("boot.mrc", "  desc.txt", "  part0/   52 imagens",
+                    "  part1/   52 imagens", "  part2/   até 52").forEach { line ->
+                    Text(line, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        color = if (line.startsWith("boot")) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
         else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
