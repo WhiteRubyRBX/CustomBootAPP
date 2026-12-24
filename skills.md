@@ -91,7 +91,7 @@ O CustomBootAPP é um aplicativo Android destinado a personalizar boot animation
 
 A implementação deve preservar a hierarquia visual aprovada no protótipo v3: feed plano, superfícies sólidas, sem blur decorativo ou gradientes de fundo. Efeitos devem melhorar resposta e orientação, não substituir o layout.
 
-- Rolagem vertical usa rubber-banding amortecido nas duas bordas: resistência durante o gesto e retorno com spring ao soltar. O efeito respeita a opção Reduzir movimento.
+- Rolagem vertical usa `rubberBandOverscroll` em `ui/RubberBandScroll.kt`: rubber-banding amortecido nas bordas superior e inferior, resistência durante o gesto e retorno com spring ao soltar. O efeito respeita a opção Reduzir movimento.
 - Lottie (Airbnb) é usado para feedback de análise e conclusão; reutilizar a dependência existente antes de adicionar outra biblioteca.
 - Compose Spring anima seleção da navegação, votos, salvar e mudanças de etapa. Transições devem ser interrompíveis e não bloquear interação.
 - Skeleton/shimmer é reservado para dados que realmente estão carregando; falhas de análise devem trocar o placeholder por uma mensagem estática, nunca deixar brilho infinito.
