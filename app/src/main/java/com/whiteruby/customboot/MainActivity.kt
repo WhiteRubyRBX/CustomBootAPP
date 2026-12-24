@@ -156,6 +156,7 @@ internal fun CustomBootApp(
     var themeFiles by remember { mutableStateOf<List<String>>(emptyList()) }
     var themeLoading by remember { mutableStateOf(false) }
     var themeError by remember { mutableStateOf<String?>(null) }
+    var themeDiagnostics by remember { mutableStateOf("") }
     var themeInstalling by remember { mutableStateOf(false) }
     var shizukuStatus by remember { mutableStateOf("Desconectado") }
     var shizukuUid by remember { mutableIntStateOf(-1) }
@@ -172,11 +173,21 @@ internal fun CustomBootApp(
         themeLoading = true
         themeError = null
         coroutineScope.launch(Dispatchers.IO) {
-            val result = runCatching { themeInstaller.listBootAnimations() }
+            val result = runCatching {
+                val files = themeInstaller.listBootAnimations()
+                val diagnostics = themeInstaller.getBootAnimationDiagnostics()
+                files to diagnostics
+            }
             withContext(Dispatchers.Main) {
                 themeLoading = false
-                result.onSuccess { themeFiles = it }
-                    .onFailure { themeError = it.message ?: "Não foi possível listar os arquivos .mrc." }
+                result.onSuccess { (files, diagnostics) ->
+                    themeFiles = files
+                    themeDiagnostics = diagnostics
+                    themeError = null
+                }.onFailure {
+                    themeError = it.message ?: "Não foi possível listar os arquivos .mrc."
+                    themeDiagnostics = themeError.orEmpty()
+                }
             }
         }
     }
@@ -263,12 +274,27 @@ internal fun CustomBootApp(
     }
     val shareGeneratedFile: () -> Unit = {
         generatedFile?.let { file ->
-            val contentUri = androidx.core.content.FileProvider.getUriForFile(systemContext, "${systemContext.packageName}.provider", file)
-            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                type = "application/zip"; putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            coroutineScope.launch {
+                message = "Criando uma cópia .mrc para compartilhar…"
+                runCatching {
+                    MrcShareExporter.createShareCopy(systemContext.applicationContext, file)
+                }.onSuccess { contentUri ->
+                    val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "application/octet-stream"
+                        putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
+                        clipData = android.content.ClipData.newUri(
+                            systemContext.contentResolver, file.name, contentUri
+                        )
+                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    systemContext.startActivity(
+                        android.content.Intent.createChooser(sendIntent, "Compartilhar arquivo .mrc")
+                    )
+                    message = "Cópia .mrc criada em Download/CustomBoot."
+                }.onFailure { error ->
+                    message = "Falha ao criar a cópia .mrc: ${error.message ?: error.javaClass.simpleName}"
+                }
             }
-            systemContext.startActivity(android.content.Intent.createChooser(sendIntent, "Exportar boot animation"))
         }
     }
     val pickMedia: () -> Unit = { mediaPicker.launch(arrayOf("video/*", "image/gif")) }
@@ -451,7 +477,7 @@ internal fun CustomBootApp(
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
                                 generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
-                                themeFiles, themeLoading, themeError, themeInstalling,
+                                themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling,
                                 { if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
                                 installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
