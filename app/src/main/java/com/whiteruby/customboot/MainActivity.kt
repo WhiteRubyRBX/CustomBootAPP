@@ -173,20 +173,18 @@ internal fun CustomBootApp(
         themeLoading = true
         themeError = null
         coroutineScope.launch(Dispatchers.IO) {
-            val result = runCatching {
-                val files = themeInstaller.listBootAnimations()
-                val diagnostics = themeInstaller.getBootAnimationDiagnostics()
-                files to diagnostics
-            }
+            val diagnosticsResult = runCatching { themeInstaller.getBootAnimationDiagnostics() }
+            val filesResult = runCatching { themeInstaller.listBootAnimations() }
             withContext(Dispatchers.Main) {
                 themeLoading = false
-                result.onSuccess { (files, diagnostics) ->
+                themeDiagnostics = diagnosticsResult.getOrNull().orEmpty()
+                filesResult.onSuccess { files ->
                     themeFiles = files
-                    themeDiagnostics = diagnostics
                     themeError = null
                 }.onFailure {
                     themeError = it.message ?: "Não foi possível listar os arquivos .mrc."
-                    themeDiagnostics = themeError.orEmpty()
+                    themeDiagnostics = listOf(themeError.orEmpty(), themeDiagnostics)
+                        .filter { it.isNotBlank() }.joinToString("\\n\\n")
                 }
             }
         }
