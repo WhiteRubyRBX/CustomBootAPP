@@ -133,7 +133,7 @@ internal object FfmpegFrameExtractor {
             "-i", input.absolutePath,
             "-map", "0:v:0", "-an", "-sn", "-dn"
         )
-        val filters = mutableListOf(if (info.isGif) "format=rgba" else "format=rgb24")
+        val filters = mutableListOf("scale=" + info.width + ":" + info.height + ":flags=lanczos", "setsar=1", if (info.isGif) "format=rgba" else "format=rgb24")
         if (!allFramesSelected) {
             filters += "select=" + selectedIndices.joinToString("+") { "eq(n\\,$it)" }
         }
