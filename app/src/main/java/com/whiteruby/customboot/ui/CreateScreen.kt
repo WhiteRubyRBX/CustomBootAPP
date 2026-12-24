@@ -406,7 +406,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val segmentColor by animateColorAsState(
                             targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                            animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.82f, stiffness = 520f),
                             label = "create-step-color-$index"
                         )
                         Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(99.dp))
@@ -602,26 +602,36 @@ private fun SourceMediaPreview(uri: Uri?, fileName: String?, modifier: Modifier 
 
 @Composable
 internal fun MotionLoader() {
-    val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(R.raw.boot_loader)
-    )
-    LottieAnimation(
-        composition = composition,
-        iterations = LottieConstants.IterateForever,
-        modifier = Modifier.size(68.dp)
-    )
+    if (LocalReduceMotion.current) {
+        Icon(Icons.Rounded.HourglassEmpty, contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+    } else {
+        val composition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(R.raw.boot_loader)
+        )
+        LottieAnimation(
+            composition = composition,
+            iterations = LottieConstants.IterateForever,
+            modifier = Modifier.size(68.dp)
+        )
+    }
 }
 
 @Composable
 internal fun MotionSuccessMark() {
-    val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(R.raw.boot_success)
-    )
-    LottieAnimation(
-        composition = composition,
-        iterations = 1,
-        modifier = Modifier.size(68.dp)
-    )
+    if (LocalReduceMotion.current) {
+        Icon(Icons.Rounded.CheckCircle, contentDescription = null,
+            tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(56.dp))
+    } else {
+        val composition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(R.raw.boot_success)
+        )
+        LottieAnimation(
+            composition = composition,
+            iterations = 1,
+            modifier = Modifier.size(68.dp)
+        )
+    }
 }
 
 @Composable
