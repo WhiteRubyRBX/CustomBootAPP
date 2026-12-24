@@ -5,6 +5,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.zip.ZipFile
+import java.security.MessageDigest
 
 class ThemeFileService : IThemeFileService.Stub() {
     override fun listBootAnimations(): MutableList<String> {
@@ -54,23 +55,65 @@ class ThemeFileService : IThemeFileService.Stub() {
         val backupDirectory = File(BACKUP_DIRECTORY)
         if (!backupDirectory.exists() && !backupDirectory.mkdirs()) throw IllegalStateException("Não foi possível criar a pasta de backup.")
         val backup = File(backupDirectory, "${System.currentTimeMillis()}_${target.name}")
+        val originalHash = sha256(target)
         copyAndSync(target, backup)
-        if (!backup.isFile || backup.length() != target.length()) { backup.delete(); throw IllegalStateException("O backup não foi validado. O original foi mantido.") }
+        if (!backup.isFile || backup.length() != target.length() || sha256(backup) != originalHash) {
+            backup.delete()
+            throw IllegalStateException("O backup não passou na verificação SHA-256. O original foi mantido.")
+        }
+        val generatedHash = sha256(generated)
         val temporary = File(directory, ".${target.name}.${System.currentTimeMillis()}.tmp")
         try {
             copyAndSync(generated, temporary)
             validateMrc(temporary)
-            try { Os.rename(temporary.absolutePath, target.absolutePath) }
-            catch (_: Throwable) {
-                if (target.exists() && !target.delete()) throw IllegalStateException("Não foi possível remover o original após o backup.")
-                if (!temporary.renameTo(target)) throw IllegalStateException("Falha ao mover o novo .mrc para o destino.")
+            require(sha256(temporary) == generatedHash) {
+                "A cópia temporária não corresponde ao arquivo gerado. O original foi mantido."
             }
-            require(target.isFile && target.length() == generated.length()) { "A substituição não passou na verificação final. Backup: ${backup.absolutePath}" }
+            try {
+                // Both files are in the same directory/filesystem. POSIX rename replaces
+                // the destination atomically; never delete the original as a fallback.
+                Os.rename(temporary.absolutePath, target.absolutePath)
+            } catch (error: Throwable) {
+                throw IllegalStateException(
+                    "Não foi possível substituir o arquivo de forma atômica. O original foi preservado. Backup: ${backup.absolutePath}",
+                    error
+                )
+            }
+            if (!target.isFile || sha256(target) != generatedHash) {
+                val restore = File(directory, ".${target.name}.restore.${System.currentTimeMillis()}")
+                try {
+                    copyAndSync(backup, restore)
+                    Os.rename(restore.absolutePath, target.absolutePath)
+                } catch (restoreError: Throwable) {
+                    throw IllegalStateException(
+                        "A verificação final falhou e a restauração automática também falhou. Backup disponível em: ${backup.absolutePath}",
+                        restoreError
+                    )
+                } finally {
+                    restore.delete()
+                }
+                throw IllegalStateException(
+                    "A verificação final falhou. O arquivo original foi restaurado. Backup: ${backup.absolutePath}"
+                )
+            }
             return backup.absolutePath
         } finally { temporary.delete() }
     }
 
     private fun candidateDirectories(): List<File> = DIRECTORY_CANDIDATES.map(::File)
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(1024 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     private fun copyAndSync(source: File, destination: File) {
         FileInputStream(source).use { input -> FileOutputStream(destination, false).use { output -> input.copyTo(output, 1024 * 1024); output.fd.sync() } }
