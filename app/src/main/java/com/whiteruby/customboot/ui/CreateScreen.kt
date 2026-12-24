@@ -72,8 +72,8 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     var selectedThemeFile by rememberSaveable { mutableStateOf<String?>(null) }
     val dashedOutlineColor = MaterialTheme.colorScheme.outline
     var themeSearch by rememberSaveable { mutableStateOf("") }
-    val filteredThemeFiles = remember(themeFiles, themeSearch) {
     val reduceMotion = LocalReduceMotion.current
+    val filteredThemeFiles = remember(themeFiles, themeSearch) {
         themeFiles.filter { it.contains(themeSearch, ignoreCase = true) }
     }
     if (showThemePicker) {
