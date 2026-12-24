@@ -542,7 +542,7 @@ internal fun CustomBootApp(
                     } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
-                                { tab = Tab.CREATE }, playerRegistry, active = tab == Tab.HOME && details == null)
+                                playerRegistry, active = tab == Tab.HOME && details == null)
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
