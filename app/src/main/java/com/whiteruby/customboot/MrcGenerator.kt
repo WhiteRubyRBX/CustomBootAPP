@@ -20,7 +20,8 @@ object MrcGenerator {
         cacheDir: File,
         outputDir: File,
         info: MediaInfo,
-        onProgress: (completedFrames: Int, totalFrames: Int) -> Unit = { _, _ -> }
+        onProgress: (completedFrames: Int, totalFrames: Int) -> Unit = { _, _ -> },
+        onStage: (String) -> Unit = {}
     ): File {
         require(info.frameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
         val work = File(cacheDir, "mrc-work-${UUID.randomUUID()}").apply { mkdirs() }
@@ -28,14 +29,17 @@ object MrcGenerator {
         val output = File(outputDir, "CustomBoot-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.mrc")
         val temporary = File(output.parentFile, output.name + ".tmp")
         try {
-            val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress)
+            onStage("Preparando a conversão")
+            val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress, onStage)
             currentCoroutineContext().ensureActive()
 
+            onStage("Organizando quadros nas pastas part0, part1…")
             val desc = buildString {
                 append("${info.width} ${info.height} ${info.outputFps}\n")
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
             }.toByteArray(Charsets.UTF_8)
 
+            onStage("Montando o arquivo .mrc")
             ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary), 256 * 1024)).use { zip ->
                 putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
@@ -55,8 +59,10 @@ object MrcGenerator {
             }
 
             currentCoroutineContext().ensureActive()
+            onStage("Validando estrutura, pastas e quadros do .mrc")
             validate(temporary, info.frameCount, info.folderCount)
             currentCoroutineContext().ensureActive()
+            onStage("Finalizando o arquivo .mrc")
             check(temporary.renameTo(output)) { "Não foi possível finalizar o arquivo .mrc." }
             return output
         } finally {
