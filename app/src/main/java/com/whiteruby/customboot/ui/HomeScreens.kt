@@ -177,8 +177,7 @@ private fun HomeHero(onCreate: () -> Unit) {
                     }
                 }
                 Text(
-                    "Dê vida à sua
-próxima inicialização.",
+                    "Dê vida à sua\\npróxima inicialização.",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     lineHeight = 34.sp

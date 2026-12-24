@@ -1,6 +1,5 @@
 package com.whiteruby.customboot
 
-import com.whiteruby.customboot.model.AuthPage
 import com.whiteruby.customboot.model.ExamplePost
 import com.whiteruby.customboot.model.Step
 import com.whiteruby.customboot.model.Tab
