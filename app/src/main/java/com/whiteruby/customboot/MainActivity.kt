@@ -184,7 +184,7 @@ internal fun CustomBootApp(
                 }.onFailure {
                     themeError = it.message ?: "Não foi possível listar os arquivos .mrc."
                     themeDiagnostics = listOf(themeError.orEmpty(), themeDiagnostics)
-                        .filter { it.isNotBlank() }.joinToString("\\n\\n")
+                        .filter { it.isNotBlank() }.joinToString("\n\n")
                 }
             }
         }
