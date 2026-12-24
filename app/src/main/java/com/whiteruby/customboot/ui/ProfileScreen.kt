@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,75 +37,92 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
             onAccountChanged(account.copy(avatarUri = uri.toString(), avatarIsVideo = video))
         }
     }
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp, vertical = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Seu perfil", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Sua identidade dentro do CustomBoot.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        item {
+            Text(
+                "Seu perfil",
+                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
         }
-        Column(
-            Modifier.fillMaxWidth().padding(top = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                Modifier.size(120.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(4.dp).clip(CircleShape),
-                contentAlignment = Alignment.Center
+        item {
+            Column(
+                Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(top = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (account.avatarUri.isNotBlank()) {
-                    AvatarMedia(
-                        uri = account.avatarUri,
-                        isVideo = account.avatarIsVideo,
-                        modifier = Modifier.fillMaxSize().clip(CircleShape)
-                    )
-                } else {
-                    Icon(Icons.Rounded.Person, null, modifier = Modifier.size(54.dp),
-                        tint = MaterialTheme.colorScheme.primary)
+                Box(
+                    Modifier.size(112.dp).clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(4.dp).clip(CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (account.avatarUri.isNotBlank()) {
+                        AvatarMedia(
+                            uri = account.avatarUri,
+                            isVideo = account.avatarIsVideo,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(Icons.Rounded.Person, null, modifier = Modifier.size(52.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
-            }
-            Text(account.displayName, style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold)
-            Text("@" + account.username, color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge)
-            Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall)
-            HorizontalDivider(Modifier.padding(top = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Foto ou vídeo de perfil", fontWeight = FontWeight.SemiBold)
-                    Text("Vídeos são reproduzidos em loop e sem áudio.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(account.displayName, style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold)
+                Text("@${account.username}", color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge)
+                if (account.email.isNotBlank()) {
+                    Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall)
                 }
+            }
+        }
+        item {
+            HorizontalDivider(
+                Modifier.fillMaxWidth().widthIn(max = 560.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        }
+        item {
+            Row(
+                Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Foto ou vídeo de perfil", fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f))
                 Icon(Icons.Rounded.PlayCircleOutline, null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Button(onClick = { picker.launch(arrayOf("image/*", "video/*")) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(99.dp)) {
+        }
+        item {
+            Button(
+                onClick = { picker.launch(arrayOf("image/*", "video/*")) },
+                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).height(52.dp),
+                shape = RoundedCornerShape(99.dp)
+            ) {
                 Icon(Icons.Rounded.AddPhotoAlternate, null)
                 Spacer(Modifier.width(8.dp))
                 Text("Alterar foto ou vídeo")
             }
-            Text("A mídia permanece armazenada no dispositivo.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.weight(1f))
-        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().height(50.dp),
-            shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-            Icon(Icons.Rounded.Logout, null)
-            Spacer(Modifier.width(8.dp))
-            Text("Sair da conta")
+        item {
+            OutlinedButton(
+                onClick = onLogout,
+                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).height(50.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Icon(Icons.Rounded.Logout, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Sair da conta")
+            }
         }
     }
 }
