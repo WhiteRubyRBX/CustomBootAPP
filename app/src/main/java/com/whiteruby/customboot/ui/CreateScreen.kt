@@ -87,7 +87,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 color = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(0.dp)
             ) {
-                Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
                     Row(
                         Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -248,7 +248,10 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 )
                             }
                         }
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Surface(
+                                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                                color = MaterialTheme.colorScheme.surfaceContainer
+                            ) {
                             Row(
                                 Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -318,7 +321,10 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             themeError?.let { Text(it, color = MaterialTheme.colorScheme.error,
                                 textAlign = TextAlign.Center) }
                         }
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Surface(
+                                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                                color = MaterialTheme.colorScheme.surfaceContainer
+                            ) {
                             Row(
                                 Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
