@@ -34,13 +34,13 @@ object MrcGenerator {
             currentCoroutineContext().ensureActive()
 
             onStage("Organizando quadros nas pastas part0, part1…")
-            onStage("Otimizando o empacotamento sem recomprimir os PNGs")
             val desc = buildString {
                 append("${info.width} ${info.height} ${info.outputFps}\n")
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
             }.toByteArray(Charsets.UTF_8)
 
             onStage("Montando o arquivo .mrc")
+            onStage("Otimizando o empacotamento sem recomprimir os PNGs")
             ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary), 256 * 1024)).use { zip ->
                 putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
