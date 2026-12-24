@@ -243,7 +243,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 if (showDiagnostics) Text(
                                     themeDiagnostics,
                                     Modifier.fillMaxWidth().heightIn(max = 120.dp)
-                                        .rubberBandBottom().rubberBandBottom().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                                        .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -276,7 +276,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     } else {
                         Column(
                             Modifier.weight(1f).fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
+                                .rubberBandBottom().verticalScroll(rememberScrollState())
                                 .padding(horizontal = 20.dp, vertical = 20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp)
