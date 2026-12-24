@@ -20,13 +20,13 @@ import androidx.compose.ui.unit.Velocity
 import kotlin.math.min
 
 /**
- * Adds a damped, bottom-only rubber-band response to a vertical scroll container.
+ * Adds a damped, edge rubber-band response to a vertical scroll container.
  *
  * The content follows an over-scroll gesture with resistance, then settles back
  * using a spring. The top edge remains unchanged so normal pull gestures are not
  * hijacked. Respect the app's reduced-motion preference.
  */
-internal fun Modifier.rubberBandBottom(
+internal fun Modifier.rubberBandOverscroll(
     maxStretch: androidx.compose.ui.unit.Dp = 58.dp,
     resistance: Float = 0.2f
 ): Modifier = composed {
@@ -48,6 +48,11 @@ internal fun Modifier.rubberBandBottom(
                         translationY = (translationY + consumedY).coerceAtMost(0f)
                         return Offset(0f, consumedY)
                     }
+                    if (translationY > 0f && available.y < 0f) {
+                        val consumedY = maxOf(available.y, -translationY)
+                        translationY = (translationY + consumedY).coerceAtLeast(0f)
+                        return Offset(0f, consumedY)
+                    }
                     return Offset.Zero
                 }
 
@@ -56,12 +61,12 @@ internal fun Modifier.rubberBandBottom(
                     available: Offset,
                     source: NestedScrollSource
                 ): Offset {
-                    // Negative unconsumed Y means the scroll reached its bottom boundary.
-                    if (available.y < 0f) {
+                    // Unconsumed scroll means either the top or bottom boundary was reached.
+                    if (available.y != 0f) {
                         translationY = (translationY + available.y * resistance)
-                            .coerceIn(-maxStretchPx, 0f)
-                        // Consume the bottom overscroll here so the platform effect
-                        // does not add a second stretch on top of this one.
+                            .coerceIn(-maxStretchPx, maxStretchPx)
+                        // Consume overscroll here so the platform effect does not
+                        // add a second stretch on top of this spring response.
                         return Offset(0f, available.y)
                     }
                     return Offset.Zero
