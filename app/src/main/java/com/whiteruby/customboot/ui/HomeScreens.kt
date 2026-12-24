@@ -92,15 +92,16 @@ internal fun HomeScreen(
 private fun MediaInfoSkeleton() {
     val reduceMotion = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "media-info-shimmer")
-    val shimmer by transition.animateFloat(
-        initialValue = if (reduceMotion) 0f else -180f,
-        targetValue = if (reduceMotion) 0f else 420f,
-        animationSpec = if (reduceMotion) snap() else infiniteRepeatable(
+    val animatedShimmer by transition.animateFloat(
+        initialValue = -180f,
+        targetValue = 420f,
+        animationSpec = infiniteRepeatable(
             animation = tween(1150, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "media-info-shimmer-offset"
     )
+    val shimmer = if (reduceMotion) 0f else animatedShimmer
     val base = MaterialTheme.colorScheme.surfaceVariant
     Box(
         Modifier.fillMaxWidth(0.72f)
