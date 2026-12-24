@@ -81,10 +81,16 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
         item {
             SettingsGroup("Aparência") {
                 Text("Tema", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("system" to "Sistema", "light" to "Claro", "dark" to "Escuro").forEach { (value, label) ->
-                        FilterChip(theme == value, { changeTheme(value) }, label = { Text(label) })
-                    }
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf("system" to "Sistema", "light" to "Claro", "dark" to "Escuro")
+                        .forEachIndexed { index, (value, label) ->
+                            SegmentedButton(
+                                selected = theme == value,
+                                onClick = { changeTheme(value) },
+                                shape = SegmentedButtonDefaults.itemShape(index, 3),
+                                label = { Text(label) }
+                            )
+                        }
                 }
                 HorizontalDivider()
                 Row(verticalAlignment = Alignment.CenterVertically) {
