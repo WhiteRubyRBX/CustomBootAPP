@@ -126,9 +126,6 @@ internal fun ProfileScreen(
                         Text("Personalizar perfil", style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold)
                     }
-                    Text("Use uma imagem ou um vídeo curto como avatar. O vídeo fica em loop e sem áudio.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall)
                     Button(
                         onClick = { picker.launch(arrayOf("image/*", "video/*")) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),

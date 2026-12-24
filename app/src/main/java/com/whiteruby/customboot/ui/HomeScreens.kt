@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
@@ -102,9 +101,6 @@ internal fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Inspiração", style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
-                        Text("Explore animações e descubra ideias.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -139,73 +135,35 @@ internal fun HomeScreen(
 private fun HomeHero(onCreate: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primaryContainer
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Box {
-            Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 38.dp, y = (-42).dp)
-                    .size(168.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = .13f))
-            )
-            Box(
-                Modifier.align(Alignment.BottomEnd).offset(x = 26.dp, y = 38.dp)
-                    .size(112.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondary.copy(alpha = .12f))
-            )
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    "Nova animação",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    ".MRC",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Button(
+                onClick = onCreate,
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(14.dp)
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .72f),
-                    shape = CircleShape
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(Icons.Rounded.AutoAwesome, null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(15.dp))
-                        Text("SEU ESTÚDIO DE BOOT ANIMATIONS",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = .7.sp,
-                            color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-                Text(
-                    "Dê vida à sua\\npróxima inicialização.",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    lineHeight = 34.sp
-                )
-                Text(
-                    "Transforme um vídeo ou GIF em uma animação .mrc para o seu Xiaomi.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .82f),
-                    modifier = Modifier.widthIn(max = 300.dp)
-                )
-                Button(
-                    onClick = onCreate,
-                    modifier = Modifier.heightIn(min = 50.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Icon(Icons.Rounded.Add, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Criar animação", fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Rounded.ArrowForward, null, modifier = Modifier.size(18.dp))
-                }
-                Text("Vídeos e GIFs • até 15 segundos • backup antes de aplicar",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .72f))
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("Criar")
             }
         }
     }
@@ -287,11 +245,6 @@ internal fun PostCard(
                     } else {
                         MediaInfoSkeleton()
                     }
-                }
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
-                    Icon(Icons.Rounded.AutoAwesome, null,
-                        modifier = Modifier.padding(9.dp).size(17.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
             Box(

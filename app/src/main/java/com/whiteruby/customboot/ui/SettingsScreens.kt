@@ -71,11 +71,6 @@ internal fun ProjectsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Sua biblioteca", style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    "Tudo o que você salvou e os arquivos que criou.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
         }
         if (generatedFileName != null) {
@@ -187,9 +182,6 @@ internal fun SettingsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Seu espaço, suas regras.", style = MaterialTheme.typography.headlineSmall)
-                Text("Ajuste a aparência, o movimento e a sua conta.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
@@ -213,9 +205,6 @@ internal fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Reduzir movimento", fontWeight = FontWeight.SemiBold)
-                        Text("Desativa efeitos decorativos e molas.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(checked = reduceMotion, onCheckedChange = changeMotion)
                 }
@@ -225,8 +214,6 @@ internal fun SettingsScreen(
             SettingsGroup("CONTA", Icons.Rounded.Person) {
                 SettingsActionRow(
                     title = if (guest) "Conta de visitante" else if (signedIn) "Gerenciar conta local" else "Entrar na conta",
-                    description = if (guest) "Entre para manter seus dados locais organizados."
-                        else "Perfil, dados locais e sessão.",
                     icon = Icons.Rounded.AccountCircle,
                     onClick = account
                 )
@@ -236,7 +223,6 @@ internal fun SettingsScreen(
             SettingsGroup("AJUDA", Icons.Rounded.HelpOutline) {
                 SettingsActionRow(
                     title = "Ver introdução",
-                    description = "Relembre como converter e aplicar uma animação.",
                     icon = Icons.Rounded.Slideshow,
                     onClick = showIntro
                 )
@@ -251,13 +237,6 @@ internal fun SettingsScreen(
             }
         }
         item {
-            Text(
-                "CustomBoot • Ferramenta local para criar boot animations",
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }
@@ -265,7 +244,6 @@ internal fun SettingsScreen(
 @Composable
 private fun SettingsActionRow(
     title: String,
-    description: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit
 ) {
@@ -284,8 +262,6 @@ private fun SettingsActionRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, fontWeight = FontWeight.SemiBold)
-                Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
             }
             Icon(Icons.Rounded.ChevronRight, null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant)

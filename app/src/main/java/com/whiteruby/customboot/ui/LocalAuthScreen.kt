@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.runtime.*
@@ -59,36 +58,12 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = CircleShape
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(7.dp))
-                    Text("CUSTOMBOOT STUDIO", style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold, letterSpacing = .8.sp,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
-            }
             Mascot(wow = passwordFocused || googleDialog)
             Text(
                 if (signup) "Crie seu espaço criativo" else "Seu estúdio está esperando.",
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                if (signup) "Organize suas animações e mantenha seus projetos por perto."
-                else "Entre para continuar criando e organizar suas boot animations.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
             if (signup) {

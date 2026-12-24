@@ -50,17 +50,6 @@ internal fun AppShell(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            when (tab) {
-                                Tab.HOME -> "Seu estúdio criativo"
-                                Tab.CREATE -> "Do vídeo ao arquivo MRC"
-                                Tab.PROJECTS -> "Sua biblioteca pessoal"
-                                Tab.SETTINGS -> "Personalize sua experiência"
-                                Tab.PROFILE -> "Sua identidade no app"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 },
                 actions = {
