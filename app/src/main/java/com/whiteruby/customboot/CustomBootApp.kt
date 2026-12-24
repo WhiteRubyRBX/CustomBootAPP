@@ -374,103 +374,14 @@ internal fun CustomBootApp(
                 account = signedAccount; auth = false; message = "Bem-vindo, " + signedAccount.displayName + "."
             }
             else -> {
-                Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                containerColor = MaterialTheme.colorScheme.background,
-                snackbarHost = { SnackbarHost(snackbar) },
-                topBar = {
-                    if (details == null) {
-                        TopAppBar(
-                            title = {
-                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Text(
-                                        when (tab) {
-                                            Tab.HOME -> "CustomBoot"
-                                            Tab.CREATE -> "Criar animação"
-                                            Tab.PROJECTS -> "Projetos"
-                                            Tab.SETTINGS -> "Ajustes"
-                                            Tab.PROFILE -> "Perfil"
-                                        },
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        when (tab) {
-                                            Tab.HOME -> "Seu estúdio criativo"
-                                            Tab.CREATE -> "Do vídeo ao arquivo MRC"
-                                            Tab.PROJECTS -> "Sua biblioteca pessoal"
-                                            Tab.SETTINGS -> "Personalize sua experiência"
-                                            Tab.PROFILE -> "Sua identidade no app"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            },
-                            actions = {
-                                IconButton(onClick = { tab = Tab.PROFILE }, modifier = Modifier.semantics { contentDescription = "Abrir perfil" }) {
-                                    if (account?.avatarUri?.isNotBlank() == true) {
-                                        AvatarMedia(account!!.avatarUri, account!!.avatarIsVideo, Modifier.size(32.dp).clip(CircleShape))
-                                    } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.background,
-                                scrolledContainerColor = MaterialTheme.colorScheme.background
-                            )
-                        )
-                    }
-                },
-                bottomBar = {
-                    if (details == null) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp,
-                        windowInsets = WindowInsets.navigationBars
-                    ) {
-                        Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
-                            val icon = when (destination) {
-                                Tab.HOME -> Icons.Rounded.Home
-                                Tab.CREATE -> Icons.Rounded.Add
-                                Tab.PROJECTS -> Icons.Rounded.Folder
-                                Tab.SETTINGS -> Icons.Rounded.Settings
-                                Tab.PROFILE -> Icons.Rounded.Person
-                            }
-                            NavigationBarItem(
-                                selected = tab == destination,
-                                onClick = { tab = destination },
-                                icon = {
-                                    val iconScale by animateFloatAsState(
-                                        targetValue = if (tab == destination) 1.08f else 1f,
-                                        animationSpec = if (reduceMotion) snap() else spring(
-                                            dampingRatio = 0.62f,
-                                            stiffness = 520f
-                                        ),
-                                        label = "navigation-icon-${destination.name}"
-                                    )
-                                    Icon(
-                                        icon,
-                                        destination.title,
-                                        modifier = Modifier.graphicsLayer {
-                                            scaleX = iconScale
-                                            scaleY = iconScale
-                                        }
-                                    )
-                                },
-                                label = { Text(destination.title) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            )
-                        }
-                    }
-                    }
-                }
-            ) { padding ->
+                AppShell(
+                    tab = tab,
+                    avatarUri = account?.avatarUri.orEmpty(),
+                    avatarIsVideo = account?.avatarIsVideo == true,
+                    snackbarHostState = snackbar,
+                    onProfileClick = { tab = Tab.PROFILE },
+                    onTabSelected = { tab = it }
+                ) { padding ->
                 AnimatedContent(
                     targetState = tab,
                     modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
