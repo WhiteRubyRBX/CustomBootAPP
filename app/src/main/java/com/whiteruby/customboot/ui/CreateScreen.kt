@@ -389,23 +389,10 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.READY -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(fileName ?: "Mídia selecionada", fontWeight = FontWeight.Bold)
-                        if (selectedUri != null && fileName?.substringAfterLast('.', "")?.lowercase() != "gif") {
-                            AndroidView(
-                                factory = { context -> VideoView(context).apply {
-                                    setVideoURI(selectedUri)
-                                    setOnPreparedListener { player -> player.isLooping = true; start() }
-                                } },
-                                update = { view ->
-                                    if (view.tag != selectedUri.toString()) {
-                                        view.tag = selectedUri.toString()
-                                        view.setVideoURI(selectedUri)
-                                        view.setOnPreparedListener { player -> player.isLooping = true; view.start() }
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
-                                    .background(Color.Black)
-                            )
-                        }
+                        SourceMediaPreview(
+                            selectedUri, fileName,
+                            Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
+                        )
                         mediaInfo?.let { info ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Metric("Duração", "%.2f s".format(info.durationMs / 1000.0))
@@ -421,6 +408,12 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.GENERATING -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(generationStage, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        if (selectedUri != null) {
+                            SourceMediaPreview(
+                                selectedUri, fileName,
+                                Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
+                            )
+                        }
                         Text("${(progress * 100).toInt()}%", fontSize = 42.sp,
                             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
@@ -430,7 +423,22 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 }
                 Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MotionSuccessMark()
+                        Box(
+                            Modifier.width(216.dp).height(340.dp).clip(RoundedCornerShape(28.dp))
+                                .background(Color.Black)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
+                                .padding(6.dp).clip(RoundedCornerShape(23.dp))
+                        ) {
+                            SourceMediaPreview(
+                                selectedUri, fileName,
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(23.dp))
+                            )
+                            Box(
+                                Modifier.align(Alignment.TopCenter).padding(top = 5.dp)
+                                    .width(42.dp).height(6.dp).clip(RoundedCornerShape(99.dp))
+                                    .background(Color(0xFF292020))
+                            )
+                        }
                         Text("Arquivo criado e validado", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text(outputFileName ?: "Arquivo .mrc", fontWeight = FontWeight.SemiBold)
                         
@@ -475,6 +483,42 @@ private fun CreatePanel(content: @Composable ColumnScope.() -> Unit) {
     ) {
         Column(Modifier.padding(20.dp), content = content)
     }
+}
+
+@Composable
+private fun SourceMediaPreview(uri: Uri?, fileName: String?, modifier: Modifier = Modifier) {
+    if (uri == null) {
+        Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .7f), modifier = Modifier.size(36.dp))
+        }
+        return
+    }
+    if (fileName?.substringAfterLast('.', "")?.equals("gif", ignoreCase = true) == true) {
+        Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Gif, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                Text("Prévia GIF", color = Color.White, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        return
+    }
+    AndroidView(
+        factory = { context ->
+            VideoView(context).apply {
+                setVideoURI(uri)
+                setOnPreparedListener { player -> player.isLooping = true; start() }
+            }
+        },
+        update = { view ->
+            if (view.tag != uri.toString()) {
+                view.tag = uri.toString()
+                view.setVideoURI(uri)
+                view.setOnPreparedListener { player -> player.isLooping = true; view.start() }
+            }
+        },
+        modifier = modifier.background(Color.Black)
+    )
 }
 
 @Composable
