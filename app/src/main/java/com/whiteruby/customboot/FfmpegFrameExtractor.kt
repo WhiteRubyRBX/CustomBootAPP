@@ -46,12 +46,9 @@ internal object FfmpegFrameExtractor {
             "-i", input.absolutePath,
             "-map", "0:v:0", "-an", "-sn", "-dn"
         )
-        val filters = mutableListOf<String>()
-        if (info.width > 0 && info.height > 0) {
-            filters += "scale=${info.width}:${info.height}:force_original_aspect_ratio=decrease:flags=fast_bilinear"
-            filters += "pad=${info.width}:${info.height}:(ow-iw)/2:(oh-ih)/2:color=${if (info.isGif) "black@0" else "black"}"
-        }
-        filters += if (info.isGif) "format=rgba" else "format=rgb24"
+        // Do not rescale: FFmpeg's autorotation handles video display rotation,
+        // and preserving source dimensions avoids an unnecessary per-frame filter.
+        val filters = mutableListOf(if (info.isGif) "format=rgba" else "format=rgb24")
 
         val allFramesSelected = info.frameIndices.size == info.sourceFrameCount &&
             info.frameIndices.indices.all { info.frameIndices[it] == it }
@@ -83,6 +80,7 @@ internal object FfmpegFrameExtractor {
         check(framesDir.listFiles()?.count { it.isFile && it.extension.equals("png", true) } == info.frameCount) {
             "A quantidade de PNGs gerada pelo FFmpeg não corresponde à análise da mídia."
         }
+        validatePngDimensions(files.first(), info.width, info.height)
 
         val result = ArrayList<ExtractedFrame>(files.size)
         files.forEachIndexed { index, file ->
@@ -102,6 +100,34 @@ internal object FfmpegFrameExtractor {
         }
         input.delete()
         return result
+    }
+
+    private fun validatePngDimensions(file: File, expectedWidth: Int, expectedHeight: Int) {
+        val header = ByteArray(24)
+        FileInputStream(file).use { input ->
+            var offset = 0
+            while (offset < header.size) {
+                val count = input.read(header, offset, header.size - offset)
+                check(count > 0) { "PNG inválido ou truncado: ${file.name}" }
+                offset += count
+            }
+        }
+        val signature = byteArrayOf(
+            0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
+        )
+        check(header.copyOfRange(0, 8).contentEquals(signature)) {
+            "O FFmpeg gerou um PNG inválido: ${file.name}"
+        }
+        fun readInt(start: Int): Int =
+            ((header[start].toInt() and 0xFF) shl 24) or
+                ((header[start + 1].toInt() and 0xFF) shl 16) or
+                ((header[start + 2].toInt() and 0xFF) shl 8) or
+                (header[start + 3].toInt() and 0xFF)
+        val width = readInt(16)
+        val height = readInt(20)
+        require(width == expectedWidth && height == expectedHeight) {
+            "A resolução extraída pelo FFmpeg (${width}×${height}) difere da analisada (${expectedWidth}×${expectedHeight})."
+        }
     }
 
     private fun copyInput(context: Context, uri: Uri, destination: File) {
