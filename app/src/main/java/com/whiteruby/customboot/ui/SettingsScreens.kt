@@ -65,7 +65,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
         if (saved.isEmpty() && generatedFileName == null) item {
             Column(Modifier.fillMaxWidth().padding(top = 76.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(painterResource(R.drawable.mascote_normal), "Mascote do CustomBoot",
+                Image(painterResource(R.drawable.mascote_sem_fundo), "Mascote do CustomBoot",
                     Modifier.size(width = 120.dp, height = 112.dp))
                 Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
                 Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant,
