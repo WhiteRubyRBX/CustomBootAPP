@@ -1,5 +1,19 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.model.AuthPage
+import com.whiteruby.customboot.model.ExamplePost
+import com.whiteruby.customboot.model.Step
+import com.whiteruby.customboot.model.Tab
+import com.whiteruby.customboot.ui.theme.Brand
+import com.whiteruby.customboot.ui.theme.Lavender
+import com.whiteruby.customboot.ui.theme.LavenderSoft
+import com.whiteruby.customboot.ui.theme.Mint
+import com.whiteruby.customboot.ui.theme.Orange
+import com.whiteruby.customboot.ui.theme.CanvasLight
+import com.whiteruby.customboot.ui.theme.CanvasDark
+import com.whiteruby.customboot.ui.theme.SurfaceDark
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import android.os.Bundle
 import android.content.Context
 import android.content.ContextWrapper
@@ -70,33 +84,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-
-internal val Brand = Color(0xFFFF7A33)
-internal val Lavender = Brand
-internal val LavenderSoft = Color(0xFFFF9C66)
-internal val Mint = Color(0xFF90D7A2)
-internal val Orange = Color(0xFFFF7A33)
-internal val CanvasLight = Color(0xFFF7F4F3)
-internal val CanvasDark = Color(0xFF151011)
-internal val SurfaceDark = Color(0xFF201819)
-internal val LocalReduceMotion = staticCompositionLocalOf { false }
-
-internal enum class Tab(val title: String) { HOME("Início"), CREATE("Criar"), PROJECTS("Projetos"), SETTINGS("Ajustes"), PROFILE("Perfil") }
-internal enum class Step { EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR }
-internal enum class AuthPage { LOGIN, SIGNUP, FORGOT, SENT }
-
-internal class ExamplePost(
-    val id: Int,
-    val title: String,
-    val videoRes: Int,
-    val fileName: String,
-    val order: Int
-) {
-    var vote by mutableIntStateOf(0)
-    var saved by mutableStateOf(false)
-    var mediaInfo by mutableStateOf<MediaInfo?>(null)
-    var mediaInfoError by mutableStateOf(false)
-}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
