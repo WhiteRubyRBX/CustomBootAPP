@@ -45,43 +45,58 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
             Text("Seu perfil", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Sua identidade dentro do CustomBoot.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        GlassPanel(
-            Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), contentPadding = 22.dp
+        Column(
+            Modifier.fillMaxWidth().padding(top = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier.size(132.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
-                        .padding(4.dp).clip(CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (account.avatarUri.isNotBlank()) {
-                        AvatarMedia(
-                            uri = account.avatarUri,
-                            isVideo = account.avatarIsVideo,
-                            modifier = Modifier.fillMaxSize().clip(CircleShape)
-                        )
-                    } else {
-                        Icon(Icons.Rounded.Person, null, modifier = Modifier.size(58.dp),
-                            tint = MaterialTheme.colorScheme.primary)
-                    }
+            Box(
+                Modifier.size(120.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(4.dp).clip(CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (account.avatarUri.isNotBlank()) {
+                    AvatarMedia(
+                        uri = account.avatarUri,
+                        isVideo = account.avatarIsVideo,
+                        modifier = Modifier.fillMaxSize().clip(CircleShape)
+                    )
+                } else {
+                    Icon(Icons.Rounded.Person, null, modifier = Modifier.size(54.dp),
+                        tint = MaterialTheme.colorScheme.primary)
                 }
-                Text(account.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("@" + account.username, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelMedium)
-                }
-                Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
-                Button(onClick = { picker.launch(arrayOf("image/*", "video/*")) },
-                    modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(15.dp)) {
-                    Icon(Icons.Rounded.AddPhotoAlternate, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Alterar foto ou vídeo")
-                }
-                Text("A mídia permanece no dispositivo. Vídeos são reproduzidos em loop, sem áudio, como sua foto de perfil.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Text(account.displayName, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold)
+            Text("@" + account.username, color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelLarge)
+            Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(Modifier.padding(top = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Foto ou vídeo de perfil", fontWeight = FontWeight.SemiBold)
+                    Text("Vídeos são reproduzidos em loop e sem áudio.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Icon(Icons.Rounded.PlayCircleOutline, null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Button(onClick = { picker.launch(arrayOf("image/*", "video/*")) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(99.dp)) {
+                Icon(Icons.Rounded.AddPhotoAlternate, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Alterar foto ou vídeo")
+            }
+            Text("A mídia permanece armazenada no dispositivo.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.weight(1f))
         OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().height(50.dp),
