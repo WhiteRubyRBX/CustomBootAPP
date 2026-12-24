@@ -69,6 +69,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     val dashedOutlineColor = MaterialTheme.colorScheme.outline
     var themeSearch by rememberSaveable { mutableStateOf("") }
     val filteredThemeFiles = remember(themeFiles, themeSearch) {
+    val reduceMotion = LocalReduceMotion.current
         themeFiles.filter { it.contains(themeSearch, ignoreCase = true) }
     }
     if (showThemePicker) {
@@ -424,7 +425,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    if (LocalReduceMotion.current) {
+                    if (reduceMotion) {
                         EnterTransition.None togetherWith ExitTransition.None
                     } else {
                         (fadeIn(tween(180)) + slideInVertically(
