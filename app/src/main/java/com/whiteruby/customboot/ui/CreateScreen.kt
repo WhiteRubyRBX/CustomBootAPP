@@ -76,7 +76,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
         item {
             when (step) {
                 Step.EMPTY -> Box(
-                    Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().height(420.dp).widthIn(max = 216.dp).clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surface)
                         .border(2.dp, Color(0xFF3E4352), RoundedCornerShape(16.dp))
                         .clickable(onClick = pick).padding(16.dp),
@@ -85,11 +85,10 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Add, null, tint = Color(0xFF9AA2FF), modifier = Modifier.size(36.dp))
                         Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
-                        Text("Máximo de 15 segundos", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall)
+                        
                     }
                 }
-                Step.ANALYZING -> StatePanel("Analisando mídia…", "Lendo duração, resolução, quadros e taxa de quadros reais.", true)
+                Step.ANALYZING -> StatePanel("Analisando mídia…", "", true)
                 Step.READY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(fileName ?: "Mídia selecionada", fontWeight = FontWeight.Bold)
@@ -116,7 +115,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 Metric("FPS", "%.2f → %d".format(info.sourceFps, info.outputFps))
                                 Metric("Resolução", "${info.width} × ${info.height}")
                             }
-                            Text("${info.frameCount} quadros em ${info.folderCount} pastas partN", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            
                         }
                         Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp), enabled = mediaInfo != null) { Text("Gerar arquivo .mrc") }
                         OutlinedButton(onClick = pick, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
@@ -135,8 +134,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         MotionSuccessMark()
                         Text("Arquivo criado e validado", color = Color(0xFF86D9A4), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text(outputFileName ?: "Arquivo .mrc", fontWeight = FontWeight.SemiBold)
-                        Text("O pacote foi criado no armazenamento privado do aplicativo e passou pela validação ZIP e da estrutura.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        
                         Button(onClick = share, Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Compartilhar .mrc")
                         }
@@ -149,15 +147,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     errorMessage ?: "O arquivo não pôde ser analisado ou convertido. Escolha outro arquivo e tente novamente.", false, pick)
             }
         }
-        item {
-            SettingsGroup("Regras do arquivo") {
-                DetailLine("Duração máxima", "15 s")
-                DetailLine("FPS de saída", "Até 30, sem aumentar quadros")
-                DetailLine("Imagens por pasta", "Até 52")
-                Text("O arquivo só é marcado como concluído depois de validar desc.txt, as pastas e a quantidade de quadros.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            }
-        }
+
     }
 }
 
@@ -178,7 +168,7 @@ internal fun StatePanel(title: String, description: String, loading: Boolean, re
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (loading) MotionLoader()
             Text(title, fontWeight = FontWeight.Bold)
-            Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            
             retry?.let { Button(onClick = it, Modifier.fillMaxWidth()) { Text("Escolher outro arquivo") } }
         }
     }
