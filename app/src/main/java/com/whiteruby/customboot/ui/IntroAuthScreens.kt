@@ -193,7 +193,7 @@ internal fun IntroArt(page: Int) {
     val floatY by motion.animateFloat(0f, -8f, infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-float")
     val pulse by motion.animateFloat(.42f, 1f, infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-pulse")
     if (page == 0) {
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
         return
     }
     Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
@@ -420,11 +420,8 @@ internal fun Mascot(wow: Boolean = false) {
     Box(Modifier.size(width = 176.dp, height = 164.dp).graphicsLayer {
         translationY = if (reduced) 0f else with(density) { floatY.dp.toPx() }
     }, contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.matchParentSize().background(Brush.radialGradient(
-            colors = listOf(Color(0x4D8D96FF), Color(0x1F8D96FF), Color.Transparent),
-            radius = 260f
-        )))
-        MascotImage(R.drawable.mascote_normal, "Mascote do CustomBoot",
+        
+        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
             Modifier.fillMaxSize().graphicsLayer {
                 alpha = normalAlpha; scaleX = normalScale; scaleY = normalScale
                 transformOrigin = TransformOrigin(.5f, 1f)
