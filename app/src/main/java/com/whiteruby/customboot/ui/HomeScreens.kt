@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import android.net.Uri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,13 +58,18 @@ internal fun HomeScreen(
     LaunchedEffect(posts, context) {
         posts.forEach { post ->
             if (post.mediaInfo == null) {
-                val info = runCatching {
+                val info = try {
                     withContext(Dispatchers.IO) {
                         MediaAnalyzer.analyze(context,
                             Uri.parse("android.resource://${context.packageName}/${post.videoRes}"))
                     }
-                }.getOrNull()
-                if (info != null) post.mediaInfo = info
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                post.mediaInfo = info
+                post.mediaInfoError = info == null
             }
         }
     }
@@ -146,7 +152,10 @@ internal fun PostCard(
                 info.durationMs / 1000.0, info.sourceFps, info.width, info.height
             ), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
-        } ?: MediaInfoSkeleton()
+        } ?: if (post.mediaInfoError) {
+            Text("Não foi possível analisar os metadados", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall)
+        } else MediaInfoSkeleton()
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(312.dp).clip(RoundedCornerShape(16.dp))
             .background(Color.Black), contentAlignment = Alignment.Center) {
