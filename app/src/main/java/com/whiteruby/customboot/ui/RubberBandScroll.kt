@@ -60,6 +60,9 @@ internal fun Modifier.rubberBandBottom(
                     if (available.y < 0f) {
                         translationY = (translationY + available.y * resistance)
                             .coerceIn(-maxStretchPx, 0f)
+                        // Consume the bottom overscroll here so the platform effect
+                        // does not add a second stretch on top of this one.
+                        return Offset(0f, available.y)
                     }
                     return Offset.Zero
                 }
@@ -79,7 +82,7 @@ internal fun Modifier.rubberBandBottom(
                             translationY = value
                         }
                     }
-                    return Velocity.Zero
+                    return if (translationY < 0f) Velocity(0f, available.y) else Velocity.Zero
                 }
             }
         }
