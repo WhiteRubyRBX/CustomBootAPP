@@ -392,13 +392,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     }
     LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("Transforme sua mídia", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Escolha um vídeo ou GIF, gere o arquivo e aplique com segurança.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
                     val active = index <= when (step) {
@@ -439,7 +432,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             when (currentStep) {
                 Step.EMPTY -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(
-                        Modifier.fillMaxWidth().heightIn(min = 230.dp, max = 280.dp).clip(RoundedCornerShape(28.dp))
+                        Modifier.width(216.dp).height(420.dp).clip(RoundedCornerShape(28.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .drawBehind {
                                 drawRoundRect(
@@ -458,13 +451,9 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(36.dp))
-                            Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleLarge)
-                            Text("MP4, outros vídeos e GIF animado", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
+                            Text("Toque para selecionar", color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall)
-                            OutlinedButton(onClick = pick, shape = RoundedCornerShape(14.dp)) {
-                                Text("Selecionar arquivo")
-                            }
                         }
                     }
                 }
