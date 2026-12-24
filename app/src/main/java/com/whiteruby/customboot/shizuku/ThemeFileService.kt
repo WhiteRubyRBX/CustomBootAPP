@@ -4,6 +4,7 @@ import android.system.Os
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.security.MessageDigest
 import java.util.UUID

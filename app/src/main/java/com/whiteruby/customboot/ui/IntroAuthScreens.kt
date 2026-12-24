@@ -261,7 +261,7 @@ internal fun AuthScreen(page: AuthPage, changePage: (AuthPage) -> Unit, onEnter:
     ))) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
-                .rubberBandBottom().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
+                .rubberBandOverscroll().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AuthReveal(page, 0, reduced) {
