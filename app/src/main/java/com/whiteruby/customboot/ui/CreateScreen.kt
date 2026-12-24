@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int, generationStage: String,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
-    shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
+    shizukuStatus: String, shizukuAccess: Boolean, connectShizuku: () -> Unit,
     themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeDiagnostics: String, themeInstalling: Boolean, themeInstallSuccess: Boolean,
     openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
@@ -168,7 +168,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick = openThemePicker) { Text("Tentar novamente") }
                             }
-                            !shizukuRoot -> Column(
+                            !shizukuAccess -> Column(
                                 Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
@@ -177,7 +177,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.height(12.dp))
                                 Text("Acesso protegido", fontWeight = FontWeight.SemiBold)
-                                Text("Conecte o Shizuku iniciado com root para navegar nesta pasta.",
+                                Text("Conecte e autorize o Shizuku para navegar nesta pasta.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center)
                                 Button(onClick = connectShizuku) { Text("Conectar Shizuku") }
@@ -474,12 +474,12 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             openThemePicker()
                         }, Modifier.fillMaxWidth(), enabled = !themeInstalling) {
                             Icon(Icons.Rounded.Security, null); Spacer(Modifier.width(8.dp))
-                            Text(if (shizukuRoot) "Substituir boot animation" else "Conectar e escolher animação")
+                            Text(if (shizukuAccess) "Substituir boot animation" else "Conectar e escolher animação")
                         }
-                        Text(shizukuStatus, color = if (shizukuRoot) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(shizukuStatus, color = if (shizukuAccess) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
-                        if (!shizukuRoot) {
-                            Text("É necessário iniciar o Shizuku com root para listar e substituir arquivos protegidos.",
+                        if (!shizukuAccess) {
+                            Text("O Shizuku precisa estar ativo e autorizado. O modo ADB (shell) é suficiente quando o sistema permite acesso à pasta.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                         Text("Backup automático: /storage/emulated/0/CustomBoot/Backups",
