@@ -87,7 +87,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 color = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(0.dp)
             ) {
-                Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                     Row(
                         Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -274,23 +274,52 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         }
                     } else {
                         Column(
-                            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                                .padding(horizontal = 24.dp, vertical = 28.dp),
+                            Modifier.weight(1f).fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             Box(
-                                Modifier.size(88.dp).clip(RoundedCornerShape(24.dp))
+                                Modifier.size(76.dp).clip(RoundedCornerShape(22.dp))
                                     .background(MaterialTheme.colorScheme.secondaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Rounded.Animation, null, modifier = Modifier.size(42.dp),
+                                Icon(Icons.Rounded.Animation, null, modifier = Modifier.size(36.dp),
                                     tint = MaterialTheme.colorScheme.primary)
                             }
-                            Text("Você escolheu", style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(selectedThemeFile!!, style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            Text("Confirmar substituição", style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold)
+                            Text("O arquivo abaixo será substituído pela sua animação personalizada.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center)
+                            Surface(
+                                Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp, MaterialTheme.colorScheme.outlineVariant
+                                )
+                            ) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("ARQUIVO DE DESTINO",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.Bold)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Rounded.InsertDriveFile, null,
+                                            tint = MaterialTheme.colorScheme.primary)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(selectedThemeFile!!,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold)
+                                    }
+                                    Text("Pasta: Theme Manager / bootanimation",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                             Surface(
                                 Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -305,50 +334,55 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     Text("/storage/emulated/0/CustomBoot/Backups",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("O original será preservado no backup antes da troca.",
+                                    Text("O arquivo original será copiado para o backup antes da substituição. Se algo der errado, ele continuará preservado.",
                                         style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                             if (themeInstalling) {
                                 CircularProgressIndicator()
-                                Text("Criando backup e substituindo o arquivo…")
+                                Text("Criando backup e substituindo o arquivo…",
+                                    textAlign = TextAlign.Center)
                             } else if (themeInstallSuccess) {
                                 Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.size(42.dp))
                                 Text("Substituição concluída", fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.tertiary)
                             }
-                            themeError?.let { Text(it, color = MaterialTheme.colorScheme.error,
-                                textAlign = TextAlign.Center) }
-                        }
-                        Surface(
-                                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
-                                color = MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                if (themeInstallSuccess) {
-                                    Button(
-                                        onClick = {
-                                            showThemePicker = false
-                                            selectedThemeFile = null
-                                            themeSearch = ""
-                                        },
-                                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                                        shape = RoundedCornerShape(50)
-                                    ) { Text("Concluir") }
-                                } else {
-                                    OutlinedButton(onClick = { selectedThemeFile = null },
-                                        enabled = !themeInstalling, modifier = Modifier.weight(1f).height(52.dp),
-                                        shape = RoundedCornerShape(50)) { Text("Voltar") }
-                                    Button(onClick = { installTheme(selectedThemeFile!!) },
-                                        enabled = !themeInstalling,
-                                        modifier = Modifier.weight(1f).height(52.dp),
-                                        shape = RoundedCornerShape(50)) { Text("Substituir arquivo") }
+                            themeError?.let {
+                                Text(it, color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center)
+                            }
+
+                            Spacer(Modifier.height(4.dp))
+                            if (themeInstallSuccess) {
+                                Button(
+                                    onClick = {
+                                        showThemePicker = false
+                                        selectedThemeFile = null
+                                        themeSearch = ""
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                                    shape = RoundedCornerShape(50)
+                                ) { Text("Concluir") }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { selectedThemeFile = null },
+                                    enabled = !themeInstalling,
+                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(50)
+                                ) { Text("Voltar") }
+                                Button(
+                                    onClick = { installTheme(selectedThemeFile!!) },
+                                    enabled = !themeInstalling,
+                                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Icon(Icons.Rounded.SwapHoriz, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Substituir arquivo")
                                 }
                             }
+                            Spacer(Modifier.height(12.dp))
                         }
                     }
                 }
