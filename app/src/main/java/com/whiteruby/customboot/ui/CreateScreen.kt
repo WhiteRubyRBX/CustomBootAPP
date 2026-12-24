@@ -104,7 +104,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Text("Theme Manager · Xiaomi", style = MaterialTheme.typography.labelSmall,
+                            Text("Theme Manager", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (selectedThemeFile == null) {
@@ -123,11 +123,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text("bootanimation", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "/Android/data/com.android.thememanager/…/bootanimation",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall
-                            )
                         }
                     }
                     if (selectedThemeFile == null) {
