@@ -1,5 +1,8 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.model.AuthPage
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import android.os.Bundle
 import android.os.Build
 import androidx.activity.ComponentActivity
