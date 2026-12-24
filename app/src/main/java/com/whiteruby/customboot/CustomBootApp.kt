@@ -73,12 +73,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,8 +135,20 @@ internal fun CustomBootApp(
         themeLoading = true
         themeError = null
         coroutineScope.launch(Dispatchers.IO) {
-            val diagnosticsResult = runCatching { themeInstaller.getBootAnimationDiagnostics() }
-            val filesResult = runCatching { themeInstaller.listBootAnimations() }
+            val diagnosticsResult = try {
+                Result.success(themeInstaller.getBootAnimationDiagnostics())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+            val filesResult = try {
+                Result.success(themeInstaller.listBootAnimations())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
             withContext(Dispatchers.Main) {
                 themeLoading = false
                 themeDiagnostics = diagnosticsResult.getOrNull().orEmpty()
@@ -213,7 +227,7 @@ internal fun CustomBootApp(
                 Shizuku.requestPermission(7318)
                 shizukuStatus = "Aguardando autorização"
             }
-        } catch (error: Throwable) {
+        } catch (error: Exception) {
             shizukuStatus = error.message ?: "Falha ao conectar ao Shizuku"
         }
     }
@@ -225,25 +239,36 @@ internal fun CustomBootApp(
             themeInstalling = true
             themeInstallSuccess = false
             coroutineScope.launch(Dispatchers.IO) {
-                val result = runCatching {
-                    require(source.isFile && source.length() > 0L) {
-                        "O arquivo .mrc gerado não existe mais no armazenamento do app."
-                    }
-                    val transferDirectory = systemContext.getExternalFilesDir("shizuku-transfer")
-                        ?: error("O Android não disponibilizou o armazenamento externo do app.")
-                    check(transferDirectory.exists() || transferDirectory.mkdirs()) {
-                        "Não foi possível criar a pasta temporária para o Shizuku."
-                    }
-                    val sharedSource = File(transferDirectory, source.name)
-                    source.copyTo(sharedSource, overwrite = true)
-                    check(sharedSource.isFile && sharedSource.length() == source.length()) {
-                        "A cópia temporária do .mrc ficou incompleta."
-                    }
-                    try {
-                        themeInstaller.replaceBootAnimation(targetName, sharedSource.absolutePath)
-                    } finally {
-                        sharedSource.delete()
-                    }
+                val result = try {
+                    Result.success(
+                        run {
+                            require(source.isFile && source.length() > 0L) {
+                                "O arquivo .mrc gerado não existe mais no armazenamento do app."
+                            }
+                            val transferDirectory = systemContext.getExternalFilesDir("shizuku-transfer")
+                                ?: error("O Android não disponibilizou o armazenamento externo do app.")
+                            check(transferDirectory.exists() || transferDirectory.mkdirs()) {
+                                "Não foi possível criar a pasta temporária para o Shizuku."
+                            }
+                            val sharedSource = File(
+                                transferDirectory,
+                                "mrc-${UUID.randomUUID()}.mrc"
+                            )
+                            source.copyTo(sharedSource, overwrite = false)
+                            check(sharedSource.isFile && sharedSource.length() == source.length()) {
+                                "A cópia temporária do .mrc ficou incompleta."
+                            }
+                            try {
+                                themeInstaller.replaceBootAnimation(targetName, sharedSource.absolutePath)
+                            } finally {
+                                sharedSource.delete()
+                            }
+                        }
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Result.failure(error)
                 }
                 withContext(Dispatchers.Main) {
                     themeInstalling = false
@@ -272,9 +297,10 @@ internal fun CustomBootApp(
         generatedFile?.let { file ->
             coroutineScope.launch {
                 message = "Criando uma cópia .mrc para compartilhar…"
-                runCatching {
-                    MrcShareExporter.createShareCopy(systemContext.applicationContext, file)
-                }.onSuccess { contentUri ->
+                try {
+                    val contentUri = MrcShareExporter.createShareCopy(
+                        systemContext.applicationContext, file
+                    )
                     val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                         type = "application/octet-stream"
                         putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
@@ -287,7 +313,9 @@ internal fun CustomBootApp(
                         android.content.Intent.createChooser(sendIntent, "Compartilhar arquivo .mrc")
                     )
                     message = "Cópia .mrc criada em Download/CustomBoot."
-                }.onFailure { error ->
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
                     message = "Falha ao criar a cópia .mrc: ${error.message ?: error.javaClass.simpleName}"
                 }
             }
@@ -464,7 +492,8 @@ internal fun CustomBootApp(
                     } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
-                                playerRegistry, active = tab == Tab.HOME && details == null)
+                                playerRegistry, active = tab == Tab.HOME && details == null,
+                                onCreate = { tab = Tab.CREATE })
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
