@@ -151,10 +151,13 @@ internal fun VideoPreview(
     var visibleFraction by remember(post.id) { mutableFloatStateOf(0f) }
     val visibilityModifier = modifier.onGloballyPositioned { coordinates ->
         val bounds = coordinates.boundsInWindow()
+        val viewportWidth = rootView.width.toFloat()
         val viewportHeight = rootView.height.toFloat()
+        val visibleWidth = (minOf(bounds.right, viewportWidth) - maxOf(bounds.left, 0f)).coerceAtLeast(0f)
         val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
-        visibleFraction = if (viewportHeight > 0f && bounds.height > 0f) {
-            (visibleHeight / bounds.height).coerceIn(0f, 1f)
+        val totalArea = bounds.width * bounds.height
+        visibleFraction = if (viewportWidth > 0f && viewportHeight > 0f && totalArea > 0f) {
+            ((visibleWidth * visibleHeight) / totalArea).coerceIn(0f, 1f)
         } else 0f
     }
     LaunchedEffect(post.id, visibleFraction, active, playback) {
