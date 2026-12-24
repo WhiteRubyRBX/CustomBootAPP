@@ -44,6 +44,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -59,80 +61,279 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     share: () -> Unit, toast: (String) -> Unit) {
     var showThemePicker by remember { mutableStateOf(false) }
     var selectedThemeFile by remember { mutableStateOf<String?>(null) }
+    var themeSearch by remember { mutableStateOf("") }
+    val filteredThemeFiles = remember(themeFiles, themeSearch) {
+        themeFiles.filter { it.contains(themeSearch, ignoreCase = true) }
+    }
     if (showThemePicker) {
-        AlertDialog(
-            onDismissRequest = { if (!themeInstalling) { showThemePicker = false; selectedThemeFile = null } },
-            title = { Text(if (selectedThemeFile == null) "Escolher boot animation" else "Confirmar substituição") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (selectedThemeFile == null) {
-                        Text("Arquivos encontrados na pasta do Theme Manager:")
-                        when {
-                            themeLoading -> CircularProgressIndicator()
-                            themeError != null -> Text(themeError, color = MaterialTheme.colorScheme.error)
-                            !shizukuRoot -> Text("Conecte o Shizuku iniciado com root e autorize o CustomBoot para verificar a pasta do Theme Manager.")
-                            themeFiles.isEmpty() -> Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Nenhum .mrc foi encontrado nesta pasta.", fontWeight = FontWeight.Bold)
-                                Text("Para o CustomBoot localizar uma animação original, primeiro instale e aplique um tema oficial pela Loja de Temas da Xiaomi que inclua boot animation.")
-                                Text("1. Abra Temas da Xiaomi e procure um tema com animação de inicialização.")
-                                Text("2. Baixe e aplique o tema. Se houver a opção Personalizar tema, selecione Animação de inicialização.")
-                                Text("3. Volte ao CustomBoot e toque em Atualizar lista.")
-                                Text("Exemplos relatados: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade pode variar por região, versão do catálogo e compatibilidade.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                                Text("Pasta verificada:", fontWeight = FontWeight.SemiBold)
-                                Text("/storage/emulated/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation/",
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Dialog(
+            onDismissRequest = {
+                if (!themeInstalling) {
+                    showThemePicker = false
+                    selectedThemeFile = null
+                    themeSearch = ""
+                }
+            },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(0.dp)
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = {
+                            if (selectedThemeFile != null) selectedThemeFile = null
+                            else if (!themeInstalling) showThemePicker = false
+                        }, enabled = !themeInstalling) {
+                            Icon(if (selectedThemeFile != null) Icons.Rounded.ArrowBack else Icons.Rounded.Close,
+                                contentDescription = if (selectedThemeFile != null) "Voltar" else "Fechar")
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (selectedThemeFile == null) "Explorador de arquivos" else "Confirmar substituição",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text("Theme Manager · Xiaomi", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (selectedThemeFile == null) {
+                            IconButton(onClick = openThemePicker, enabled = !themeLoading) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = "Atualizar pasta")
                             }
-                            else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                                items(themeFiles) { name ->
-                                    TextButton(onClick = { selectedThemeFile = name }, modifier = Modifier.fillMaxWidth()) {
-                                        Icon(Icons.Rounded.Animation, null)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text(name, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
-                                        Icon(Icons.Rounded.ChevronRight, null)
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.FolderOpen, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text("bootanimation", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "/Android/data/com.android.thememanager/…/bootanimation",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                    if (selectedThemeFile == null) {
+                        OutlinedTextField(
+                            value = themeSearch,
+                            onValueChange = { themeSearch = it },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            singleLine = true,
+                            placeholder = { Text("Pesquisar arquivo .mrc") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (themeSearch.isNotEmpty()) IconButton(onClick = { themeSearch = "" }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Limpar pesquisa")
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp)
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        when {
+                            themeLoading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    CircularProgressIndicator()
+                                    Text("Lendo a pasta do Theme Manager…",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            themeError != null -> Column(
+                                Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Rounded.FolderOff, null, modifier = Modifier.size(42.dp),
+                                    tint = MaterialTheme.colorScheme.error)
+                                Spacer(Modifier.height(12.dp))
+                                Text("Não foi possível acessar a pasta", fontWeight = FontWeight.SemiBold)
+                                Text(themeError, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick = openThemePicker) { Text("Tentar novamente") }
+                            }
+                            !shizukuRoot -> Column(
+                                Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Rounded.Lock, null, modifier = Modifier.size(42.dp),
+                                    tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.height(12.dp))
+                                Text("Acesso protegido", fontWeight = FontWeight.SemiBold)
+                                Text("Conecte o Shizuku iniciado com root para navegar nesta pasta.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center)
+                                Button(onClick = connectShizuku) { Text("Conectar Shizuku") }
+                            }
+                            themeFiles.isEmpty() -> Column(
+                                Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(12.dp))
+                                Text("Esta pasta está vazia", fontWeight = FontWeight.SemiBold)
+                                Text("Aplique primeiro um tema Xiaomi que inclua uma animação de inicialização. Depois atualize a pasta.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = openThemePicker) { Text("Atualizar pasta") }
+                            }
+                            filteredThemeFiles.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(),
+                                contentAlignment = Alignment.Center) {
+                                Text("Nenhum arquivo corresponde à pesquisa.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            else -> LazyColumn(
+                                Modifier.weight(1f).fillMaxWidth(),
+                                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp)
+                            ) {
+                                items(filteredThemeFiles, key = { it }) { name ->
+                                    val selected = selectedThemeFile == name
+                                    Row(
+                                        Modifier.fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                                else MaterialTheme.colorScheme.background)
+                                            .clickable { selectedThemeFile = name }
+                                            .padding(horizontal = 12.dp, vertical = 14.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Rounded.InsertDriveFile, null,
+                                            tint = if (selected) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(24.dp))
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(name, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                                maxLines = 1)
+                                            Text("Arquivo de animação · MRC",
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.labelSmall)
+                                        }
+                                        RadioButton(selected = selected, onClick = { selectedThemeFile = name })
                                     }
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
+                                }
+                            }
+                        }
+                        if (themeDiagnostics.isNotBlank()) {
+                            var showDiagnostics by remember { mutableStateOf(false) }
+                            Column {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                TextButton(onClick = { showDiagnostics = !showDiagnostics },
+                                    modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Rounded.Terminal, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(if (showDiagnostics) "Ocultar diagnóstico" else "Diagnóstico de acesso")
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(if (showDiagnostics) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                                }
+                                if (showDiagnostics) Text(
+                                    themeDiagnostics,
+                                    Modifier.fillMaxWidth().heightIn(max = 120.dp)
+                                        .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(
+                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("${filteredThemeFiles.size} arquivo(s)",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.weight(1f))
+                                Button(onClick = { selectedThemeFile?.let { installTheme(it); showThemePicker = false } },
+                                    enabled = selectedThemeFile != null && !themeInstalling,
+                                    modifier = Modifier.height(52.dp),
+                                    shape = RoundedCornerShape(50)) {
+                                    Text("Escolher arquivo")
                                 }
                             }
                         }
                     } else {
-                        Text("O arquivo personalizado será gravado com este nome:")
-                        Text(selectedThemeFile!!, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("O original será copiado para /storage/emulated/0/CustomBoot/Backups antes da substituição.")
-                        if (themeInstalling) {
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
-                            Text("Criando backup e substituindo…")
+                        Column(
+                            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                                .padding(horizontal = 24.dp, vertical = 28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Box(
+                                Modifier.size(88.dp).clip(RoundedCornerShape(24.dp))
+                                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.Animation, null, modifier = Modifier.size(42.dp),
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                            Text("Você escolheu", style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(selectedThemeFile!!, style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            Text("O arquivo gerado substituirá este item e manterá exatamente o mesmo nome.",
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Surface(
+                                Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(18.dp)
+                            ) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Rounded.Backup, null, tint = MaterialTheme.colorScheme.primary)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("Backup automático", fontWeight = FontWeight.SemiBold)
+                                    }
+                                    Text("/storage/emulated/0/CustomBoot/Backups",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("O original só será substituído depois que o backup for criado e validado.",
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            if (themeInstalling) {
+                                CircularProgressIndicator()
+                                Text("Criando backup e substituindo o arquivo…")
+                            }
+                            themeError?.let { Text(it, color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center) }
                         }
-                        themeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    }
-                    if (themeDiagnostics.isNotBlank()) {
-                        HorizontalDivider()
-                        Text("Diagnóstico da pasta", fontWeight = FontWeight.SemiBold)
-                        Text(
-                            themeDiagnostics,
-                            modifier = Modifier.heightIn(max = 120.dp).verticalScroll(rememberScrollState()),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall
-                        )
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(
+                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                OutlinedButton(onClick = { selectedThemeFile = null },
+                                    enabled = !themeInstalling, modifier = Modifier.weight(1f).height(52.dp),
+                                    shape = RoundedCornerShape(50)) { Text("Voltar") }
+                                Button(onClick = {
+                                    installTheme(selectedThemeFile!!)
+                                    showThemePicker = false
+                                }, enabled = !themeInstalling,
+                                    modifier = Modifier.weight(1f).height(52.dp),
+                                    shape = RoundedCornerShape(50)) { Text("Substituir arquivo") }
+                            }
+                        }
                     }
                 }
-            },
-            confirmButton = {
-                if (selectedThemeFile == null) {
-                    TextButton(onClick = openThemePicker, enabled = !themeLoading) { Text("Atualizar lista") }
-                } else {
-                    TextButton(onClick = {
-                        installTheme(selectedThemeFile!!)
-                        showThemePicker = false
-                        selectedThemeFile = null
-                    }, enabled = !themeInstalling) { Text("Fazer backup e substituir") }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    if (selectedThemeFile != null) selectedThemeFile = null else showThemePicker = false
-                }, enabled = !themeInstalling) { Text(if (selectedThemeFile != null) "Voltar" else "Cancelar") }
             }
-        )
+        }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -172,7 +373,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "", true)
-                Step.READY -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 16.dp) {
+                Step.READY -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(fileName ?: "Mídia selecionada", fontWeight = FontWeight.Bold)
                         if (selectedUri != null && fileName?.substringAfterLast('.', "")?.lowercase() != "gif") {
@@ -204,7 +405,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         OutlinedButton(onClick = pick, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
                     }
                 }
-                Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
+                Step.GENERATING -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(generationStage, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         Text("${(progress * 100).toInt()}%", fontSize = 42.sp,
@@ -252,6 +453,18 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
 
 
 @Composable
+private fun CreatePanel(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(20.dp), content = content)
+    }
+}
+
+@Composable
 internal fun MotionLoader() {
     CircularProgressIndicator(color = Brand, strokeWidth = 3.dp)
 }
@@ -263,7 +476,7 @@ internal fun MotionSuccessMark() {
 
 @Composable
 internal fun StatePanel(title: String, description: String, loading: Boolean, retry: (() -> Unit)? = null) {
-    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 22.dp) {
+    CreatePanel {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (loading) MotionLoader()
             Text(title, fontWeight = FontWeight.Bold)
