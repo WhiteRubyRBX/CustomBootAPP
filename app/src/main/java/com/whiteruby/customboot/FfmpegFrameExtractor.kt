@@ -70,10 +70,10 @@ internal object FfmpegFrameExtractor {
             outputPattern
         )
 
-        onStage("Extraindo quadros com FFmpeg")
+        onStage("Criando os frames e codificando PNGs com FFmpeg")
         execute(arguments, info.frameCount, onProgress)
 
-        onStage("Otimizando e verificando os quadros PNG")
+        onStage("Conferindo quantidade e resolução dos PNGs")
         val files = (0 until info.frameCount).map { index ->
             File(framesDir, "frame_%05d.png".format(index)).also { frame ->
                 check(frame.isFile && frame.length() > 0L) {
@@ -86,7 +86,7 @@ internal object FfmpegFrameExtractor {
         }
         validatePngDimensions(files.first(), info.width, info.height)
 
-        onStage("Calculando integridade dos quadros")
+        onStage("Calculando CRC32 e verificando integridade dos frames")
         val result = ArrayList<ExtractedFrame>(files.size)
         files.forEachIndexed { index, file ->
             currentCoroutineContext().ensureActive()
