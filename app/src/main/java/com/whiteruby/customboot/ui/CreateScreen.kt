@@ -443,7 +443,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         OutlinedButton(onClick = cancel, Modifier.fillMaxWidth()) { Text("Cancelar") }
                     }
                 }
-                Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
+                Step.DONE -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(
                             Modifier.width(216.dp).height(340.dp).clip(RoundedCornerShape(28.dp))
