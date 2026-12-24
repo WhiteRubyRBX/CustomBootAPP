@@ -114,12 +114,12 @@ internal fun PostCard(
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
-                        Icon(Icons.Rounded.ThumbUp, null,
+                        Icon(Icons.Rounded.ThumbUp, "Gostei",
                             tint = if (post.vote == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(post.vote.toString(), fontWeight = FontWeight.SemiBold)
                     IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
-                        Icon(Icons.Rounded.ThumbDown, null,
+                        Icon(Icons.Rounded.ThumbDown, "Não gostei",
                             tint = if (post.vote == -1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -132,7 +132,7 @@ internal fun PostCard(
                 post.saved = !post.saved
                 toast(if (post.saved) "Salvo em Projetos" else "Removido de Projetos")
             }) {
-                Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null)
+                Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (post.saved) "Remover dos projetos" else "Salvar nos projetos")
                 Spacer(Modifier.width(4.dp)); Text(if (post.saved) "Salvo" else "Salvar")
             }
         }
