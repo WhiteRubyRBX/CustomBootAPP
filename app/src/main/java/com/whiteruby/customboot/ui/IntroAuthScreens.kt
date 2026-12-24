@@ -110,7 +110,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp)
         ) {
-            Text(if (page == 4) "Começar a explorar" else "Continuar",
+            Text(if (page == 3) "Começar a explorar" else "Continuar",
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         }
     }
