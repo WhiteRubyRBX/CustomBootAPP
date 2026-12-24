@@ -60,6 +60,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.coroutineScope
@@ -420,7 +422,7 @@ internal fun CustomBootApp(
                                 else -> "CustomBoot"
                             }, fontSize = 24.sp, fontWeight = FontWeight.Bold) },
                             actions = {
-                                IconButton(onClick = { tab = Tab.PROFILE }) {
+                                IconButton(onClick = { tab = Tab.PROFILE }, modifier = Modifier.semantics { contentDescription = "Abrir perfil" }) {
                                     if (account?.avatarUri?.isNotBlank() == true) {
                                         AvatarMedia(account!!.avatarUri, account!!.avatarIsVideo, Modifier.size(32.dp).clip(CircleShape))
                                     } else Icon(Icons.Rounded.AccountCircle, contentDescription = "Abrir perfil")
