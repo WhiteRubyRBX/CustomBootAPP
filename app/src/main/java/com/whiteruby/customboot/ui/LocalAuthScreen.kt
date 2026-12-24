@@ -4,12 +4,18 @@ import com.whiteruby.customboot.data.LocalAccount
 import com.whiteruby.customboot.data.LocalAccountStore
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,13 +58,37 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = CircleShape
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text("CUSTOMBOOT STUDIO", style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold, letterSpacing = .8.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
             Mascot(wow = passwordFocused || googleDialog)
             Text(
-                if (signup) "Criar conta" else "Que bom te ver!",
+                if (signup) "Crie seu espaço criativo" else "Seu estúdio está esperando.",
                 style = MaterialTheme.typography.headlineMedium,
                 fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                if (signup) "Organize suas animações e mantenha seus projetos por perto."
+                else "Entre para continuar criando e organizar suas boot animations.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
             if (signup) {
@@ -66,7 +96,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().height(52.dp),
                     singleLine = true, shape = RoundedCornerShape(12.dp))
                 AuthFieldLabel("Username")
-                OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
+                OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     singleLine = true, shape = RoundedCornerShape(12.dp))
             }
             AuthFieldLabel(if (signup) "E-mail" else "E-mail ou username")
@@ -99,7 +129,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                     if (result.account != null) onAuthenticated(result.account)
                     else error = result.error ?: "Falha na autenticação."
                 },
-                Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(99.dp)
+                Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(17.dp)
             ) {
                 Text(if (signup) "Criar conta" else "Entrar", fontWeight = FontWeight.Bold)
             }
@@ -109,12 +139,18 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
             }
             OutlinedButton(onClick = { googleDialog = true },
-                Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp),
+                Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(17.dp),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
-                Text("Continuar com Google", fontWeight = FontWeight.SemiBold)
+                Text("Criar perfil demonstrativo", fontWeight = FontWeight.SemiBold)
             }
+            Text(
+                "O login Google ainda não está conectado. Este perfil é apenas local.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center
+            )
             TextButton(onClick = { onAuthenticated(LocalAccount("visitante", "Visitante", "")) }) {
-                Text("Continuar sem conta", color = Color(0xFF9AA2FF))
+                Text("Continuar sem conta", color = MaterialTheme.colorScheme.primary)
             }
             TextButton(onClick = { signup = !signup; error = ""; showPassword = false }) {
                 Text(if (signup) "Já tenho conta" else "Criar uma conta", color = Color(0xFF9AA2FF))
@@ -125,7 +161,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
 
     if (googleDialog) AlertDialog(
         onDismissRequest = { googleDialog = false },
-        title = { Text("Criar perfil demonstrativo") },
+        title = { Text("Perfil de demonstração") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 
