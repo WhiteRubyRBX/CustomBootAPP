@@ -1,19 +1,12 @@
 package com.whiteruby.customboot
 
 import com.whiteruby.customboot.data.LocalAccountStore
+import com.whiteruby.customboot.ui.theme.CustomBootTheme
 
 import com.whiteruby.customboot.model.AuthPage
 import com.whiteruby.customboot.model.ExamplePost
 import com.whiteruby.customboot.model.Step
 import com.whiteruby.customboot.model.Tab
-import com.whiteruby.customboot.ui.theme.Brand
-import com.whiteruby.customboot.ui.theme.Lavender
-import com.whiteruby.customboot.ui.theme.LavenderSoft
-import com.whiteruby.customboot.ui.theme.Mint
-import com.whiteruby.customboot.ui.theme.Orange
-import com.whiteruby.customboot.ui.theme.CanvasLight
-import com.whiteruby.customboot.ui.theme.CanvasDark
-import com.whiteruby.customboot.ui.theme.SurfaceDark
 import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
 import android.os.Bundle
@@ -332,42 +325,7 @@ internal fun CustomBootApp(
             playback?.release()
         }
     }
-    val scheme = if (dark) darkColorScheme(
-        primary = Color(0xFFFF7A33), onPrimary = Color(0xFF220C00),
-        primaryContainer = Color(0xFF4B2414), onPrimaryContainer = Color(0xFFFFD6C0),
-        secondary = Color(0xFFFF9C66), onSecondary = Color(0xFF220C00),
-        secondaryContainer = Color(0xFF2C2223), onSecondaryContainer = Color(0xFFF5EDE8),
-        tertiary = Color(0xFF90D7A2), onTertiary = Color(0xFF102417),
-        background = Color(0xFF151011), onBackground = Color(0xFFF5EDE8),
-        surface = Color(0xFF201819), onSurface = Color(0xFFF5EDE8),
-        surfaceVariant = Color(0xFF2C2223), onSurfaceVariant = Color(0xFFBBABA8),
-        outline = Color(0xFF4C3C3E), outlineVariant = Color(0xFF322728),
-        error = Color(0xFFFF8DA1)
-    ) else lightColorScheme(
-        primary = Color(0xFFA93D08), onPrimary = Color.White,
-        primaryContainer = Color(0xFFFFE0CF), onPrimaryContainer = Color(0xFF5C1F00),
-        secondary = Color(0xFFA93D08), onSecondary = Color.White,
-        secondaryContainer = Color(0xFFEFE9E7), onSecondaryContainer = Color(0xFF5C1F00),
-        tertiary = Color(0xFF176B3A), onTertiary = Color.White,
-        background = Color(0xFFF7F4F3), onBackground = Color(0xFF211719),
-        surface = Color.White, onSurface = Color(0xFF211719),
-        surfaceVariant = Color(0xFFEFE9E7), onSurfaceVariant = Color(0xFF6C5C5E),
-        outline = Color(0xFFCDBFBD), outlineVariant = Color(0xFFE5DCDA),
-        error = Color(0xFFB3123A)
-    )
-    val baseTypography = Typography()
-    val fredoka = FontFamily(Font(R.font.fredoka, FontWeight.Normal))
-    val appTypography = baseTypography.copy(
-        displayLarge = baseTypography.displayLarge.copy(fontFamily = fredoka),
-        displayMedium = baseTypography.displayMedium.copy(fontFamily = fredoka),
-        displaySmall = baseTypography.displaySmall.copy(fontFamily = fredoka),
-        headlineLarge = baseTypography.headlineLarge.copy(fontFamily = fredoka),
-        headlineMedium = baseTypography.headlineMedium.copy(fontFamily = fredoka),
-        headlineSmall = baseTypography.headlineSmall.copy(fontFamily = fredoka),
-        titleLarge = baseTypography.titleLarge.copy(fontFamily = fredoka),
-        titleMedium = baseTypography.titleMedium.copy(fontFamily = fredoka)
-    )
-    MaterialTheme(colorScheme = scheme, typography = appTypography) {
+    CustomBootTheme(dark = dark) {
       val systemBarsView = LocalView.current
       SideEffect {
           val window = systemContext.findComponentActivity()?.window
