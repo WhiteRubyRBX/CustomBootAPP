@@ -86,7 +86,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 color = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(0.dp)
             ) {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
                     Row(
                         Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -257,7 +257,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         }
                         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(
-                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                Modifier.fillMaxWidth().padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("${filteredThemeFiles.size} arquivo(s)",
@@ -362,7 +362,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
