@@ -1,0 +1,156 @@
+package com.whiteruby.customboot
+
+import android.content.Context
+import android.net.Uri
+import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.ReturnCode
+import com.arthenica.ffmpegkit.FFmpegSession
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicReference
+import java.util.zip.CRC32
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+internal data class ExtractedFrame(
+    val file: File,
+    val size: Long,
+    val crc32: Long
+)
+
+internal object FfmpegFrameExtractor {
+    suspend fun extract(
+        context: Context,
+        uri: Uri,
+        workDir: File,
+        info: MediaInfo,
+        onProgress: (Int, Int) -> Unit
+    ): List<ExtractedFrame> {
+        val input = File(workDir, "source.media")
+        val framesDir = File(workDir, "frames").apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        copyInput(context, uri, input)
+
+        val outputPattern = File(framesDir, "frame_%05d.png").absolutePath
+        val arguments = mutableListOf(
+            "-hide_banner", "-loglevel", "error", "-y",
+            "-threads", "0",
+            "-i", input.absolutePath,
+            "-map", "0:v:0", "-an", "-sn", "-dn"
+        )
+        val filters = mutableListOf<String>()
+        if (info.width > 0 && info.height > 0) {
+            filters += "scale=${info.width}:${info.height}:force_original_aspect_ratio=decrease:flags=fast_bilinear"
+            filters += "pad=${info.width}:${info.height}:(ow-iw)/2:(oh-ih)/2:color=${if (info.isGif) "black@0" else "black"}"
+        }
+        filters += if (info.isGif) "format=rgba" else "format=rgb24"
+
+        val allFramesSelected = info.frameIndices.size == info.sourceFrameCount &&
+            info.frameIndices.indices.all { info.frameIndices[it] == it }
+        if (!allFramesSelected) {
+            require(info.frameIndices.isNotEmpty()) { "Nenhum quadro foi selecionado para extração." }
+            filters += "select=" + info.frameIndices.joinToString("+") { "eq(n\\,$it)" }
+        }
+
+        arguments += listOf("-vf", filters.joinToString(","))
+        arguments += listOf(
+            "-fps_mode", "passthrough",
+            "-threads", "0",
+            "-c:v", "png",
+            "-compression_level", "1",
+            "-start_number", "0",
+            "-f", "image2",
+            outputPattern
+        )
+
+        execute(arguments, info.frameCount, onProgress)
+
+        val files = (0 until info.frameCount).map { index ->
+            File(framesDir, "frame_%05d.png".format(index)).also { frame ->
+                check(frame.isFile && frame.length() > 0L) {
+                    "FFmpeg gerou menos quadros que o esperado. Arquivo ausente: ${frame.name}"
+                }
+            }
+        }
+        check(framesDir.listFiles()?.count { it.isFile && it.extension.equals("png", true) } == info.frameCount) {
+            "A quantidade de PNGs gerada pelo FFmpeg não corresponde à análise da mídia."
+        }
+
+        val result = ArrayList<ExtractedFrame>(files.size)
+        files.forEachIndexed { index, file ->
+            currentCoroutineContext().ensureActive()
+            val crc = CRC32()
+            BufferedInputStream(FileInputStream(file), 256 * 1024).use { inputStream ->
+                val buffer = ByteArray(256 * 1024)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val read = inputStream.read(buffer)
+                    if (read < 0) break
+                    crc.update(buffer, 0, read)
+                }
+            }
+            result += ExtractedFrame(file, file.length(), crc.value)
+            onProgress(index + 1, info.frameCount)
+        }
+        input.delete()
+        return result
+    }
+
+    private fun copyInput(context: Context, uri: Uri, destination: File) {
+        val source = context.contentResolver.openInputStream(uri)
+            ?: error("Não foi possível abrir a mídia selecionada.")
+        source.use { input ->
+            BufferedInputStream(input, 256 * 1024).use { bufferedInput ->
+                BufferedOutputStream(FileOutputStream(destination), 256 * 1024).use { output ->
+                    bufferedInput.copyTo(output, 256 * 1024)
+                }
+            }
+        }
+        check(destination.length() > 0L) { "O arquivo de mídia está vazio." }
+    }
+
+    private suspend fun execute(
+        arguments: List<String>,
+        expectedFrames: Int,
+        onProgress: (Int, Int) -> Unit
+    ) = suspendCancellableCoroutine<Unit> { continuation ->
+        val activeSession = AtomicReference<FFmpegSession?>(null)
+        val session = FFmpegKit.executeWithArgumentsAsync(
+            arguments.toTypedArray(),
+            { finished ->
+                if (continuation.isActive) {
+                    if (ReturnCode.isSuccess(finished.returnCode)) {
+                        continuation.resume(Unit)
+                    } else {
+                        val details = finished.failStackTrace ?: finished.output.orEmpty()
+                        continuation.resumeWithException(
+                            IllegalStateException(
+                                "Falha na extração FFmpeg (código ${finished.returnCode}). " +
+                                    details.takeLast(1800)
+                            )
+                        )
+                    }
+                }
+            },
+            null,
+            { statistics ->
+                if (continuation.isActive) {
+                    val frames = statistics.videoFrameNumber.toInt().coerceIn(0, expectedFrames)
+                    if (frames > 0) onProgress(frames, expectedFrames)
+                }
+            }
+        )
+        activeSession.set(session)
+        continuation.invokeOnCancellation {
+            activeSession.get()?.let { FFmpegKit.cancel(it.sessionId) }
+        }
+    }
+}

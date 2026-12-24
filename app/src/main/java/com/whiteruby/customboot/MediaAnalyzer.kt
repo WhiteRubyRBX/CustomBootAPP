@@ -87,12 +87,11 @@ object MediaAnalyzer {
   val duration = cursor.coerceAtLeast(1)
   require(duration <= 15_000) { "A primeira versão aceita mídias com duração máxima de 15 segundos." }
   val fps = delays.size * 1000.0 / duration
-  val selected = if (fps <= 30.0) timestamps else sampleAtThirtyFps(timestamps, duration)
-  return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected)
+  val selectedIndices = if (fps <= 30.0) delays.indices.toList()
+      else sampleIndicesAtThirtyFps(timestamps, duration)
+  val selected = selectedIndices.map(timestamps::get)
+  return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected, selectedIndices, delays.size)
  }
- private fun sampleAtThirtyFps(source: List<Long>, durationMs: Long): List<Long> =
-  sampleIndicesAtThirtyFps(source, durationMs).map(source::get)
-
  private fun sampleIndicesAtThirtyFps(source: List<Long>, durationMs: Long): List<Int> {
   val result = mutableListOf<Int>()
   var cursor = 0
