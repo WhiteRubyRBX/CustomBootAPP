@@ -177,7 +177,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.height(12.dp))
                                 Text("Acesso protegido", fontWeight = FontWeight.SemiBold)
-                                Text("Conecte e autorize o Shizuku para navegar nesta pasta.",
+                                Text("Ative e autorize o Shizuku para acessar a pasta.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center)
                                 Button(onClick = connectShizuku) { Text("Conectar Shizuku") }
@@ -224,9 +224,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                         Column(Modifier.weight(1f)) {
                                             Text(name, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                                 maxLines = 1)
-                                            Text("Arquivo de animação · MRC",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                style = MaterialTheme.typography.labelSmall)
                                         }
                                         RadioButton(selected = selected, onClick = { selectedThemeFile = name })
                                     }
@@ -295,9 +292,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(selectedThemeFile!!, style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            Text("O arquivo gerado substituirá este item e manterá exatamente o mesmo nome.",
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Surface(
                                 Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -312,7 +306,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     Text("/storage/emulated/0/CustomBoot/Backups",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("O original só será substituído depois que o backup for criado e validado.",
+                                    Text("O original será preservado no backup antes da troca.",
                                         style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -324,16 +318,13 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     modifier = Modifier.size(42.dp))
                                 Text("Substituição concluída", fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.tertiary)
-                                Text("O novo .mrc foi aplicado e o backup do original foi validado.",
-                                    textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             themeError?.let { Text(it, color = MaterialTheme.colorScheme.error,
                                 textAlign = TextAlign.Center) }
                         }
                         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(
-                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                Modifier.fillMaxWidth().padding(16.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 if (themeInstallSuccess) {
