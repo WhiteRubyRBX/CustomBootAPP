@@ -263,11 +263,15 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelMedium,
                                     modifier = Modifier.weight(1f))
-                                Button(onClick = { selectedThemeFile?.let { installTheme(it); showThemePicker = false } },
-                                    enabled = selectedThemeFile != null && !themeInstalling,
-                                    modifier = Modifier.height(52.dp),
-                                    shape = RoundedCornerShape(50)) {
-                                    Text("Escolher arquivo")
+                                OutlinedButton(
+                                    onClick = openThemePicker,
+                                    enabled = !themeLoading,
+                                    modifier = Modifier.height(48.dp),
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Icon(Icons.Rounded.Refresh, null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Atualizar")
                                 }
                             }
                         }
