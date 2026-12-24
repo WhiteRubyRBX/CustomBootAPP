@@ -280,7 +280,8 @@ internal fun CustomBootApp(
                     if (details == null) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp
+                        tonalElevation = 0.dp,
+                        windowInsets = WindowInsets.navigationBars
                     ) {
                         Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
                             val icon = when (destination) {
@@ -310,7 +311,7 @@ internal fun CustomBootApp(
             ) { padding ->
                 AnimatedContent(
                     targetState = tab,
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
                     contentKey = { it },
                     transitionSpec = {
                         if (reduceMotion) {
