@@ -1,5 +1,8 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.model.Step
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import android.os.Bundle
 import android.os.Build
 import android.net.Uri
@@ -203,7 +206,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             else -> LazyColumn(
-                                Modifier.weight(1f).fillMaxWidth().rubberBandBottom(),
+                                Modifier.weight(1f).fillMaxWidth().rubberBandOverscroll(),
                                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp)
                             ) {
                                 items(filteredThemeFiles, key = { it }) { name ->
@@ -280,7 +283,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     } else {
                         Column(
                             Modifier.weight(1f).fillMaxWidth()
-                                .rubberBandBottom().verticalScroll(rememberScrollState())
+                                .rubberBandOverscroll().verticalScroll(rememberScrollState())
                                 .padding(horizontal = 20.dp, vertical = 20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -394,7 +397,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->

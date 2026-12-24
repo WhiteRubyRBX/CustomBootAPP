@@ -1,5 +1,8 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.model.ExamplePost
+import com.whiteruby.customboot.ui.theme.LocalReduceMotion
+
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.media3.ui.PlayerView
@@ -73,7 +76,7 @@ internal fun HomeScreen(
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             SingleChoiceSegmentedButtonRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
@@ -253,7 +256,7 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
         val previewHeight = (maxHeight * 0.48f).coerceIn(220.dp, 440.dp)
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .rubberBandBottom().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .rubberBandOverscroll().verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

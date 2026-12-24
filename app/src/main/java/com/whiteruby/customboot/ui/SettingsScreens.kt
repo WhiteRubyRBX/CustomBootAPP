@@ -1,5 +1,7 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.model.ExamplePost
+
 import android.os.Bundle
 import android.os.Build
 import androidx.activity.ComponentActivity
@@ -53,7 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (generatedFileName != null) item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
                 Text(generatedFileName, fontWeight = FontWeight.Bold)
@@ -77,7 +79,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
 @Composable
 internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
     changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             SettingsGroup("Aparência") {
                 Text("Tema", fontWeight = FontWeight.SemiBold)
