@@ -93,7 +93,7 @@ internal fun PostCard(
         Text(post.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
             fontWeight = FontWeight.SemiBold)
         post.mediaInfo?.let { info ->
-            Text("%.1f s · %.0f FPS · %d × %d".format(
+            Text("%.1f s, %.0f FPS, %d × %d".format(
                 info.durationMs / 1000.0, info.sourceFps, info.width, info.height
             ), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
