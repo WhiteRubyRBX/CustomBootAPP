@@ -1,7 +1,7 @@
 package com.whiteruby.customboot.shizuku;
 
 interface IThemeFileService {
-    List<String> listBootAnimations();
-    String replaceBootAnimation(String targetName, String generatedPath);
-    void destroy() = 16777114;
+    List<String> listBootAnimations() = 1;
+    String replaceBootAnimation(String targetName, String generatedPath) = 2;
+    void destroy() = 3;
 }
