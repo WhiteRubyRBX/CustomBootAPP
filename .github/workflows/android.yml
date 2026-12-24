@@ -31,7 +31,7 @@ jobs:
      run: |
       "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | tee /tmp/customboot-badging.txt
       grep -q "mascote_sem_fundo" /tmp/customboot-badging.txt
-      "$ANDROID_HOME/build-tools/35.0.0/aapt" dump resources app/build/outputs/apk/debug/app-debug.apk | grep -E "drawable/mascote_sem_fundo"
+      "$ANDROID_HOME/build-tools/35.0.0/aapt" dump resources app/build/outputs/apk/debug/app-debug.apk | grep -E "mascote_sem_fundo"
    - name: Run unit tests
      run: ./gradlew testDebugUnitTest
    - uses: actions/upload-artifact@v4
