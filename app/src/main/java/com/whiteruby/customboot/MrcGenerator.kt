@@ -34,6 +34,7 @@ object MrcGenerator {
             currentCoroutineContext().ensureActive()
 
             onStage("Organizando quadros nas pastas part0, part1…")
+            onStage("Otimizando o empacotamento sem recomprimir os PNGs")
             val desc = buildString {
                 append("${info.width} ${info.height} ${info.outputFps}\n")
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
