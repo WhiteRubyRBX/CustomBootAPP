@@ -45,7 +45,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
         ) {}
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
-                .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+                .rubberBandOverscroll().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
