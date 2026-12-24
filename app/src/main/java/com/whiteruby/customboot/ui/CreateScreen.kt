@@ -53,8 +53,65 @@ import kotlinx.coroutines.launch
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
     shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
+    themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeInstalling: Boolean,
+    openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
+    var showThemePicker by remember { mutableStateOf(false) }
+    var selectedThemeFile by remember { mutableStateOf<String?>(null) }
+    if (showThemePicker) {
+        AlertDialog(
+            onDismissRequest = { if (!themeInstalling) { showThemePicker = false; selectedThemeFile = null } },
+            title = { Text(if (selectedThemeFile == null) "Escolher boot animation" else "Confirmar substituição") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (selectedThemeFile == null) {
+                        Text("Arquivos encontrados na pasta do Theme Manager:")
+                        when {
+                            themeLoading -> CircularProgressIndicator()
+                            themeError != null -> Text(themeError, color = MaterialTheme.colorScheme.error)
+                            themeFiles.isEmpty() -> Text("Nenhum arquivo .mrc foi encontrado.")
+                            else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                                items(themeFiles) { name ->
+                                    TextButton(onClick = { selectedThemeFile = name }, modifier = Modifier.fillMaxWidth()) {
+                                        Icon(Icons.Rounded.Animation, null)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(name, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+                                        Icon(Icons.Rounded.ChevronRight, null)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Text("O arquivo personalizado será gravado com este nome:")
+                        Text(selectedThemeFile!!, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("O original será copiado para /storage/emulated/0/CustomBoot/Backups antes da substituição.")
+                        if (themeInstalling) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text("Criando backup e substituindo…")
+                        }
+                        themeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            },
+            confirmButton = {
+                if (selectedThemeFile == null) {
+                    TextButton(onClick = openThemePicker, enabled = !themeLoading) { Text("Atualizar lista") }
+                } else {
+                    TextButton(onClick = {
+                        installTheme(selectedThemeFile!!)
+                        showThemePicker = false
+                        selectedThemeFile = null
+                    }, enabled = !themeInstalling) { Text("Fazer backup e substituir") }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    if (selectedThemeFile != null) selectedThemeFile = null else showThemePicker = false
+                }, enabled = !themeInstalling) { Text(if (selectedThemeFile != null) "Voltar" else "Cancelar") }
+            }
+        )
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,16 +201,22 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         Button(onClick = share, Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Compartilhar .mrc")
                         }
-                        OutlinedButton(onClick = connectShizuku, Modifier.fillMaxWidth()) {
+                        Button(onClick = {
+                            showThemePicker = true
+                            selectedThemeFile = null
+                            openThemePicker()
+                        }, Modifier.fillMaxWidth(), enabled = !themeInstalling) {
                             Icon(Icons.Rounded.Security, null); Spacer(Modifier.width(8.dp))
-                            Text(if (shizukuRoot) "Shizuku conectado · root ativo" else "Conectar ao Shizuku")
+                            Text(if (shizukuRoot) "Substituir boot animation" else "Conectar e escolher animação")
                         }
                         Text(shizukuStatus, color = if (shizukuRoot) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
                         if (!shizukuRoot) {
-                            Text("A aplicação exige Shizuku iniciado com root. A conexão ADB não tem permissão suficiente para substituir arquivos protegidos.",
+                            Text("É necessário iniciar o Shizuku com root para listar e substituir arquivos protegidos.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
+                        Text("Backup automático: /storage/emulated/0/CustomBoot/Backups",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = reset) { Text("Criar outra") }
                     }
                 }

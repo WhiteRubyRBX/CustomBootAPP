@@ -49,6 +49,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import rikka.shizuku.Shizuku
+import com.whiteruby.customboot.shizuku.ThemeInstallerClient
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.LifecycleEventObserver
@@ -149,6 +150,12 @@ internal fun CustomBootApp(
     var details by remember { mutableStateOf<ExamplePost?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val systemContext = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val themeInstaller = remember(systemContext) { ThemeInstallerClient(systemContext) }
+    var themeFiles by remember { mutableStateOf<List<String>>(emptyList()) }
+    var themeLoading by remember { mutableStateOf(false) }
+    var themeError by remember { mutableStateOf<String?>(null) }
+    var themeInstalling by remember { mutableStateOf(false) }
     var shizukuStatus by remember { mutableStateOf("Desconectado") }
     var shizukuUid by remember { mutableIntStateOf(-1) }
     val shizukuBinderListener = remember {
@@ -160,13 +167,34 @@ internal fun CustomBootApp(
             shizukuStatus = "Conexão perdida"
         }
     }
+    val loadThemeFiles: () -> Unit = {
+        themeLoading = true
+        themeError = null
+        coroutineScope.launch(Dispatchers.IO) {
+            val result = runCatching { themeInstaller.listBootAnimations() }
+            withContext(Dispatchers.Main) {
+                themeLoading = false
+                result.onSuccess { themeFiles = it }
+                    .onFailure { themeError = it.message ?: "Não foi possível listar os arquivos .mrc." }
+            }
+        }
+    }
+    val bindThemeInstaller: () -> Unit = {
+        themeInstaller.bind(
+            onConnected = { loadThemeFiles() },
+            onDisconnected = { themeError = "A conexão privilegiada foi perdida." }
+        )
+    }
     val shizukuPermissionListener = remember {
         Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
             if (requestCode == 7318) {
                 if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     runCatching { Shizuku.getUid() }.onSuccess { uid ->
                         shizukuUid = uid
-                        shizukuStatus = if (uid == 0) "Conectado com root" else "Conectado via ADB (root necessário)"
+                        shizukuStatus = if (uid == 0) {
+                            bindThemeInstaller()
+                            "Conectado com root"
+                        } else "Conectado via ADB (root necessário)"
                     }.onFailure { shizukuStatus = "Não foi possível verificar o nível de acesso" }
                 } else shizukuStatus = "Permissão do Shizuku negada"
             }
@@ -177,6 +205,7 @@ internal fun CustomBootApp(
         Shizuku.addBinderDeadListener(shizukuDeadListener)
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
         onDispose {
+            themeInstaller.unbind()
             Shizuku.removeBinderReceivedListener(shizukuBinderListener)
             Shizuku.removeBinderDeadListener(shizukuDeadListener)
             Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
@@ -192,7 +221,10 @@ internal fun CustomBootApp(
             } else if (Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 val uid = Shizuku.getUid()
                 shizukuUid = uid
-                shizukuStatus = if (uid == 0) "Conectado com root" else "Conectado via ADB (root necessário)"
+                shizukuStatus = if (uid == 0) {
+                    bindThemeInstaller()
+                    "Conectado com root"
+                } else "Conectado via ADB (root necessário)"
             } else {
                 Shizuku.requestPermission(7318)
                 shizukuStatus = "Aguardando autorização"
@@ -201,7 +233,24 @@ internal fun CustomBootApp(
             shizukuStatus = error.message ?: "Falha ao conectar ao Shizuku"
         }
     }
-    val coroutineScope = rememberCoroutineScope()
+    val installThemeAnimation: (String) -> Unit = { targetName ->
+        val source = generatedFile
+        if (source == null) {
+            themeError = "Gere um arquivo .mrc antes de substituir."
+        } else {
+            themeInstalling = true
+            coroutineScope.launch(Dispatchers.IO) {
+                val result = runCatching { themeInstaller.replaceBootAnimation(targetName, source.absolutePath) }
+                withContext(Dispatchers.Main) {
+                    themeInstalling = false
+                    result.onSuccess { backup ->
+                        themeError = null
+                        message = "Boot animation substituída. Backup salvo em: $backup"
+                    }.onFailure { themeError = it.message ?: "Falha ao substituir a animação." }
+                }
+            }
+        }
+    }
     val mediaPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { systemContext.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -400,7 +449,10 @@ internal fun CustomBootApp(
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, selectedFileName, workflow.selectedUri, mediaInfo,
-                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku, pickMedia, generateMrc, workflow::cancelGeneration,
+                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
+                                themeFiles, themeLoading, themeError, themeInstalling,
+                                { if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
+                                installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
                         Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
