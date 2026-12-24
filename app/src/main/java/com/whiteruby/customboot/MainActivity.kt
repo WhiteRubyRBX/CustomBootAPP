@@ -147,6 +147,58 @@ internal fun CustomBootApp(
     var details by remember { mutableStateOf<ExamplePost?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val systemContext = LocalContext.current
+    var shizukuStatus by remember { mutableStateOf("Desconectado") }
+    var shizukuUid by remember { mutableIntStateOf(-1) }
+    val shizukuBinderListener = remember {
+        Shizuku.OnBinderReceivedListener { shizukuStatus = "Shizuku disponível. Autorize o acesso." }
+    }
+    val shizukuDeadListener = remember {
+        Shizuku.OnBinderDeadListener {
+            shizukuUid = -1
+            shizukuStatus = "Conexão perdida"
+        }
+    }
+    val shizukuPermissionListener = remember {
+        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+            if (requestCode == 7318) {
+                if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    runCatching { Shizuku.getUid() }.onSuccess { uid ->
+                        shizukuUid = uid
+                        shizukuStatus = if (uid == 0) "Conectado com root" else "Conectado via ADB (root necessário)"
+                    }.onFailure { shizukuStatus = "Não foi possível verificar o nível de acesso" }
+                } else shizukuStatus = "Permissão do Shizuku negada"
+            }
+        }
+    }
+    DisposableEffect(Unit) {
+        Shizuku.addBinderReceivedListenerSticky(shizukuBinderListener)
+        Shizuku.addBinderDeadListener(shizukuDeadListener)
+        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+        onDispose {
+            Shizuku.removeBinderReceivedListener(shizukuBinderListener)
+            Shizuku.removeBinderDeadListener(shizukuDeadListener)
+            Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        }
+    }
+    val connectShizuku: () -> Unit = {
+        try {
+            if (!Shizuku.pingBinder()) {
+                shizukuStatus = "Inicie o serviço no app Shizuku"
+                systemContext.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")?.let(systemContext::startActivity)
+            } else if (Shizuku.isPreV11()) {
+                shizukuStatus = "Atualize o serviço Shizuku"
+            } else if (Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                val uid = Shizuku.getUid()
+                shizukuUid = uid
+                shizukuStatus = if (uid == 0) "Conectado com root" else "Conectado via ADB (root necessário)"
+            } else {
+                Shizuku.requestPermission(7318)
+                shizukuStatus = "Aguardando autorização"
+            }
+        } catch (error: Throwable) {
+            shizukuStatus = error.message ?: "Falha ao conectar ao Shizuku"
+        }
+    }
     val coroutineScope = rememberCoroutineScope()
     val mediaPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -346,7 +398,7 @@ internal fun CustomBootApp(
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, selectedFileName, workflow.selectedUri, mediaInfo,
-                                generatedFile?.name, mediaError, pickMedia, generateMrc, workflow::cancelGeneration,
+                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
                         Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }

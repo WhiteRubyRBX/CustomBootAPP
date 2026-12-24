@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
+    shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -143,8 +144,16 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         Button(onClick = share, Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Compartilhar .mrc")
                         }
-                        OutlinedButton(onClick = { toast("A aplicação direta ainda não foi validada neste dispositivo. Exporte o arquivo para aplicá-lo manualmente.") },
-                            Modifier.fillMaxWidth()) { Text("Como aplicar") }
+                        OutlinedButton(onClick = connectShizuku, Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.Security, null); Spacer(Modifier.width(8.dp))
+                            Text(if (shizukuRoot) "Shizuku conectado · root ativo" else "Conectar ao Shizuku")
+                        }
+                        Text(shizukuStatus, color = if (shizukuRoot) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
+                        if (!shizukuRoot) {
+                            Text("A aplicação exige Shizuku iniciado com root. A conexão ADB não tem permissão suficiente para substituir arquivos protegidos.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
                         TextButton(onClick = reset) { Text("Criar outra") }
                     }
                 }
