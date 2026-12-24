@@ -389,7 +389,14 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("Transforme sua mídia", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Escolha um vídeo ou GIF, gere o arquivo e aplique com segurança.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
@@ -399,8 +406,13 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         Step.DONE -> 2
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(99.dp))
-                            .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
+                        val segmentColor by animateColorAsState(
+                            targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                            label = "create-step-color-$index"
+                        )
+                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(99.dp))
+                            .background(segmentColor))
                         Text(label, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                             color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall)
@@ -409,10 +421,24 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         }
         item {
-            when (step) {
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    if (LocalReduceMotion.current) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        (fadeIn(tween(180)) + slideInVertically(
+                            spring(dampingRatio = 0.82f, stiffness = 480f)
+                        ) { it / 16 }) togetherWith
+                            (fadeOut(tween(120)) + slideOutVertically(tween(140)) { -it / 20 })
+                    }
+                },
+                label = "create-step-transition"
+            ) { currentStep ->
+            when (currentStep) {
                 Step.EMPTY -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(
-                        Modifier.width(216.dp).height(420.dp).clip(RoundedCornerShape(28.dp))
+                        Modifier.fillMaxWidth().heightIn(min = 230.dp, max = 280.dp).clip(RoundedCornerShape(28.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .drawBehind {
                                 drawRoundRect(
@@ -431,7 +457,13 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(36.dp))
-                            Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
+                            Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge)
+                            Text("MP4, outros vídeos e GIF animado", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = pick, shape = RoundedCornerShape(14.dp)) {
+                                Text("Selecionar arquivo")
+                            }
                         }
                     }
                 }
@@ -516,6 +548,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 }
                 Step.ERROR -> StatePanel("Não foi possível processar a mídia",
                     errorMessage ?: "O arquivo não pôde ser analisado ou convertido. Escolha outro arquivo e tente novamente.", false, pick)
+            }
             }
         }
 
