@@ -5,6 +5,8 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.graphics.Point
+import android.view.WindowManager
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
@@ -22,9 +24,20 @@ data class MediaInfo(
 ) {
  val outputFps: Int get() = sourceFps.coerceAtMost(30.0).roundToInt().coerceIn(1, 30)
  val frameCount: Int get() = frameTimestampsMs.size
- val folderCount: Int get() = (frameCount + 51) / 52
+ val loopCount: Int get() = if (durationMs <= 7_500L) ((14_000L + durationMs - 1) / durationMs).toInt() else 1
+ val outputFrameCount: Int get() = Math.multiplyExact(frameCount, loopCount)
+ val folderCount: Int get() = (outputFrameCount + 51) / 52
 }
 object MediaAnalyzer {
+ private fun screenSize(context: Context): Pair<Int, Int> {
+  val point = Point()
+  val manager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+  @Suppress("DEPRECATION")
+  manager.defaultDisplay.getRealSize(point)
+  val width = point.x.coerceAtLeast(1)
+  val height = point.y.coerceAtLeast(1)
+  return minOf(width, height) to maxOf(width, height)
+ }
  fun analyze(context: Context, uri: Uri): MediaInfo {
   val mime = context.contentResolver.getType(uri).orEmpty()
   val gif = mime.equals("image/gif", true) || uri.toString().substringBefore('?').endsWith(".gif", true)
@@ -49,12 +62,8 @@ object MediaAnalyzer {
   val selectedIndices = if (fps <= 30.0) sourceTimes.indices.toList()
       else sampleIndicesAtThirtyFps(sourceTimes, duration)
   val selected = selectedIndices.map(sourceTimes::get)
-  return MediaInfo(
-      duration,
-      if (rotation % 180 == 0) width else height,
-      if (rotation % 180 == 0) height else width,
-      fps, false, selected, selectedIndices, sourceTimes.size
-  )
+  val (screenWidth, screenHeight) = screenSize(context)
+  return MediaInfo(duration, screenWidth, screenHeight, fps, false, selected, selectedIndices, sourceTimes.size)
  }
  private fun readVideoTimestamps(context: Context, uri: Uri): List<Long> {
   val extractor = MediaExtractor()
@@ -90,7 +99,8 @@ object MediaAnalyzer {
   val selectedIndices = if (fps <= 30.0) delays.indices.toList()
       else sampleIndicesAtThirtyFps(timestamps, duration)
   val selected = selectedIndices.map(timestamps::get)
-  return MediaInfo(duration, movie.width(), movie.height(), fps, true, selected, selectedIndices, delays.size)
+  val (screenWidth, screenHeight) = screenSize(context)
+  return MediaInfo(duration, screenWidth, screenHeight, fps, true, selected, selectedIndices, delays.size)
  }
  private fun sampleIndicesAtThirtyFps(source: List<Long>, durationMs: Long): List<Int> {
   val result = mutableListOf<Int>()
