@@ -4,8 +4,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
@@ -83,6 +83,37 @@ internal fun HomeScreen(
         }
         items(sorted, key = { it.id }) { PostCard(it, onDetails, toast, playback, active) }
     }
+}
+
+@Composable
+private fun MediaInfoSkeleton() {
+    val transition = rememberInfiniteTransition(label = "media-info-shimmer")
+    val shimmer by transition.animateFloat(
+        initialValue = -180f,
+        targetValue = 420f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1150, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "media-info-shimmer-offset"
+    )
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    Box(
+        Modifier.fillMaxWidth(0.72f)
+            .height(9.dp)
+            .clip(RoundedCornerShape(50))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        base,
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
+                        base
+                    ),
+                    start = Offset(shimmer, 0f),
+                    end = Offset(shimmer + 130f, 0f)
+                )
+            )
+    )
 }
 
 @Composable
@@ -178,7 +209,7 @@ internal fun PostCard(
                 info.durationMs / 1000.0, info.sourceFps, info.width, info.height
             ), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
-        }
+        } ?: MediaInfoSkeleton()
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(312.dp).clip(RoundedCornerShape(16.dp))
             .background(Color.Black), contentAlignment = Alignment.Center) {
