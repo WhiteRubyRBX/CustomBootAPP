@@ -60,7 +60,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         "Aplique com segurança"
     )
     val descriptions = listOf(
-        "Antes de gerar ou substituir, abra a Loja de Temas oficial da Xiaomi, baixe e aplique um tema que tenha animação de inicialização. Exemplos conhecidos: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade muda conforme região e catálogo.",
+        "Antes de qualquer conversão, instale e aplique um tema oficial da Xiaomi que inclua uma animação de inicialização.",
         "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
         "Vídeo ou GIF de até 15 segundos, analisado antes da conversão.",
         "Os quadros são organizados em pastas de até 52 imagens.",
