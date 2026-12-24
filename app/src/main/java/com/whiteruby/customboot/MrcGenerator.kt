@@ -23,7 +23,7 @@ object MrcGenerator {
         onProgress: (completedFrames: Int, totalFrames: Int) -> Unit = { _, _ -> },
         onStage: (String) -> Unit = {}
     ): File {
-        require(info.frameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
+        require(info.frameCount > 0 && info.outputFrameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
         val work = File(cacheDir, "mrc-work-${UUID.randomUUID()}").apply { mkdirs() }
         outputDir.mkdirs()
         val output = File(outputDir, "CustomBoot-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.mrc")
@@ -32,6 +32,8 @@ object MrcGenerator {
             onStage("Preparando a conversão")
             val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress, onStage)
             currentCoroutineContext().ensureActive()
+            // Reutiliza os PNGs já extraídos: o loop não duplica arquivos temporários.
+            val outputFrames = List(info.outputFrameCount) { index -> frames[index % frames.size] }
 
             onStage("Organizando quadros nas pastas part0, part1…")
             val desc = buildString {
@@ -47,13 +49,13 @@ object MrcGenerator {
                     putStoredBytes(zip, "part$part/", ByteArray(0))
                     if (part == 0) onStage("Montando o arquivo .mrc")
                     val first = part * 52
-                    val last = minOf(first + 52, info.frameCount)
+                    val last = minOf(first + 52, info.outputFrameCount)
                     for (index in first until last) {
                         currentCoroutineContext().ensureActive()
                         putStoredFile(
                             zip,
                             "part$part/1_${index.toString().padStart(5, '0')}.png",
-                            frames[index]
+                            outputFrames[index]
                         )
                     }
                 }
@@ -61,7 +63,7 @@ object MrcGenerator {
 
             currentCoroutineContext().ensureActive()
             onStage("Validando estrutura, pastas e quadros do .mrc")
-            validate(temporary, info.frameCount, info.folderCount)
+            validate(temporary, info.outputFrameCount, info.folderCount)
             currentCoroutineContext().ensureActive()
             onStage("Finalizando o arquivo .mrc")
             check(temporary.renameTo(output)) { "Não foi possível finalizar o arquivo .mrc." }
