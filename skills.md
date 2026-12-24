@@ -87,6 +87,16 @@ O CustomBootAPP é um aplicativo Android destinado a personalizar boot animation
 - Para tarefas demoradas, apresentar progresso verdadeiro quando disponível, estado atual e possibilidade de recuperação.
 - Testar fluidez em aparelhos Xiaomi de diferentes categorias.
 
+### 3.5.1 Implementação de movimento no aplicativo
+
+A implementação deve preservar a hierarquia visual aprovada no protótipo v3: feed plano, superfícies sólidas, sem blur decorativo ou gradientes de fundo. Efeitos devem melhorar resposta e orientação, não substituir o layout.
+
+- Rolagem vertical usa rubber-banding amortecido nas duas bordas: resistência durante o gesto e retorno com spring ao soltar. O efeito respeita a opção Reduzir movimento.
+- Lottie (Airbnb) é usado para feedback de análise e conclusão; reutilizar a dependência existente antes de adicionar outra biblioteca.
+- Compose Spring anima seleção da navegação, votos, salvar e mudanças de etapa. Transições devem ser interrompíveis e não bloquear interação.
+- Skeleton/shimmer é reservado para dados que realmente estão carregando; falhas de análise devem trocar o placeholder por uma mensagem estática, nunca deixar brilho infinito.
+- Estados de visibilidade de vídeo devem evitar atualizações de estado por pixel quando a lógica só precisa saber se o item está visível.
+
 ### 3.6 Superfícies, transparência e efeitos
 
 - Glass, blur, gradientes, sombras e efeitos de profundidade são recursos opcionais, não objetivos por si só.
