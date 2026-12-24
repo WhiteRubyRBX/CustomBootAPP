@@ -7,6 +7,7 @@ import android.os.Build
 import android.net.Uri
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,6 +93,12 @@ internal class ExamplePost(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         val prefs = getSharedPreferences("customboot-ui", MODE_PRIVATE)
         val workflow = ViewModelProvider(this)[MediaWorkflowViewModel::class.java]
         setContent {
