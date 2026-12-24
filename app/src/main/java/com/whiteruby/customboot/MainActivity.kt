@@ -494,9 +494,9 @@ internal fun CustomBootApp(
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
-                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
+                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0 || shizukuUid == 2000, connectShizuku,
                                 themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling, themeInstallSuccess,
-                                { themeInstallSuccess = false; if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
+                                { themeInstallSuccess = false; if (shizukuUid == 0 || shizukuUid == 2000) bindThemeInstaller() else connectShizuku() },
                                 installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
