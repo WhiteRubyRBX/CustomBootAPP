@@ -53,26 +53,118 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
+internal fun ProjectsScreen(
+    posts: SnapshotStateList<ExamplePost>,
+    generatedFileName: String?,
+    details: (ExamplePost) -> Unit,
+    home: () -> Unit,
+    toast: (String) -> Unit,
+    playback: VideoPlaybackRegistry,
+    active: Boolean
+) {
     val saved = posts.filter { it.saved }
-    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (generatedFileName != null) item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
-                Text(generatedFileName, fontWeight = FontWeight.Bold)
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        if (saved.isEmpty() && generatedFileName == null) item {
-            Column(Modifier.fillMaxWidth().padding(top = 76.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(painterResource(R.drawable.mascote_sem_fundo), "Mascote do CustomBoot",
-                    Modifier.size(width = 120.dp, height = 112.dp))
-                Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
-                
-                OutlinedButton(onClick = home) { Text("Ver início") }
+    LazyColumn(
+        Modifier.fillMaxSize().rubberBandOverscroll(),
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("Sua biblioteca", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Tudo o que você salvou e os arquivos que criou.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         }
-        items(saved, key = { it.id }) { PostCard(it, details, toast, playback, active) }
+        if (generatedFileName != null) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .22f))
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(48.dp).clip(RoundedCornerShape(15.dp))
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = .7f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.Movie, null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Último arquivo gerado", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .75f))
+                            Text(generatedFileName, fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 2)
+                        }
+                        Icon(Icons.Rounded.CheckCircle, null,
+                            tint = MaterialTheme.colorScheme.tertiary)
+                    }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Animações salvas", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
+                    Text(saved.size.toString(),
+                        Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        if (saved.isEmpty()) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 30.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Image(
+                            painterResource(R.drawable.mascote_sem_fundo),
+                            "Mascote do CustomBoot",
+                            Modifier.size(width = 104.dp, height = 96.dp)
+                        )
+                        Text("Sua biblioteca está vazia",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "Salve as animações de que gostar no Início. Elas aparecem aqui para você encontrar depois.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center
+                        )
+                        OutlinedButton(onClick = home, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text("Explorar animações")
+                            Spacer(Modifier.width(6.dp))
+                            Icon(Icons.Rounded.ArrowForward, null, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        } else {
+            items(saved, key = { it.id }) { post ->
+                PostCard(post, details, toast, playback, active)
+            }
+        }
     }
 }
 
