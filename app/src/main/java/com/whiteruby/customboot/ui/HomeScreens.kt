@@ -218,7 +218,7 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
             }
         }
         Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = 12.dp) {
+        Column(Modifier.fillMaxWidth()) {
             DetailLine("Resolução", post.mediaInfo?.let { "${it.width} × ${it.height}" } ?: "Indisponível")
             DetailLine("Quadros", post.mediaInfo?.frameCount?.toString() ?: "Indisponível")
             DetailLine("Pastas partN", post.mediaInfo?.folderCount?.toString() ?: "Indisponível")
