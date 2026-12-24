@@ -5,7 +5,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,8 +68,7 @@ internal fun HomeScreen(
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(bottom = 28.dp)) {
-        item { HomeHero(onCreate) }
+    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             SingleChoiceSegmentedButtonRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
@@ -117,62 +115,6 @@ private fun MediaInfoSkeleton() {
 }
 
 @Composable
-private fun HomeHero(onCreate: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    )
-                )
-            )
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), RoundedCornerShape(28.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
-        ) {
-            Text(
-                "SEU ESTÚDIO DE BOOT ANIMATIONS",
-                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        Text(
-            "Dê vida à\ninicialização.",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.ExtraBold,
-            lineHeight = 38.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            "Transforme vídeos e GIFs em uma boot animation para o seu Xiaomi.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Button(
-            onClick = onCreate,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.heightIn(min = 50.dp)
-        ) {
-            Icon(androidx.compose.material.icons.Icons.Rounded.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Criar animação", fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
 internal fun PostCard(
     post: ExamplePost,
     details: (ExamplePost) -> Unit,
@@ -195,13 +137,7 @@ internal fun PostCard(
         animationSpec = spring(dampingRatio = 0.42f, stiffness = 480f),
         label = "post-save-scale"
     )
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
         Text(post.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
             fontWeight = FontWeight.SemiBold)
         post.mediaInfo?.let { info ->
@@ -251,7 +187,6 @@ internal fun PostCard(
                 Spacer(Modifier.width(4.dp)); Text(if (post.saved) "Salvo" else "Salvar")
             }
         }
-    }
     }
 }
 
