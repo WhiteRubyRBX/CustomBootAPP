@@ -25,6 +25,7 @@ internal data class ExtractedFrame(
 )
 
 internal object FfmpegFrameExtractor {
+    private const val GIF_SELECT_BATCH_SIZE = 48
     suspend fun extract(
         context: Context,
         uri: Uri,
@@ -42,36 +43,48 @@ internal object FfmpegFrameExtractor {
         copyInput(context, uri, input)
 
         val outputPattern = File(framesDir, "frame_%05d.png").absolutePath
-        val arguments = mutableListOf(
-            "-hide_banner", "-loglevel", "error", "-y",
-            "-threads", "0",
-            "-i", input.absolutePath,
-            "-map", "0:v:0", "-an", "-sn", "-dn"
-        )
-        // Do not rescale: FFmpeg's autorotation handles video display rotation,
-        // and preserving source dimensions avoids an unnecessary per-frame filter.
-        val filters = mutableListOf(if (info.isGif) "format=rgba" else "format=rgb24")
-
         val allFramesSelected = info.frameIndices.size == info.sourceFrameCount &&
             info.frameIndices.indices.all { info.frameIndices[it] == it }
-        if (!allFramesSelected) {
-            require(info.frameIndices.isNotEmpty()) { "Nenhum quadro foi selecionado para extração." }
-            filters += "select=" + info.frameIndices.joinToString("+") { "eq(n\\,$it)" }
-        }
-
-        arguments += listOf("-vf", filters.joinToString(","))
-        arguments += listOf(
-            "-fps_mode", "passthrough",
-            "-threads", "0",
-            "-c:v", "png",
-            "-compression_level", "1",
-            "-start_number", "0",
-            "-f", "image2",
-            outputPattern
-        )
+        require(info.frameIndices.isNotEmpty()) { "Nenhum quadro foi selecionado para extração." }
 
         onStage("Criando os frames e codificando PNGs com FFmpeg")
-        execute(arguments, info.frameCount, onProgress)
+        if (info.isGif && !allFramesSelected) {
+            // Lotes pequenos evitam a expressão select gigantesca que esgotava
+            // a memória do FFmpeg em GIFs com muitos quadros.
+            val batches = info.frameIndices.chunked(GIF_SELECT_BATCH_SIZE)
+            var completedFrames = 0
+            batches.forEachIndexed { batchIndex, indices ->
+                currentCoroutineContext().ensureActive()
+                val batchDir = File(workDir, "gif_batch_$batchIndex").apply {
+                    deleteRecursively()
+                    mkdirs()
+                }
+                val batchPattern = File(batchDir, "frame_%05d.png").absolutePath
+                val arguments = buildArguments(input, batchPattern, info, indices, false)
+                execute(arguments, indices.size) { done, _ ->
+                    onProgress(completedFrames + done, info.frameCount)
+                }
+                val batchFiles = (0 until indices.size).map { index ->
+                    File(batchDir, "frame_%05d.png".format(index)).also { frame ->
+                        check(frame.isFile && frame.length() > 0L) {
+                            "FFmpeg não extraiu o quadro \${indices[index]} do GIF."
+                        }
+                    }
+                }
+                batchFiles.forEachIndexed { index, file ->
+                    val destination = File(framesDir, "frame_%05d.png".format(completedFrames + index))
+                    check(file.renameTo(destination)) {
+                        "Não foi possível organizar os quadros extraídos do GIF."
+                    }
+                }
+                completedFrames += batchFiles.size
+                batchDir.deleteRecursively()
+                onProgress(completedFrames, info.frameCount)
+            }
+        } else {
+            val arguments = buildArguments(input, outputPattern, info, info.frameIndices, allFramesSelected)
+            execute(arguments, info.frameCount, onProgress)
+        }
 
         onStage("Conferindo quantidade e resolução dos PNGs")
         val files = (0 until info.frameCount).map { index ->
@@ -105,6 +118,36 @@ internal object FfmpegFrameExtractor {
         }
         input.delete()
         return result
+    }
+
+    private fun buildArguments(
+        input: File,
+        outputPattern: String,
+        info: MediaInfo,
+        selectedIndices: List<Int>,
+        allFramesSelected: Boolean
+    ): List<String> {
+        val arguments = mutableListOf(
+            "-hide_banner", "-loglevel", "error", "-y",
+            "-threads", "0",
+            "-i", input.absolutePath,
+            "-map", "0:v:0", "-an", "-sn", "-dn"
+        )
+        val filters = mutableListOf(if (info.isGif) "format=rgba" else "format=rgb24")
+        if (!allFramesSelected) {
+            filters += "select=" + selectedIndices.joinToString("+") { "eq(n\\,$it)" }
+        }
+        arguments += listOf("-vf", filters.joinToString(","))
+        arguments += listOf(
+            "-fps_mode", "passthrough",
+            "-threads", "0",
+            "-c:v", "png",
+            "-compression_level", "1",
+            "-start_number", "0",
+            "-f", "image2",
+            outputPattern
+        )
+        return arguments
     }
 
     private fun validatePngDimensions(file: File, expectedWidth: Int, expectedHeight: Int) {
