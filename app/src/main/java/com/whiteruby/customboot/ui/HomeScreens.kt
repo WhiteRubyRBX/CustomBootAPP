@@ -4,6 +4,8 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
@@ -66,7 +69,8 @@ internal fun HomeScreen(
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().rubberBandBottom(), contentPadding = PaddingValues(bottom = 28.dp)) {
+        item { HomeHero(onCreate) }
         item {
             SingleChoiceSegmentedButtonRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
@@ -82,6 +86,62 @@ internal fun HomeScreen(
 }
 
 @Composable
+private fun HomeHero(onCreate: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    )
+                )
+            )
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), RoundedCornerShape(28.dp))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
+        ) {
+            Text(
+                "SEU ESTÚDIO DE BOOT ANIMATIONS",
+                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Text(
+            "Dê vida à\ninicialização.",
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.ExtraBold,
+            lineHeight = 38.sp,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            "Transforme vídeos e GIFs em uma boot animation para o seu Xiaomi.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(
+            onClick = onCreate,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.heightIn(min = 50.dp)
+        ) {
+            Icon(androidx.compose.material.icons.Icons.Rounded.Add, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Criar animação", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 internal fun PostCard(
     post: ExamplePost,
     details: (ExamplePost) -> Unit,
@@ -89,7 +149,28 @@ internal fun PostCard(
     playback: VideoPlaybackRegistry,
     active: Boolean
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
+    val likeScale = animateFloatAsState(
+        targetValue = if (post.vote == 1) 1.18f else 1f,
+        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f),
+        label = "post-like-scale"
+    )
+    val dislikeScale = animateFloatAsState(
+        targetValue = if (post.vote == -1) 1.18f else 1f,
+        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f),
+        label = "post-dislike-scale"
+    )
+    val saveScale = animateFloatAsState(
+        targetValue = if (post.saved) 1.14f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 480f),
+        label = "post-save-scale"
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+    Column(Modifier.fillMaxWidth().padding(14.dp)) {
         Text(post.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
             fontWeight = FontWeight.SemiBold)
         post.mediaInfo?.let { info ->
@@ -115,11 +196,13 @@ internal fun PostCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { post.vote = if (post.vote == 1) 0 else 1 }) {
                         Icon(Icons.Rounded.ThumbUp, "Gostei",
+                            modifier = Modifier.graphicsLayer { scaleX = likeScale.value; scaleY = likeScale.value },
                             tint = if (post.vote == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(post.vote.toString(), fontWeight = FontWeight.SemiBold)
                     IconButton(onClick = { post.vote = if (post.vote == -1) 0 else -1 }) {
                         Icon(Icons.Rounded.ThumbDown, "Não gostei",
+                            modifier = Modifier.graphicsLayer { scaleX = dislikeScale.value; scaleY = dislikeScale.value },
                             tint = if (post.vote == -1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -132,12 +215,13 @@ internal fun PostCard(
                 post.saved = !post.saved
                 toast(if (post.saved) "Salvo em Projetos" else "Removido de Projetos")
             }) {
-                Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (post.saved) "Remover dos projetos" else "Salvar nos projetos")
+                Icon(if (post.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (post.saved) "Remover dos projetos" else "Salvar nos projetos",
+                    modifier = Modifier.graphicsLayer { scaleX = saveScale.value; scaleY = saveScale.value })
                 Spacer(Modifier.width(4.dp)); Text(if (post.saved) "Salvo" else "Salvar")
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
 @Composable
