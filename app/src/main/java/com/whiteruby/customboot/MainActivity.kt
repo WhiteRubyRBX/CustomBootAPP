@@ -268,16 +268,35 @@ internal fun CustomBootApp(
             themeInstalling = true
             themeInstallSuccess = false
             coroutineScope.launch(Dispatchers.IO) {
-                val result = runCatching { themeInstaller.replaceBootAnimation(targetName, source.absolutePath) }
+                val result = runCatching {
+                    require(source.isFile && source.length() > 0L) {
+                        "O arquivo .mrc gerado não existe mais no armazenamento do app."
+                    }
+                    val transferDirectory = systemContext.getExternalFilesDir("shizuku-transfer")
+                        ?: error("O Android não disponibilizou o armazenamento externo do app.")
+                    check(transferDirectory.exists() || transferDirectory.mkdirs()) {
+                        "Não foi possível criar a pasta temporária para o Shizuku."
+                    }
+                    val sharedSource = File(transferDirectory, source.name)
+                    source.copyTo(sharedSource, overwrite = true)
+                    check(sharedSource.isFile && sharedSource.length() == source.length()) {
+                        "A cópia temporária do .mrc ficou incompleta."
+                    }
+                    try {
+                        themeInstaller.replaceBootAnimation(targetName, sharedSource.absolutePath)
+                    } finally {
+                        sharedSource.delete()
+                    }
+                }
                 withContext(Dispatchers.Main) {
                     themeInstalling = false
                     result.onSuccess { backup ->
                         themeError = null
                         themeInstallSuccess = true
                         message = "Boot animation substituída. Backup salvo em: $backup"
-                    }.onFailure {
+                    }.onFailure { error ->
                         themeInstallSuccess = false
-                        themeError = it.message ?: "Falha ao substituir a animação."
+                        themeError = error.message ?: "Falha ao substituir a animação."
                     }
                 }
             }
