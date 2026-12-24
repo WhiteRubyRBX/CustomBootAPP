@@ -65,6 +65,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     share: () -> Unit, toast: (String) -> Unit) {
     var showThemePicker by remember { mutableStateOf(false) }
     var selectedThemeFile by remember { mutableStateOf<String?>(null) }
+    val dashedOutlineColor = MaterialTheme.colorScheme.outline
     var themeSearch by remember { mutableStateOf("") }
     val filteredThemeFiles = remember(themeFiles, themeSearch) {
         themeFiles.filter { it.contains(themeSearch, ignoreCase = true) }
@@ -388,7 +389,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             .background(MaterialTheme.colorScheme.surface)
                             .drawBehind {
                                 drawRoundRect(
-                                    color = MaterialTheme.colorScheme.outline,
+                                    color = dashedOutlineColor,
                                     cornerRadius = CornerRadius(28.dp.toPx()),
                                     style = Stroke(
                                         width = 1.dp.toPx(),
