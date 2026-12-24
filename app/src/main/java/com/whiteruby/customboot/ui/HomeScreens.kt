@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -203,10 +204,7 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
         Box(
             Modifier.fillMaxWidth().weight(1f).heightIn(max = 440.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Brush.radialGradient(
-                    colors = listOf(Color(0xFF1B1E2B), Color(0xFF07080B)),
-                    center = androidx.compose.ui.geometry.Offset(0f, 180f), radius = 760f
-                )),
+                .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             Box(Modifier.width(160.dp).height(340.dp).clip(RoundedCornerShape(22.dp))
