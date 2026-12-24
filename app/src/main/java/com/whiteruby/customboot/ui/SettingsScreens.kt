@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (generatedFileName != null) item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
                 Text(generatedFileName, fontWeight = FontWeight.Bold)
@@ -77,7 +77,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
 @Composable
 internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
     changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             SettingsGroup("Aparência") {
                 Text("Tema", fontWeight = FontWeight.SemiBold)
@@ -113,7 +113,7 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
                 DetailLine("Duração máxima", "15 s")
                 DetailLine("FPS de saída", "Até 30")
                 DetailLine("Imagens por pasta", "Até 52")
-                DetailLine("Theme Manager", "Ainda não validado")
+                DetailLine("Instalação", "Backup automático")
             }
         }
     }
