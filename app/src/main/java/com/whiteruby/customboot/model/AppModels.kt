@@ -1,0 +1,36 @@
+package com.whiteruby.customboot.model
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.whiteruby.customboot.MediaInfo
+
+internal enum class Tab(val title: String) {
+    HOME("Início"),
+    CREATE("Criar"),
+    PROJECTS("Projetos"),
+    SETTINGS("Ajustes"),
+    PROFILE("Perfil")
+}
+
+internal enum class Step {
+    EMPTY, ANALYZING, READY, GENERATING, DONE, ERROR
+}
+
+internal enum class AuthPage {
+    LOGIN, SIGNUP, FORGOT, SENT
+}
+
+internal class ExamplePost(
+    val id: Int,
+    val title: String,
+    val videoRes: Int,
+    val fileName: String,
+    val order: Int
+) {
+    var vote by mutableIntStateOf(0)
+    var saved by mutableStateOf(false)
+    var mediaInfo by mutableStateOf<MediaInfo?>(null)
+    var mediaInfoError by mutableStateOf(false)
+}
