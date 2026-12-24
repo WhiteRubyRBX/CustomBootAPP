@@ -1,18 +1,5 @@
-package com.whiteruby.customboot
+package com.whiteruby.customboot.data
 
-import com.whiteruby.customboot.model.AuthPage
-import com.whiteruby.customboot.model.ExamplePost
-import com.whiteruby.customboot.model.Step
-import com.whiteruby.customboot.model.Tab
-import com.whiteruby.customboot.ui.theme.Brand
-import com.whiteruby.customboot.ui.theme.Lavender
-import com.whiteruby.customboot.ui.theme.LavenderSoft
-import com.whiteruby.customboot.ui.theme.Mint
-import com.whiteruby.customboot.ui.theme.Orange
-import com.whiteruby.customboot.ui.theme.CanvasLight
-import com.whiteruby.customboot.ui.theme.CanvasDark
-import com.whiteruby.customboot.ui.theme.SurfaceDark
-import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
 import android.content.Context
 import android.util.Base64

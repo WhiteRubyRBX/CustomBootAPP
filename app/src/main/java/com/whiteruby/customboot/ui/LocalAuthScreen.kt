@@ -1,5 +1,8 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.data.LocalAccount
+import com.whiteruby.customboot.data.LocalAccountStore
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

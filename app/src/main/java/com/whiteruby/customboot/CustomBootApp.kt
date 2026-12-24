@@ -1,5 +1,7 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.data.LocalAccountStore
+
 import com.whiteruby.customboot.model.AuthPage
 import com.whiteruby.customboot.model.ExamplePost
 import com.whiteruby.customboot.model.Step

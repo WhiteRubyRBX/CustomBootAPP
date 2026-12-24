@@ -1,5 +1,8 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.data.LocalAccount
+import com.whiteruby.customboot.data.LocalAccountStore
+
 import android.net.Uri
 import android.widget.ImageView
 import android.view.TextureView

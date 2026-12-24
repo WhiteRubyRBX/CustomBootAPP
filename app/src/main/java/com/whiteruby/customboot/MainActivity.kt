@@ -1,5 +1,7 @@
 package com.whiteruby.customboot
 
+import com.whiteruby.customboot.data.LocalAccountStore
+
 import android.os.Bundle
 import android.os.Build
 import androidx.activity.ComponentActivity
