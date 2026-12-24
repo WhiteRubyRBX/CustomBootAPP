@@ -52,97 +52,65 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
-    val titles = listOf("Boas-vindas ao CustomBoot", "Escolha a sua mídia", "O app monta o .mrc", "Aplique com segurança")
+    val titles = listOf(
+        "Boas-vindas ao CustomBoot",
+        "Escolha a sua mídia",
+        "O app monta o .mrc",
+        "Aplique com segurança"
+    )
     val descriptions = listOf(
         "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
-        "Vídeo ou GIF de até 15 segundos. O app analisa duração, FPS e resolução.",
-        "Até 30 FPS, com os quadros organizados em pastas de até 52 imagens.",
-        "Antes de aplicar, você confirma e um backup da animação original é feito. A compatibilidade varia entre aparelhos."
+        "Vídeo ou GIF de até 15 segundos, analisado antes da conversão.",
+        "Os quadros são organizados em pastas de até 52 imagens.",
+        "A animação original fica guardada antes de qualquer substituição."
     )
     val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
-    var direction by remember { mutableIntStateOf(1) }
     val page = pager.currentPage
-    LaunchedEffect(pager) {
-        var previous = pager.currentPage
-        snapshotFlow { pager.currentPage }.collect { current ->
-            direction = if (current >= previous) 1 else -1
-            previous = current
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding().navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onFinish) { Text("Pular", color = MaterialTheme.colorScheme.primary) }
         }
-    }
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(
-        colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = .13f), MaterialTheme.colorScheme.background),
-        radius = 1100f
-    ))) {
-        Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .padding(horizontal = 22.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { current ->
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    IntroArt(current)
+                }
+                Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
+                    Text(titles[current], fontSize = 34.sp, lineHeight = 39.sp,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.height(10.dp))
+                    Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 15.sp, lineHeight = 22.sp)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(4) { index ->
+                Box(Modifier.weight(1f).height(2.dp).clip(CircleShape)
+                    .background(if (page == index) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant))
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = {
+                if (page == 3) onFinish()
+                else scope.launch {
+                    if (reduceMotion) pager.scrollToPage(page + 1)
+                    else pager.animateScrollToPage(page + 1,
+                        animationSpec = tween(480, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
+                }
+            },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(99.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(99.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .82f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
-                ) {
-                    Row(Modifier.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(7.dp))
-                        Text("CUSTOMBOOT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onFinish) { Text("Pular") }
-            }
-            HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = true) { current ->
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    IntroReveal(visible = current == page, index = 0, direction = direction, reduceMotion = reduceMotion) {
-                        Box(Modifier.size(width = 304.dp, height = 270.dp),
-                            contentAlignment = Alignment.Center) {
-                            IntroArt(current)
-                        }
-                    }
-                    Spacer(Modifier.height(28.dp))
-                    IntroReveal(visible = current == page, index = 1, direction = direction, reduceMotion = reduceMotion) {
-                        Text(titles[current], fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.widthIn(max = 330.dp))
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    IntroReveal(visible = current == page, index = 2, direction = direction, reduceMotion = reduceMotion) {
-                        Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 15.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
-                            modifier = Modifier.widthIn(max = 320.dp))
-                    }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                repeat(4) { index ->
-                    val width by animateDpAsState(if (page == index) 26.dp else 7.dp,
-                        animationSpec = if (reduceMotion) snap() else spring(), label = "intro-indicator")
-                    Box(Modifier.width(width).height(7.dp).clip(CircleShape)
-                        .background(if (page == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Button(
-                onClick = {
-                    if (page == 3) onFinish()
-                    else {
-                        direction = 1
-                        scope.launch {
-                            if (reduceMotion) pager.scrollToPage(page + 1)
-                            else pager.animateScrollToPage(page + 1, animationSpec = tween(520, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Text(if (page == 3) "Começar a explorar" else "Continuar", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Spacer(Modifier.width(8.dp))
-                Icon(Icons.Rounded.ArrowForward, null, modifier = Modifier.size(18.dp))
-            }
+            Text(if (page == 3) "Começar a explorar" else "Continuar",
+                fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         }
     }
 }
@@ -188,42 +156,71 @@ internal fun IntroReveal(
 }
 @Composable
 internal fun IntroArt(page: Int) {
-    val reduced = LocalReduceMotion.current
-    val motion = rememberInfiniteTransition(label = "intro-art-motion")
-    val floatY by motion.animateFloat(0f, -8f, infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-float")
-    val pulse by motion.animateFloat(.42f, 1f, infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "intro-art-pulse")
     if (page == 0) {
-        MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot", Modifier.size(width = 190.dp, height = 180.dp))
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            MascotImage(R.drawable.mascote_sem_fundo, "Mascote do CustomBoot",
+                Modifier.size(width = 210.dp, height = 200.dp))
+            HorizontalDivider(Modifier.width(220.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        }
         return
     }
-    Box(Modifier.size(width = 280.dp, height = 230.dp), contentAlignment = Alignment.Center) {
-        when (page) {
-            1 -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf("MP4", "GIF").forEachIndexed { index, label ->
-                    Column(
-                        Modifier.size(width = 88.dp, height = 112.dp)
-                            .offset(y = if (reduced) 0.dp else (if (index == 0) floatY else -floatY * .7f).dp)
-                            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Rounded.Movie, null, tint = Brand, modifier = Modifier.size(34.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(label, fontWeight = FontWeight.Bold)
+    when (page) {
+        1 -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                repeat(10) { index ->
+                    Column(Modifier.weight(1f).height(112.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color.Black)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(5.dp)),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Box(Modifier.size(10.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary))
                     }
                 }
             }
-            2 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(3) { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(4) { col -> Box(Modifier.size(44.dp, 66.dp).graphicsLayer {
-                        val active = (row + col) % 3 == 0
-                        alpha = if (!active) .28f else if (reduced) .95f else pulse
-                        scaleX = if (reduced || !active) 1f else .88f + pulse * .12f
-                        scaleY = scaleX
-                    }.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = if ((row + col) % 3 == 0) .95f else .28f))) }
-                } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("0 s", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall)
+                Text("15 s", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall)
             }
-            else -> Icon(Icons.Rounded.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(128.dp).offset(y = if (reduced) 0.dp else floatY.dp))
+        }
+        2 -> Surface(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("boot.mrc", "  desc.txt", "  part0/   52 imagens",
+                    "  part1/   52 imagens", "  part2/   até 52").forEach { line ->
+                    Text(line, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        color = if (line.startsWith("boot")) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically) {
+            listOf(false, true).forEach { isNew ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.width(112.dp).height(224.dp).clip(RoundedCornerShape(22.dp))
+                        .background(Color.Black)
+                        .border(if (isNew) 2.dp else 1.dp,
+                            if (isNew) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                            RoundedCornerShape(22.dp)),
+                        contentAlignment = Alignment.Center) {
+                        if (isNew) Box(Modifier.size(30.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary))
+                        else Text("—", color = Color.White.copy(alpha = .6f))
+                    }
+                    Text(if (isNew) "A sua animação" else "Original guardada",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (!isNew) Spacer(Modifier.width(18.dp))
+            }
         }
     }
 }
