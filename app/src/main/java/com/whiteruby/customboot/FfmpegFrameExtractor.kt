@@ -67,7 +67,7 @@ internal object FfmpegFrameExtractor {
                 val batchFiles = (0 until indices.size).map { index ->
                     File(batchDir, "frame_%05d.png".format(index)).also { frame ->
                         check(frame.isFile && frame.length() > 0L) {
-                            "FFmpeg não extraiu o quadro \${indices[index]} do GIF."
+                            "FFmpeg não extraiu o quadro ${indices[index]} do GIF."
                         }
                     }
                 }
