@@ -44,14 +44,6 @@ internal fun ProfileScreen(account: LocalAccount, store: LocalAccountStore, onAc
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            Text(
-                "Seu perfil",
-                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        item {
             Column(
                 Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(top = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
