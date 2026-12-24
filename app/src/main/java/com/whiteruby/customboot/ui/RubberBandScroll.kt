@@ -23,8 +23,8 @@ import kotlin.math.min
  * Adds a damped, edge rubber-band response to a vertical scroll container.
  *
  * The content follows an over-scroll gesture with resistance, then settles back
- * using a spring. The top edge remains unchanged so normal pull gestures are not
- * hijacked. Respect the app's reduced-motion preference.
+ * using a spring. Both the top and bottom boundaries respond consistently.
+ * Respect the app's reduced-motion preference.
  */
 internal fun Modifier.rubberBandOverscroll(
     maxStretch: androidx.compose.ui.unit.Dp = 58.dp,
