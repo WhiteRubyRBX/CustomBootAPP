@@ -528,6 +528,7 @@ private fun SourceMediaPreview(uri: Uri?, fileName: String?, modifier: Modifier 
     AndroidView(
         factory = { context ->
             VideoView(context).apply {
+                tag = uri.toString()
                 setVideoURI(uri)
                 setOnPreparedListener { player -> player.isLooping = true; start() }
             }
