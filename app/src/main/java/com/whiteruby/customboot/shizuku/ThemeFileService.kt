@@ -14,12 +14,12 @@ class ThemeFileService : IThemeFileService.Stub() {
         for (directory in candidateDirectories()) {
             val (names, method) = enumerateMrcNames(directory)
             found += names
-            report += "\${directory.absolutePath}: $method"
+            report += "${directory.absolutePath}: $method"
         }
         if (found.isEmpty()) {
             throw IllegalStateException(
-                "Nenhum .mrc foi encontrado. UID Shizuku: \${Os.getuid()}. " +
-                    "Diagnóstico: \${report.joinToString(" | ")}. Verifique o acesso do serviço ao diretório."
+                "Nenhum .mrc foi encontrado. UID Shizuku: ${Os.getuid()}. " +
+                    "Diagnóstico: ${report.joinToString(" | ")}. Verifique o acesso do serviço ao diretório."
             )
         }
         return found.sortedBy { it.lowercase() }.toMutableList()
@@ -67,14 +67,14 @@ class ThemeFileService : IThemeFileService.Stub() {
                     .distinct()
                     .toList() to "toybox ls (exit=0)"
             } else {
-                emptyList<String>() to "toybox ls (exit=$exit): \${output.trim().take(160)}"
+                emptyList<String>() to "toybox ls (exit=$exit): ${output.trim().take(160)}"
             }
         }.getOrElse {
-            emptyList<String>() to "toybox ls falhou: \${it.javaClass.simpleName}: \${it.message}"
+            emptyList<String>() to "toybox ls falhou: ${it.javaClass.simpleName}: ${it.message}"
         }
         if (shell.first.isNotEmpty()) return shell
-        val state = "exists=\${directory.exists()}, dir=\${directory.isDirectory}, canRead=\${directory.canRead()}"
-        return emptyList<String>() to "\${shell.second}; $state"
+        val state = "exists=${directory.exists()}, dir=${directory.isDirectory}, canRead=${directory.canRead()}"
+        return emptyList<String>() to "${shell.second}; $state"
     }
 
     override fun replaceBootAnimation(targetName: String, generatedPath: String): String {
@@ -96,7 +96,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         if (!backupDirectory.exists() && !backupDirectory.mkdirs()) {
             throw IllegalStateException("Não foi possível criar a pasta de backup.")
         }
-        val backup = File(backupDirectory, "\${System.currentTimeMillis()}_\${target.name}")
+        val backup = File(backupDirectory, "${System.currentTimeMillis()}_${target.name}")
         val originalHash = sha256(target)
         copyAndSync(target, backup)
         if (!backup.isFile || backup.length() != target.length() || sha256(backup) != originalHash) {
@@ -105,7 +105,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         }
 
         val generatedHash = sha256(generated)
-        val temporary = File(directory, ".\${target.name}.\${System.currentTimeMillis()}.tmp")
+        val temporary = File(directory, ".${target.name}.${System.currentTimeMillis()}.tmp")
         try {
             copyAndSync(generated, temporary)
             validateMrc(temporary)
@@ -116,25 +116,25 @@ class ThemeFileService : IThemeFileService.Stub() {
                 Os.rename(temporary.absolutePath, target.absolutePath)
             } catch (error: Throwable) {
                 throw IllegalStateException(
-                    "Não foi possível substituir atomicamente. Original preservado. Backup: \${backup.absolutePath}",
+                    "Não foi possível substituir atomicamente. Original preservado. Backup: ${backup.absolutePath}",
                     error
                 )
             }
             if (!target.isFile || sha256(target) != generatedHash) {
-                val restore = File(directory, ".\${target.name}.restore.\${System.currentTimeMillis()}")
+                val restore = File(directory, ".${target.name}.restore.${System.currentTimeMillis()}")
                 try {
                     copyAndSync(backup, restore)
                     Os.rename(restore.absolutePath, target.absolutePath)
                 } catch (restoreError: Throwable) {
                     throw IllegalStateException(
-                        "A verificação falhou e a restauração também. Backup: \${backup.absolutePath}",
+                        "A verificação falhou e a restauração também. Backup: ${backup.absolutePath}",
                         restoreError
                     )
                 } finally {
                     restore.delete()
                 }
                 throw IllegalStateException(
-                    "A verificação final falhou. Original restaurado. Backup: \${backup.absolutePath}"
+                    "A verificação final falhou. Original restaurado. Backup: ${backup.absolutePath}"
                 )
             }
             return backup.absolutePath
