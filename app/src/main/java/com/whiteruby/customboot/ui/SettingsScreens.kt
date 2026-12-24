@@ -77,12 +77,32 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
 }
 
 @Composable
-internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean, signedIn: Boolean,
-    changeTheme: (String) -> Unit, changeMotion: (Boolean) -> Unit, showIntro: () -> Unit, account: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().rubberBandOverscroll(), contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+internal fun SettingsScreen(
+    theme: String,
+    reduceMotion: Boolean,
+    guest: Boolean,
+    signedIn: Boolean,
+    changeTheme: (String) -> Unit,
+    changeMotion: (Boolean) -> Unit,
+    showIntro: () -> Unit,
+    account: () -> Unit
+) {
+    LazyColumn(
+        Modifier.fillMaxSize().rubberBandOverscroll(),
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         item {
-            SettingsGroup("Aparência") {
-                Text("Tema", fontWeight = FontWeight.SemiBold)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("Seu espaço, suas regras.", style = MaterialTheme.typography.headlineSmall)
+                Text("Ajuste a aparência, o movimento e a sua conta.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        item {
+            SettingsGroup("APARÊNCIA", Icons.Rounded.Palette) {
+                Text("Tema do aplicativo", fontWeight = FontWeight.SemiBold)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf("system" to "Sistema", "light" to "Claro", "dark" to "Escuro")
                         .forEachIndexed { index, (value, label) ->
@@ -90,44 +110,123 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
                                 selected = theme == value,
                                 onClick = { changeTheme(value) },
                                 shape = SegmentedButtonDefaults.itemShape(index, 3),
-                                label = { Text(label) }
+                                label = { Text(label, maxLines = 1) }
                             )
                         }
                 }
-                HorizontalDivider()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Reduzir movimento", fontWeight = FontWeight.SemiBold)
-                        
+                        Text("Desativa efeitos decorativos e molas.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
                     }
-                    Switch(reduceMotion, changeMotion)
+                    Switch(checked = reduceMotion, onCheckedChange = changeMotion)
                 }
             }
         }
         item {
-            SettingsGroup("Conta") {
-                OutlinedButton(onClick = account, Modifier.fillMaxWidth()) { Text(if (guest || signedIn) "Sair da conta" else "Entrar na conta") }
+            SettingsGroup("CONTA", Icons.Rounded.Person) {
+                SettingsActionRow(
+                    title = if (guest) "Conta de visitante" else if (signedIn) "Gerenciar conta local" else "Entrar na conta",
+                    description = if (guest) "Entre para manter seus dados locais organizados."
+                        else "Perfil, dados locais e sessão.",
+                    icon = Icons.Rounded.AccountCircle,
+                    onClick = account
+                )
             }
         }
-        item { SettingsGroup("Ajuda") { OutlinedButton(onClick = showIntro, Modifier.fillMaxWidth()) { Text("Ver a introdução de novo") } } }
         item {
-            SettingsGroup("Regras do arquivo") {
+            SettingsGroup("AJUDA", Icons.Rounded.HelpOutline) {
+                SettingsActionRow(
+                    title = "Ver introdução",
+                    description = "Relembre como converter e aplicar uma animação.",
+                    icon = Icons.Rounded.Slideshow,
+                    onClick = showIntro
+                )
+            }
+        }
+        item {
+            SettingsGroup("REGRAS DE CONVERSÃO", Icons.Rounded.Tune) {
                 DetailLine("Duração máxima", "15 s")
                 DetailLine("FPS de saída", "Até 30")
-                DetailLine("Imagens por pasta", "Até 52")
-                DetailLine("Instalação", "Backup automático")
+                DetailLine("Quadros por pasta", "Até 52")
+                DetailLine("Substituição", "Backup automático")
             }
+        }
+        item {
+            Text(
+                "CustomBoot • Ferramenta local para criar boot animations",
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
 
 @Composable
-internal fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-        Column(Modifier.fillMaxWidth(), content = content)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+private fun SettingsActionRow(
+    title: String,
+    description: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(23.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold)
+                Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Icon(Icons.Rounded.ChevronRight, null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+internal fun SettingsGroup(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(19.dp))
+                Spacer(Modifier.width(9.dp))
+                Text(title, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    letterSpacing = .8.sp)
+            }
+            content()
+        }
     }
 }
 
