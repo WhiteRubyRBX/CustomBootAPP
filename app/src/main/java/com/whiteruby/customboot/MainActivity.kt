@@ -202,10 +202,17 @@ internal fun CustomBootApp(
                 if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     runCatching { Shizuku.getUid() }.onSuccess { uid ->
                         shizukuUid = uid
-                        shizukuStatus = if (uid == 0) {
-                            bindThemeInstaller()
-                            "Conectado com root"
-                        } else "Conectado via ADB (root necessário)"
+                        shizukuStatus = when (uid) {
+                            0 -> {
+                                bindThemeInstaller()
+                                "Conectado via root"
+                            }
+                            2000 -> {
+                                bindThemeInstaller()
+                                "Conectado via ADB (shell)"
+                            }
+                            else -> "UID Shizuku não suportado: $uid"
+                        }
                     }.onFailure { shizukuStatus = "Não foi possível verificar o nível de acesso" }
                 } else shizukuStatus = "Permissão do Shizuku negada"
             }
@@ -232,10 +239,17 @@ internal fun CustomBootApp(
             } else if (Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 val uid = Shizuku.getUid()
                 shizukuUid = uid
-                shizukuStatus = if (uid == 0) {
-                    bindThemeInstaller()
-                    "Conectado com root"
-                } else "Conectado via ADB (root necessário)"
+                shizukuStatus = when (uid) {
+                    0 -> {
+                        bindThemeInstaller()
+                        "Conectado via root"
+                    }
+                    2000 -> {
+                        bindThemeInstaller()
+                        "Conectado via ADB (shell)"
+                    }
+                    else -> "UID Shizuku não suportado: $uid"
+                }
             } else {
                 Shizuku.requestPermission(7318)
                 shizukuStatus = "Aguardando autorização"
