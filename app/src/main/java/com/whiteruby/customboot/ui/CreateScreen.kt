@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,10 +64,10 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
-    var showThemePicker by remember { mutableStateOf(false) }
-    var selectedThemeFile by remember { mutableStateOf<String?>(null) }
+    var showThemePicker by rememberSaveable { mutableStateOf(false) }
+    var selectedThemeFile by rememberSaveable { mutableStateOf<String?>(null) }
     val dashedOutlineColor = MaterialTheme.colorScheme.outline
-    var themeSearch by remember { mutableStateOf("") }
+    var themeSearch by rememberSaveable { mutableStateOf("") }
     val filteredThemeFiles = remember(themeFiles, themeSearch) {
         themeFiles.filter { it.contains(themeSearch, ignoreCase = true) }
     }
@@ -227,7 +228,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             }
                         }
                         if (themeDiagnostics.isNotBlank()) {
-                            var showDiagnostics by remember { mutableStateOf(false) }
+                            var showDiagnostics by rememberSaveable { mutableStateOf(false) }
                             Column {
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 TextButton(onClick = { showDiagnostics = !showDiagnostics },
@@ -319,7 +320,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         }
                         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(
-                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 if (themeInstallSuccess) {
