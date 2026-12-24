@@ -149,7 +149,6 @@ internal fun VideoPreview(
 ) {
     val rootView = LocalView.current.rootView
     var visibleFraction by remember(post.id) { mutableFloatStateOf(0f) }
-    val activePostId = playback.activePostId
     val visibilityModifier = modifier.onGloballyPositioned { coordinates ->
         val bounds = coordinates.boundsInWindow()
         val viewportHeight = rootView.height.toFloat()
