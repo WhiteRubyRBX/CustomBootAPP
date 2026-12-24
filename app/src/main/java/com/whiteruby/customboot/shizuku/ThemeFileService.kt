@@ -90,6 +90,7 @@ class ThemeFileService : IThemeFileService.Stub() {
             "/storage/emulated/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation",
             "/data/media/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation",
             "/mnt/user/0/primary/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation",
+            "/mnt/user/0/emulated/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation",
             "/mnt/runtime/default/emulated/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation",
             "/sdcard/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation"
         )
