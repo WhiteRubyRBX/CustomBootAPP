@@ -44,33 +44,60 @@ object MrcGenerator {
             require(!info.isGif || movie != null) { "Não foi possível decodificar o GIF." }
             if (!info.isGif) retriever = MediaMetadataRetriever().apply { setDataSource(context, uri) }
 
-            for ((index, timestamp) in info.frameTimestampsMs.withIndex()) {
-                currentCoroutineContext().ensureActive()
-                val bitmap = if (movie != null) {
-                    Bitmap.createBitmap(info.width, info.height, Bitmap.Config.ARGB_8888).also { frame ->
-                        movie.setTime(timestamp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-                        movie.draw(Canvas(frame), 0f, 0f)
-                    }
-                } else {
-                    retriever!!.getFrameAtTime(timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
-                        ?: error("Falha ao decodificar o quadro ${index + 1}.")
+            if (movie != null) {
+                for ((index, timestamp) in info.frameTimestampsMs.withIndex()) {
+                    currentCoroutineContext().ensureActive()
+                    val bitmap = Bitmap.createBitmap(info.width, info.height, Bitmap.Config.ARGB_8888)
+                    movie.setTime(timestamp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                    movie.draw(Canvas(bitmap), 0f, 0f)
+                    writeFrame(bitmap, info, framesDir, index)
+                    onProgress(index + 1, info.frameCount)
                 }
-                try {
-                    val normalized = normalize(bitmap, info.width, info.height)
-                    try {
-                        val frameFile = File(framesDir, "frame_%05d.png".format(index))
-                        FileOutputStream(frameFile).use { stream ->
-                            check(normalized.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
-                                "Falha ao codificar PNG ${index + 1}."
-                            }
+            } else if (android.os.Build.VERSION.SDK_INT >= 28) {
+                val selected = info.frameIndices.withIndex().associate { it.value to it.index }
+                val sourceCount = info.sourceFrameCount.coerceAtLeast(info.frameIndices.maxOrNull()?.plus(1) ?: 0)
+                val batchSize = 4
+                var completed = 0
+                for (start in 0 until sourceCount step batchSize) {
+                    currentCoroutineContext().ensureActive()
+                    val count = minOf(batchSize, sourceCount - start)
+                    val batch = runCatching { retriever!!.getFramesAtIndex(start, count) }.getOrNull()
+                    if (batch != null) {
+                        batch.forEachIndexed { offset, bitmap ->
+                            val sourceIndex = start + offset
+                            val outputIndex = selected[sourceIndex]
+                            if (outputIndex != null) {
+                                writeFrame(bitmap, info, framesDir, outputIndex)
+                                completed++
+                                onProgress(completed, info.frameCount)
+                            } else bitmap.recycle()
                         }
-                    } finally {
-                        if (normalized !== bitmap) normalized.recycle()
+                    } else {
+                        for (sourceIndex in start until start + count) {
+                            val outputIndex = selected[sourceIndex] ?: continue
+                            currentCoroutineContext().ensureActive()
+                            val timestamp = info.frameTimestampsMs[outputIndex]
+                            val bitmap = retriever!!.getFrameAtTime(
+                                timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
+                            ) ?: error("Falha ao decodificar o quadro ${outputIndex + 1}.")
+                            writeFrame(bitmap, info, framesDir, outputIndex)
+                            completed++
+                            onProgress(completed, info.frameCount)
+                        }
                     }
-                } finally {
-                    bitmap.recycle()
                 }
-                onProgress(index + 1, info.frameCount)
+                check(completed == info.frameCount) {
+                    "A decodificação retornou $completed de ${info.frameCount} quadros."
+                }
+            } else {
+                for ((index, timestamp) in info.frameTimestampsMs.withIndex()) {
+                    currentCoroutineContext().ensureActive()
+                    val bitmap = retriever!!.getFrameAtTime(
+                        timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
+                    ) ?: error("Falha ao decodificar o quadro ${index + 1}.")
+                    writeFrame(bitmap, info, framesDir, index)
+                    onProgress(index + 1, info.frameCount)
+                }
             }
             retriever?.release()
             retriever = null
@@ -108,6 +135,24 @@ object MrcGenerator {
             retriever?.release()
             temporary.delete()
             work.deleteRecursively()
+        }
+    }
+
+    private suspend fun writeFrame(bitmap: Bitmap, info: MediaInfo, framesDir: File, index: Int) {
+        try {
+            val normalized = normalize(bitmap, info.width, info.height)
+            try {
+                val frameFile = File(framesDir, "frame_%05d.png".format(index))
+                FileOutputStream(frameFile).use { stream ->
+                    check(normalized.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
+                        "Falha ao codificar PNG ${index + 1}."
+                    }
+                }
+            } finally {
+                if (normalized !== bitmap) normalized.recycle()
+            }
+        } finally {
+            bitmap.recycle()
         }
     }
 
