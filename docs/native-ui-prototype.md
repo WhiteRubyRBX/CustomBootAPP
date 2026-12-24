@@ -1,63 +1,42 @@
-# Native UI prototype
+# CustomBootAPP · interface nativa
 
-## Source of truth
+## Referência visual
 
-The visual and interaction reference is the user-supplied `CustomBoot-prototipo (3).html`. This is a native Jetpack Compose implementation, not an embedded WebView. The HTML's layout, color tokens, spacing, typography, component shapes, screen states, and motion are the design baseline. Android-native controls are adapted only where platform behavior requires it.
+A referência vigente é `CustomBoot-prototipo-v3.html`, acompanhada de `ajuste-v3.md` e das capturas em `referencias-v3.zip`. A escala é 1 px do HTML = 1 dp no Compose. O tema escuro é a primeira referência de validação; o claro deve preservar a mesma hierarquia e espaçamento.
 
-## Included screens and flows
+## Tokens visuais
 
-- Four-page onboarding with horizontal paging, page indicator, skip action, directional page movement, and HTML-matched staggered content reveal (520 ms, 70 ms per child, 48 px directional offset, 0.96 → 1 scale, cubic-bezier .22/1/.36/1). The illustration enters first, followed by the title and description. Reduced motion skips the reveal and uses immediate page changes.
-- Simulated login, account creation, password recovery, email-sent state, and guest entry.
-- Mascot expression state: normal at rest; wide-eyed while the password field is focused and while login/Google entry is in progress.
-- Four-tab shell: Home, Create, Projects, and Settings.
-- Local example feed with sorting, votes, saving, and detail presentation.
-- Create flow states: empty, analyzing, ready, generating, done, and error presentation.
-- Light/dark appearance, reduced-motion preference, and intro replay.
-- Snackbar feedback and Compose transitions.
+- Escuro: fundo `#151011`, superfície `#201819`, superfície elevada `#2C2223`, texto `#F5EDE8`, texto secundário `#BBABA8`, divisores `#322728`, laranja `#FF7A33`, destaque `#FF9C66`, sucesso `#90D7A2`.
+- Claro: fundo `#F7F4F3`, superfície `#FFFFFF`, texto `#211719`, texto secundário `#6C5C5E`, divisores `#E5DCDA`, laranja `#A93D08`.
+- Dynamic color desativado. Títulos usam Fredoka; dados, rótulos e botões usam Roboto.
+- Botões em pílula com 52 dp; campos com raio de 12 dp; prévias com raio de 16 dp; folhas e formulários com raio superior de 28 dp.
+- Não usar glassmorphism, gradientes decorativos, brilho atrás do mascote ou sombras coloridas. Cartões de feed, projetos, ajustes e perfil são substituídos por listas planas e divisores.
 
-## Mascot asset status
+## Telas e navegação
 
-The supplied HTML contains both transparent WebP data URIs (M1 normal and M2 wide-eyed). Their decoded source dimensions are 360 × 332 RGBA and 454 × 480 RGBA respectively, each with a real alpha channel. The current drawable assets in this branch have not yet been replaced with those extracted payloads; this transfer is pending. The Compose mascot keeps the existing 3-second float, 160 ms crossfade, and spring expression response. The wide-eyed expression is shown while the password field is focused and during simulated sign-in.
+- Introdução com quatro páginas e quatro indicadores lineares: mascote, sequência de quadros, estrutura real do MRC e comparação entre animação original e personalizada.
+- Login/cadastro local com mascote expressivo, campos rotulados e tema correspondente à preferência do app. A autenticação ainda é local, sem Firebase ou Google OAuth real.
+- Navegação inferior com quatro destinos: Início, Criar, Projetos e Ajustes. Perfil é aberto pelo avatar no topo.
+- Início apresenta feed plano, controle segmentado e prévias de vídeo dentro de molduras de telefone.
+- Criar apresenta seletor em formato de telefone com contorno tracejado. Os estados de mídia pronta, geração e conclusão usam superfícies sólidas e prévia da mídia em uma moldura de telefone.
+- Projetos, Ajustes e Perfil usam hierarquia tipográfica, linhas e divisores, sem cartões decorativos.
 
-## Explicitly not implemented in this phase
+## Conversão e instalação
 
-- Selecting and decoding real media.
-- Real media analysis or MRC generation.
-- Creating, validating, exporting, or sharing a real MRC file.
-- Installing or replacing Xiaomi Theme Manager boot animations.
-- Backup, restore, Shizuku, root, or Theme Manager integration.
-- Real account authentication, Google sign-in, remote feed, or server persistence.
+- A conversão real é feita pelo pipeline de análise, extração e geração MRC. A estrutura de saída respeita até 52 PNGs por pasta `partN`, sem pastas vazias, e o FPS de saída é limitado a 30 sem duplicar quadros.
+- O compartilhamento cria uma cópia independente do MRC em `Download/CustomBoot`.
+- A substituição Xiaomi usa um explorador interno em tela cheia, alimentado pelo serviço Shizuku, porque o seletor de documentos do Android normalmente não consegue navegar em `Android/data` de outro app. A lista é filtrável e permite selecionar um arquivo MRC específico.
+- Antes da substituição, o serviço cria um backup e confere o SHA-256. A cópia nova é validada como ZIP com `desc.txt` e PNGs, escrita em arquivo temporário e aplicada por rename atômico. Não apaga o original como fallback quando o rename falha.
+- A compatibilidade real do caminho e da operação ainda precisa ser confirmada no aparelho Xiaomi. Diagnósticos de UID e caminhos são exibidos no explorador.
 
-The create flow uses sample values and timed UI-only progress. The sample filename is fictional. The apply action is disabled. Login and Google controls are demonstrations only and must not be presented as real authentication.
+## Movimento e acessibilidade
 
-## Design and motion notes
+- Compose controla navegação, estados e transições. Lottie é usado apenas para feedback vetorial local.
+- A opção Reduzir movimento deve desativar animações não essenciais.
+- Alvos de toque devem ter pelo menos 48 dp; ícones interativos precisam de descrições acessíveis.
 
-The motion system combines Jetpack Compose transitions with Airbnb Lottie Compose 6.7.1 (Apache-2.0). The mascot preserves the HTML's 160 ms opacity / overshooting scale response and 3-second float using Compose state-driven animation. Tab changes use a restrained directional slide with fade; auth headings use a short vertical fade/slide; auth layout changes animate their size; and onboarding replays the HTML's complete staggered reveal on every page change. Lottie is reserved for expressive vector feedback: a continuously rotating segmented loader during the analysis state and a one-shot overshooting success mark on completion. The mascot's original WebP artwork remains untouched. Reduced motion replaces Lottie playback with static Compose indicators and also disables the mascot float and decorative transitions. Both Lottie files are bundled locally and do not require network access.
+## Validação pendente
 
-The Android UI is structurally native; exact pixel parity with a browser is not guaranteed because typography metrics, text fields, insets, and rendering differ between platforms. Remaining work includes a full screen-by-screen visual comparison, custom HTML-matched text fields/navigation/details transitions, and device screenshot review.
-
-## Animation dependencies and assets
-
-- `com.airbnb.android:lottie-compose:6.7.1` (Apache-2.0) provides native vector animation playback in Compose.
-- `res/raw/boot_loader.json` is the looping segmented loader used during the analysis demonstration.
-- `res/raw/boot_success.json` is the one-shot success confirmation.
-- Compose remains responsible for navigation, mascot state, layout and simple transitions. Lottie is reserved for authored vector feedback.
-- Reduced motion uses static Compose fallbacks for both Lottie states.
-
-## Validation status
-
-A successful CI build and tests are required before describing this revision as compiled. It has not yet been installed or visually validated on a physical Xiaomi device. The workflow is intended to run only for `pull_request` events.
-
-
-## Reference-library compatibility decisions
-
-The current `skills.md` is normative: its web/React/CSS references (Motion for JavaScript, Anime.js, Motion Canvas, Manim, Two.js, Konva, TweenJS, Shifty, Ola, React Bits, Magic UI, Aceternity UI, Motion Primitives and similar catalogs) are research sources, not Android runtime dependencies. They are not copied into the APK because they target browsers, JavaScript, Python, or video production. Their applicable motion principles are translated into Compose. Lottie Compose is the currently adopted external Android animation runtime; Compose owns state-driven transitions, paging, stagger, accessibility, and reduced-motion behavior. Dependencies are added only when a concrete native use case and maintenance/license/size trade-off are justified.
-
-
-## Login visual refresh and system appearance
-
-The login screen has a layered, theme-aware Material 3 composition with dynamic wallpaper-derived colors on Android 12+ when Appearance is set to System, tonal surfaces, restrained outline/elevation, icon-led fields, stronger typographic hierarchy, and a vertical staggered entrance. Reduced motion bypasses the sequence. Authentication and Google sign-in remain demonstrations.
-
-## Home detail motion
-
-Selecting a sample preview opens the detail sheet with a 480 ms scale-up on the preview and a top-to-bottom reveal. Text and metadata use 360 ms transitions with a 120 ms initial delay plus 60 ms per subsequent element. Reduced motion presents the final state immediately.
+- Build e testes unitários no GitHub Actions após as alterações mais recentes.
+- Comparação visual em aparelho nas telas escura e clara, incluindo 360 × 640 dp e escala de fonte 1,3.
+- Teste de instalação/substituição/restauração com um MRC real no Theme Manager do Xiaomi.
