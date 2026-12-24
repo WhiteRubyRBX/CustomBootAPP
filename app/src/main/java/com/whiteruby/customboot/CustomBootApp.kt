@@ -378,6 +378,7 @@ internal fun CustomBootApp(
                     tab = tab,
                     avatarUri = account?.avatarUri.orEmpty(),
                     avatarIsVideo = account?.avatarIsVideo == true,
+                    showChrome = details == null,
                     snackbarHostState = snackbar,
                     onProfileClick = { tab = Tab.PROFILE },
                     onTabSelected = { tab = it }

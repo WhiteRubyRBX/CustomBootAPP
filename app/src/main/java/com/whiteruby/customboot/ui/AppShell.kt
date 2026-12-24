@@ -24,6 +24,7 @@ internal fun AppShell(
     tab: Tab,
     avatarUri: String,
     avatarIsVideo: Boolean,
+    showChrome: Boolean,
     snackbarHostState: SnackbarHostState,
     onProfileClick: () -> Unit,
     onTabSelected: (Tab) -> Unit,
@@ -35,7 +36,7 @@ internal fun AppShell(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            if (showChrome) TopAppBar(
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
@@ -85,7 +86,7 @@ internal fun AppShell(
             )
         },
         bottomBar = {
-            NavigationBar(
+            if (showChrome) NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets.navigationBars

@@ -93,7 +93,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             Spacer(Modifier.height(8.dp))
             if (signup) {
                 AuthFieldLabel("Nome ou apelido")
-                OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().height(52.dp),
+                OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     singleLine = true, shape = RoundedCornerShape(12.dp))
                 AuthFieldLabel("Username")
                 OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -101,7 +101,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             }
             AuthFieldLabel(if (signup) "E-mail" else "E-mail ou username")
             OutlinedTextField(identifier, { identifier = it; error = "" },
-                Modifier.fillMaxWidth().height(56.dp), singleLine = true,
+                Modifier.fillMaxWidth().heightIn(min = 56.dp), singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 shape = RoundedCornerShape(12.dp))
             if (!signup) {
