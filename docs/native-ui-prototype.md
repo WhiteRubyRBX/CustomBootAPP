@@ -36,6 +36,7 @@ A referência vigente é `CustomBoot-prototipo-v3.html`, acompanhada de `ajuste-
 - Alvos de toque devem ter pelo menos 48 dp; ícones interativos precisam de descrições acessíveis.
 
 ## Validação pendente
+- GIFs acima de 32 MB são recusados antes da decodificação para limitar o consumo de memória; reduzir ou otimizar o arquivo é necessário antes de importar.
 
 - Build e testes unitários no GitHub Actions após as alterações mais recentes.
 - Comparação visual em aparelho nas telas escura e clara, incluindo 360 × 640 dp e escala de fonte 1,3.

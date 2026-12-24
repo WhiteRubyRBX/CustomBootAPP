@@ -192,23 +192,46 @@ class ThemeFileService : IThemeFileService.Stub() {
             }
 
             val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
-            require(lines.firstOrNull()?.matches(Regex("[0-9]+ [0-9]+ [0-9]+")) == true) {
-                "O cabeçalho do desc.txt é inválido."
-            }
+            val header = lines.firstOrNull()?.trim()?.split(Regex("\\s+"))
+                ?.mapNotNull(String::toIntOrNull).orEmpty()
+            require(
+                header.size == 3 &&
+                    header[0] in 1..8192 &&
+                    header[1] in 1..8192 &&
+                    header[2] in 1..30
+            ) { "O cabeçalho do desc.txt deve conter largura, altura e FPS válidos." }
+
             val partLines = lines.drop(1)
             require(partLines.isNotEmpty() && partLines.indices.all { index ->
                 partLines[index] == "c 1 0 part$index"
             }) { "As pastas partN do desc.txt não estão em sequência." }
-            val directories = names.filter(partDirectoryPattern::matches)
-            require(directories.size == partLines.size) {
+
+            val expectedDirectories = partLines.indices.map { "part$it/" }.toSet()
+            val actualDirectories = names.filter(partDirectoryPattern::matches).toSet()
+            require(actualDirectories == expectedDirectories) {
                 "As pastas do ZIP não correspondem ao desc.txt."
             }
-            require(entries.size == 1 + directories.size + frameEntries.size) {
+
+            val framesByPart = frameEntries.groupBy { it.name.substringBefore('/') }
+            require(framesByPart.keys.all { "$it/" in expectedDirectories }) {
+                "Há quadros associados a uma pasta partN não declarada."
+            }
+            for (partIndex in partLines.indices) {
+                val partName = "part$partIndex"
+                val frames = framesByPart[partName].orEmpty().map { it.name }.sorted()
+                require(frames.size in 1..52) {
+                    "A pasta $partName deve conter entre 1 e 52 quadros."
+                }
+                val firstFrameIndex = partIndex * 52
+                require(frames.indices.all { offset ->
+                    frames[offset] == "$partName/1_${(firstFrameIndex + offset).toString().padStart(5, '0')}.png"
+                }) { "A numeração dos quadros em $partName está inválida." }
+            }
+            require(entries.size == 1 + actualDirectories.size + frameEntries.size) {
                 "O arquivo contém entradas inesperadas."
             }
         }
     }
-
     override fun destroy() { System.exit(0) }
 
     companion object {
