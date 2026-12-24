@@ -173,7 +173,10 @@ internal fun StatePanel(title: String, description: String, loading: Boolean, re
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (loading) MotionLoader()
             Text(title, fontWeight = FontWeight.Bold)
-            
+            if (retry != null && description.isNotBlank()) {
+                Text(description, color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center)
+            }
             retry?.let { Button(onClick = it, Modifier.fillMaxWidth()) { Text("Escolher outro arquivo") } }
         }
     }
