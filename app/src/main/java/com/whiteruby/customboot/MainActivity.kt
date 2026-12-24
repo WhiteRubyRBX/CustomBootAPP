@@ -472,7 +472,24 @@ internal fun CustomBootApp(
                             NavigationBarItem(
                                 selected = tab == destination,
                                 onClick = { tab = destination },
-                                icon = { Icon(icon, destination.title) },
+                                icon = {
+                                    val iconScale by animateFloatAsState(
+                                        targetValue = if (tab == destination) 1.08f else 1f,
+                                        animationSpec = if (reduceMotion) snap() else spring(
+                                            dampingRatio = 0.62f,
+                                            stiffness = 520f
+                                        ),
+                                        label = "navigation-icon-${destination.name}"
+                                    )
+                                    Icon(
+                                        icon,
+                                        destination.title,
+                                        modifier = Modifier.graphicsLayer {
+                                            scaleX = iconScale
+                                            scaleY = iconScale
+                                        }
+                                    )
+                                },
                                 label = { Text(destination.title) },
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -506,8 +523,22 @@ internal fun CustomBootApp(
                     },
                     label = "tab-motion"
                 ) { selected ->
-                    if (details != null) {
-                        playback?.let { registry -> PostDetails(details!!, registry) { details = null } }
+                    AnimatedContent(
+                        targetState = details,
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            } else {
+                                (fadeIn(tween(180)) + slideInVertically(
+                                    spring(dampingRatio = 0.82f, stiffness = 420f)
+                                ) { it / 14 }) togetherWith
+                                    (fadeOut(tween(130)) + slideOutVertically(tween(150)) { -it / 18 })
+                            }
+                        },
+                        label = "post-detail-transition"
+                    ) { selectedDetails ->
+                    if (selectedDetails != null) {
+                        playback?.let { registry -> PostDetails(selectedDetails, registry) { details = null } }
                     } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
@@ -531,6 +562,7 @@ internal fun CustomBootApp(
                                 accountStore.logout(); account = null; authPage = AuthPage.LOGIN; auth = true; tab = Tab.HOME
                             }
                         } ?: run { auth = true; tab = Tab.HOME }
+                    }
                     }
                 }
             }
