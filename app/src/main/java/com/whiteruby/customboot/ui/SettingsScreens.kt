@@ -236,8 +236,6 @@ internal fun SettingsScreen(
                 DetailLine("Substituição", "Backup automático")
             }
         }
-        item {
-        }
     }
 }
 
