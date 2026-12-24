@@ -9,7 +9,7 @@ import rikka.shizuku.Shizuku
 internal class ThemeInstallerClient(context: Context) {
     private val args = Shizuku.UserServiceArgs(
         ComponentName(context.applicationContext, ThemeFileService::class.java)
-    ).daemon(false).processNameSuffix("theme-installer").version(1)
+    ).daemon(false).processNameSuffix("theme-installer").version(2)
     private var service: IThemeFileService? = null
     private var connection: ServiceConnection? = null
 
