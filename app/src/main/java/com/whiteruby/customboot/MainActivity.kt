@@ -235,6 +235,15 @@ internal fun CustomBootApp(
         titleMedium = baseTypography.titleMedium.copy(fontFamily = fredoka)
     )
     MaterialTheme(colorScheme = scheme, typography = appTypography) {
+      val systemBarsView = LocalView.current
+      SideEffect {
+          val window = systemContext.findComponentActivity()?.window
+          if (window != null) {
+              val controller = WindowCompat.getInsetsController(window, systemBarsView)
+              controller.isAppearanceLightStatusBars = !dark
+              controller.isAppearanceLightNavigationBars = !dark
+          }
+      }
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(message) {
