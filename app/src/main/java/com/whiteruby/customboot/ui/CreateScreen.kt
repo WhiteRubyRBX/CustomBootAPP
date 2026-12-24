@@ -79,16 +79,16 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     themeSearch = ""
                 }
             },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(0.dp)
             ) {
-                Column(Modifier.fillMaxSize().imePadding()) {
+                Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
                     Row(
-                        Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp),
+                        Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
@@ -249,7 +249,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         }
                         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(
-                                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                                Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("${filteredThemeFiles.size} arquivo(s)",
