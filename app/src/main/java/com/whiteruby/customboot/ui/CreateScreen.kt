@@ -70,6 +70,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         when {
                             themeLoading -> CircularProgressIndicator()
                             themeError != null -> Text(themeError, color = MaterialTheme.colorScheme.error)
+                            !shizukuRoot -> Text("Conecte o Shizuku iniciado com root e autorize o CustomBoot para verificar a pasta do Theme Manager.")
                             themeFiles.isEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Nenhum .mrc foi encontrado nesta pasta.", fontWeight = FontWeight.Bold)
                                 Text("Para o CustomBoot localizar uma animação original, primeiro instale e aplique um tema oficial pela Loja de Temas da Xiaomi que inclua boot animation.")
