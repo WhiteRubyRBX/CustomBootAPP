@@ -53,20 +53,18 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     val titles = listOf(
-        "Antes de começar: instale um tema Xiaomi",
-        "Boas-vindas ao CustomBoot",
+        "Sua próxima animação começa aqui",
         "Escolha a sua mídia",
-        "O app monta o .mrc",
+        "O app monta o arquivo .mrc",
         "Aplique com segurança"
     )
     val descriptions = listOf(
-        "Antes de qualquer conversão, instale e aplique um tema oficial da Xiaomi que inclua uma animação de inicialização.",
-        "Transforme um vídeo ou GIF na animação de inicialização do seu Xiaomi.",
-        "Vídeo ou GIF de até 15 segundos, analisado antes da conversão.",
-        "Os quadros são organizados em pastas de até 52 imagens.",
-        "A animação original fica guardada antes de qualquer substituição."
+        "Transforme um vídeo ou GIF em uma animação de inicialização para o seu Xiaomi.",
+        "Selecione um vídeo ou GIF de até 15 segundos. O app analisa a mídia antes de converter.",
+        "Os quadros são organizados em pastas de até 52 imagens, com a estrutura correta do arquivo.",
+        "A animação original recebe um backup antes da substituição. Antes de começar, aplique um tema Xiaomi que inclua uma boot animation."
     )
-    val pager = rememberPagerState(pageCount = { 5 })
+    val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
     val page = pager.currentPage
     Column(
@@ -80,7 +78,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { current ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    IntroArt(current)
+                    IntroArt(current + 1)
                 }
                 Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
                     Text(titles[current], style = MaterialTheme.typography.headlineLarge.copy(
@@ -93,7 +91,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(5) { index ->
+            repeat(4) { index ->
                 Box(Modifier.weight(1f).height(2.dp).clip(CircleShape)
                     .background(if (page == index) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.outlineVariant))
@@ -102,7 +100,7 @@ internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = {
-                if (page == 4) onFinish()
+                if (page == 3) onFinish()
                 else scope.launch {
                     if (reduceMotion) pager.scrollToPage(page + 1)
                     else pager.animateScrollToPage(page + 1,
