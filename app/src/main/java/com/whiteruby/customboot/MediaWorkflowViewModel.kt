@@ -1,18 +1,6 @@
 package com.whiteruby.customboot
 
-import com.whiteruby.customboot.model.AuthPage
-import com.whiteruby.customboot.model.ExamplePost
 import com.whiteruby.customboot.model.Step
-import com.whiteruby.customboot.model.Tab
-import com.whiteruby.customboot.ui.theme.Brand
-import com.whiteruby.customboot.ui.theme.Lavender
-import com.whiteruby.customboot.ui.theme.LavenderSoft
-import com.whiteruby.customboot.ui.theme.Mint
-import com.whiteruby.customboot.ui.theme.Orange
-import com.whiteruby.customboot.ui.theme.CanvasLight
-import com.whiteruby.customboot.ui.theme.CanvasDark
-import com.whiteruby.customboot.ui.theme.SurfaceDark
-import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
 import android.content.Context
 import android.net.Uri
@@ -24,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -94,16 +83,23 @@ internal class MediaWorkflowViewModel : ViewModel() {
         step = Step.GENERATING
         operation = viewModelScope.launch {
             try {
+                val lastPublishedFrame = AtomicInteger(0)
                 val file = withContext(Dispatchers.IO) {
                     val outputDirectory = File(context.filesDir, "generated").apply { mkdirs() }
                     MrcGenerator.generate(
                         context, uri, context.cacheDir, outputDirectory, info,
                         onProgress = { completed, total ->
-                            // FFmpegKit invokes this callback on a native worker thread.
-                            viewModelScope.launch(Dispatchers.Main.immediate) {
-                                if (step == Step.GENERATING) {
-                                    completedFrames = completed
-                                    totalFrames = total
+                            // FFmpegKit calls from a native worker thread. Publish at most
+                            // every four frames to avoid flooding the main dispatcher.
+                            val previous = lastPublishedFrame.get()
+                            if (completed == total || completed - previous >= 4) {
+                                if (lastPublishedFrame.compareAndSet(previous, completed)) {
+                                    viewModelScope.launch(Dispatchers.Main.immediate) {
+                                        if (step == Step.GENERATING) {
+                                            completedFrames = completed
+                                            totalFrames = total
+                                        }
+                                    }
                                 }
                             }
                         },
@@ -121,14 +117,14 @@ internal class MediaWorkflowViewModel : ViewModel() {
             } catch (cancelled: CancellationException) {
                 if (step == Step.GENERATING) step = Step.READY
                 throw cancelled
-            } catch (error: Throwable) {
+            } catch (error: UnsatisfiedLinkError) {
+                android.util.Log.e("CustomBoot", "Biblioteca nativa do FFmpeg indisponível", error)
+                mediaError = "Não foi possível carregar a biblioteca nativa do FFmpeg. Reinstale o APK completo e verifique a compatibilidade ARM64."
+                step = Step.ERROR
+            } catch (error: Exception) {
                 android.util.Log.e("CustomBoot", "Falha ao gerar o arquivo MRC", error)
-                mediaError = when (error) {
-                    is UnsatisfiedLinkError ->
-                        "Não foi possível carregar a biblioteca nativa do FFmpeg. Reinstale o APK completo e verifique a compatibilidade ARM64."
-                    else -> error.message?.takeIf { it.isNotBlank() }
-                        ?: "Falha ao gerar o arquivo .mrc (${error.javaClass.simpleName})."
-                }
+                mediaError = error.message?.takeIf { it.isNotBlank() }
+                    ?: "Falha ao gerar o arquivo .mrc (${error.javaClass.simpleName})."
                 step = Step.ERROR
             }
         }

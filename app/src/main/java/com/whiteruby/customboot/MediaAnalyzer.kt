@@ -1,18 +1,5 @@
 package com.whiteruby.customboot
 
-import com.whiteruby.customboot.model.AuthPage
-import com.whiteruby.customboot.model.ExamplePost
-import com.whiteruby.customboot.model.Step
-import com.whiteruby.customboot.model.Tab
-import com.whiteruby.customboot.ui.theme.Brand
-import com.whiteruby.customboot.ui.theme.Lavender
-import com.whiteruby.customboot.ui.theme.LavenderSoft
-import com.whiteruby.customboot.ui.theme.Mint
-import com.whiteruby.customboot.ui.theme.Orange
-import com.whiteruby.customboot.ui.theme.CanvasLight
-import com.whiteruby.customboot.ui.theme.CanvasDark
-import com.whiteruby.customboot.ui.theme.SurfaceDark
-import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 import android.content.Context
 import android.graphics.Movie
 import android.media.MediaExtractor
@@ -43,6 +30,7 @@ data class MediaInfo(
  val folderCount: Int get() = (outputFrameCount + 51) / 52
 }
 object MediaAnalyzer {
+  private const val MAX_GIF_BYTES = 32 * 1024 * 1024
  private fun screenSize(context: Context): Pair<Int, Int> {
   val point = Point()
   val manager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -99,7 +87,21 @@ object MediaAnalyzer {
   } finally { extractor.release() }
  }
  private fun analyzeGif(context: Context, uri: Uri): MediaInfo {
-  val bytes = context.contentResolver.openInputStream(uri)?.use { input -> ByteArrayOutputStream().also { input.copyTo(it) }.toByteArray() } ?: error("Não foi possível abrir o GIF.")
+  val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+   val output = ByteArrayOutputStream()
+   val buffer = ByteArray(8 * 1024)
+   var totalBytes = 0
+   while (true) {
+    val count = input.read(buffer)
+    if (count < 0) break
+    totalBytes += count
+    require(totalBytes <= MAX_GIF_BYTES) {
+     "O GIF excede o limite de 32 MB. Reduza o tamanho do arquivo antes de importar."
+    }
+    output.write(buffer, 0, count)
+   }
+   output.toByteArray()
+  } ?: error("Não foi possível abrir o GIF.")
   val movie = Movie.decodeStream(ByteArrayInputStream(bytes)) ?: error("GIF inválido ou não suportado.")
   val delays = GifTiming.frameDelays(bytes)
   require(movie.width() > 0 && movie.height() > 0) { "Dimensões inválidas no GIF." }

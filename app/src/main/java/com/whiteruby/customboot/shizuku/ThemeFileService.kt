@@ -6,6 +6,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.zip.ZipFile
 import java.security.MessageDigest
+import java.util.UUID
 
 class ThemeFileService : IThemeFileService.Stub() {
     override fun listBootAnimations(): MutableList<String> {
@@ -77,6 +78,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         return emptyList<String>() to "${shell.second}; $state"
     }
 
+    @Synchronized
     override fun replaceBootAnimation(targetName: String, generatedPath: String): String {
         require(targetName.matches(Regex("[A-Za-z0-9._-]+\\.mrc", RegexOption.IGNORE_CASE))) {
             "Nome de arquivo inválido."
@@ -96,7 +98,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         if (!backupDirectory.exists() && !backupDirectory.mkdirs()) {
             throw IllegalStateException("Não foi possível criar a pasta de backup.")
         }
-        val backup = File(backupDirectory, "${System.currentTimeMillis()}_${target.name}")
+        val backup = File(backupDirectory, "${System.currentTimeMillis()}_${UUID.randomUUID()}_${target.name}")
         val originalHash = sha256(target)
         copyAndSync(target, backup)
         if (!backup.isFile || backup.length() != target.length() || sha256(backup) != originalHash) {
@@ -105,7 +107,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         }
 
         val generatedHash = sha256(generated)
-        val temporary = File(directory, ".${target.name}.${System.currentTimeMillis()}.tmp")
+        val temporary = File(directory, ".${target.name}.${UUID.randomUUID()}.tmp")
         try {
             copyAndSync(generated, temporary)
             validateMrc(temporary)
@@ -121,7 +123,7 @@ class ThemeFileService : IThemeFileService.Stub() {
                 )
             }
             if (!target.isFile || sha256(target) != generatedHash) {
-                val restore = File(directory, ".${target.name}.restore.${System.currentTimeMillis()}")
+                val restore = File(directory, ".${target.name}.restore.${UUID.randomUUID()}")
                 try {
                     copyAndSync(backup, restore)
                     Os.rename(restore.absolutePath, target.absolutePath)
@@ -169,9 +171,40 @@ class ThemeFileService : IThemeFileService.Stub() {
 
     private fun validateMrc(file: File) {
         ZipFile(file).use { zip ->
-            require(zip.getEntry("desc.txt") != null) { "O arquivo não contém desc.txt." }
-            require(zip.entries().asSequence().any { it.name.endsWith(".png", true) }) {
-                "O arquivo não contém quadros PNG."
+            val entries = zip.entries().asSequence().toList()
+            val names = entries.map { it.name }
+            val desc = checkNotNull(zip.getEntry("desc.txt")) {
+                "O arquivo não contém desc.txt."
+            }
+            require(desc.size in 1..4096) { "O desc.txt tem tamanho inválido." }
+            require(names.distinct().size == names.size) { "O arquivo contém entradas ZIP duplicadas." }
+
+            val partDirectoryPattern = Regex("part[0-9]+/")
+            val framePattern = Regex("part[0-9]+/1_[0-9]{5}\\.png")
+            require(names.all { it == "desc.txt" || partDirectoryPattern.matches(it) || framePattern.matches(it) }) {
+                "O arquivo contém caminhos ou entradas ZIP não permitidos."
+            }
+
+            val frameEntries = entries.filter { framePattern.matches(it.name) }
+            require(frameEntries.isNotEmpty()) { "O arquivo não contém quadros PNG." }
+            require(frameEntries.all { !it.isDirectory && it.method == ZipEntry.STORED && it.size > 0L }) {
+                "Os quadros PNG precisam ser entradas STORED válidas."
+            }
+
+            val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
+            require(lines.firstOrNull()?.matches(Regex("[0-9]+ [0-9]+ [0-9]+")) == true) {
+                "O cabeçalho do desc.txt é inválido."
+            }
+            val partLines = lines.drop(1)
+            require(partLines.isNotEmpty() && partLines.indices.all { index ->
+                partLines[index] == "c 1 0 part$index"
+            }) { "As pastas partN do desc.txt não estão em sequência." }
+            val directories = names.filter(partDirectoryPattern::matches)
+            require(directories.size == partLines.size) {
+                "As pastas do ZIP não correspondem ao desc.txt."
+            }
+            require(entries.size == 1 + directories.size + frameEntries.size) {
+                "O arquivo contém entradas inesperadas."
             }
         }
     }
