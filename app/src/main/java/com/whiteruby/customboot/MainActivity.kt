@@ -482,7 +482,7 @@ internal fun CustomBootApp(
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
                                 generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0, connectShizuku,
                                 themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling, themeInstallSuccess,
-                                { if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
+                                { themeInstallSuccess = false; if (shizukuUid == 0) bindThemeInstaller() else connectShizuku() },
                                 installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
