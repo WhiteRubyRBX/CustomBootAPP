@@ -20,6 +20,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 object MrcGenerator {
+    private data class FrameArtifact(val file: File, val size: Long, val crc32: Long)
+
     suspend fun generate(
         context: Context,
         uri: Uri,
@@ -31,6 +33,7 @@ object MrcGenerator {
         require(info.frameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
         val work = File(cacheDir, "mrc-work-${UUID.randomUUID()}").apply { mkdirs() }
         val framesDir = File(work, "frames").apply { mkdirs() }
+        val frameArtifacts = arrayOfNulls<FrameArtifact>(info.frameCount)
         outputDir.mkdirs()
         val output = File(outputDir, "CustomBoot-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.mrc")
         val temporary = File(output.parentFile, output.name + ".tmp")
@@ -50,7 +53,7 @@ object MrcGenerator {
                     val bitmap = Bitmap.createBitmap(info.width, info.height, Bitmap.Config.ARGB_8888)
                     movie.setTime(timestamp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                     movie.draw(Canvas(bitmap), 0f, 0f)
-                    writeFrame(bitmap, info, framesDir, index)
+                    frameArtifacts[index] = writeFrame(bitmap, info, framesDir, index)
                     onProgress(index + 1, info.frameCount)
                 }
             } else if (android.os.Build.VERSION.SDK_INT >= 28) {
@@ -67,7 +70,7 @@ object MrcGenerator {
                         val sourceIndex = start + offset
                         val outputIndex = selected[sourceIndex]
                         if (outputIndex != null) {
-                            writeFrame(bitmap, info, framesDir, outputIndex)
+                            frameArtifacts[outputIndex] = writeFrame(bitmap, info, framesDir, outputIndex)
                             writtenInBatch.add(sourceIndex)
                             completed++
                             onProgress(completed, info.frameCount)
@@ -81,7 +84,7 @@ object MrcGenerator {
                         val bitmap = retriever!!.getFrameAtTime(
                             timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
                         ) ?: error("Falha ao decodificar o quadro ${outputIndex + 1}.")
-                        writeFrame(bitmap, info, framesDir, outputIndex)
+                        frameArtifacts[outputIndex] = writeFrame(bitmap, info, framesDir, outputIndex)
                         completed++
                         onProgress(completed, info.frameCount)
                     }
@@ -95,9 +98,12 @@ object MrcGenerator {
                     val bitmap = retriever!!.getFrameAtTime(
                         timestamp * 1000L, MediaMetadataRetriever.OPTION_CLOSEST
                     ) ?: error("Falha ao decodificar o quadro ${index + 1}.")
-                    writeFrame(bitmap, info, framesDir, index)
+                    frameArtifacts[index] = writeFrame(bitmap, info, framesDir, index)
                     onProgress(index + 1, info.frameCount)
                 }
+            }
+            check(frameArtifacts.all { it != null }) {
+                "A extração terminou com quadros ausentes."
             }
             retriever?.release()
             retriever = null
@@ -116,11 +122,11 @@ object MrcGenerator {
                     val last = minOf(first + 52, info.frameCount)
                     for (index in first until last) {
                         currentCoroutineContext().ensureActive()
-                        val frame = File(framesDir, "frame_%05d.png".format(index))
+                        val artifact = checkNotNull(frameArtifacts[index])
                         putStoredFile(
                             zip,
                             "part$part/1_${index.toString().padStart(5, '0')}.png",
-                            frame
+                            artifact
                         )
                     }
                 }
@@ -138,16 +144,20 @@ object MrcGenerator {
         }
     }
 
-    private suspend fun writeFrame(bitmap: Bitmap, info: MediaInfo, framesDir: File, index: Int) {
+    private suspend fun writeFrame(bitmap: Bitmap, info: MediaInfo, framesDir: File, index: Int): FrameArtifact {
         try {
-            val normalized = normalize(bitmap, info.width, info.height)
+            val normalized = normalize(bitmap, info.width, info.height, preserveAlpha = info.isGif)
             try {
                 val frameFile = File(framesDir, "frame_%05d.png".format(index))
-                FileOutputStream(frameFile).use { stream ->
-                    check(normalized.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
-                        "Falha ao codificar PNG ${index + 1}."
+                val crc = CRC32()
+                java.io.BufferedOutputStream(FileOutputStream(frameFile), 128 * 1024).use { buffered ->
+                    java.util.zip.CheckedOutputStream(buffered, crc).use { checked ->
+                        check(normalized.compress(Bitmap.CompressFormat.PNG, 100, checked)) {
+                            "Falha ao codificar PNG ${index + 1}."
+                        }
                     }
                 }
+                return FrameArtifact(frameFile, frameFile.length(), crc.value)
             } finally {
                 if (normalized !== bitmap) normalized.recycle()
             }
@@ -161,22 +171,13 @@ object MrcGenerator {
      * deflating them again. CRC and size are calculated before writing because
      * the ZIP format requires them in the local header for STORED entries.
      */
-    private suspend fun putStoredFile(zip: ZipOutputStream, name: String, file: File) {
-        val crc = CRC32()
-        FileInputStream(file).use { input ->
-            val buffer = ByteArray(128 * 1024)
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val count = input.read(buffer)
-                if (count < 0) break
-                crc.update(buffer, 0, count)
-            }
-        }
+    private suspend fun putStoredFile(zip: ZipOutputStream, name: String, artifact: FrameArtifact) {
+        val file = artifact.file
         val entry = ZipEntry(name).apply {
             method = ZipEntry.STORED
-            size = file.length()
-            compressedSize = file.length()
-            this.crc = crc.value
+            size = artifact.size
+            compressedSize = artifact.size
+            crc = artifact.crc32
         }
         zip.putNextEntry(entry)
         FileInputStream(file).use { input ->
@@ -204,7 +205,7 @@ object MrcGenerator {
         zip.closeEntry()
     }
 
-    private fun normalize(source: Bitmap, width: Int, height: Int): Bitmap {
+    private fun normalize(source: Bitmap, width: Int, height: Int, preserveAlpha: Boolean): Bitmap {
         if (source.width == width && source.height == height) return source
         val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val scale = minOf(width.toFloat() / source.width, height.toFloat() / source.height)
@@ -216,7 +217,7 @@ object MrcGenerator {
             android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG
         )
         Canvas(output).apply {
-            drawColor(android.graphics.Color.BLACK)
+            if (!preserveAlpha) drawColor(android.graphics.Color.BLACK)
             drawBitmap(source, null, android.graphics.RectF(left, top, left + w, top + h), paint)
         }
         return output
