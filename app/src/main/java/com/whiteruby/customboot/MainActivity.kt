@@ -95,6 +95,7 @@ internal class ExamplePost(
     var vote by mutableIntStateOf(0)
     var saved by mutableStateOf(false)
     var mediaInfo by mutableStateOf<MediaInfo?>(null)
+    var mediaInfoError by mutableStateOf(false)
 }
 
 class MainActivity : ComponentActivity() {
