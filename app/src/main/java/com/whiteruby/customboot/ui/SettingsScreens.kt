@@ -53,12 +53,12 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFileName: String?, details: (ExamplePost) -> Unit, home: () -> Unit, toast: (String) -> Unit, playback: VideoPlaybackRegistry, active: Boolean) {
     val saved = posts.filter { it.saved }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (generatedFileName != null) item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(generatedFileName, fontWeight = FontWeight.Bold)
-                    Text("Arquivo gerado e validado neste dispositivo", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    
                 }
             }
         }
@@ -68,8 +68,7 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
                 Image(painterResource(R.drawable.mascote_sem_fundo), "Mascote do CustomBoot",
                     Modifier.size(width = 120.dp, height = 112.dp))
                 Text("Nenhuma animação salva", fontWeight = FontWeight.Bold)
-                Text("Toque em Salvar em uma publicação.", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center)
+                
                 OutlinedButton(onClick = home) { Text("Ver início") }
             }
         }
@@ -93,7 +92,7 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Reduzir movimento", fontWeight = FontWeight.SemiBold)
-                        Text("Desativa animações decorativas.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        
                     }
                     Switch(reduceMotion, changeMotion)
                 }
@@ -113,18 +112,16 @@ internal fun SettingsScreen(theme: String, reduceMotion: Boolean, guest: Boolean
                 DetailLine("Theme Manager", "Ainda não validado")
             }
         }
-        item { Text("Conta, feed e autenticação são demonstrativos. Nenhum dado é enviado a um serviço externo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
     }
 }
 
 @Composable
 internal fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-        GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), contentPadding = 12.dp) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
-        }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Column(Modifier.fillMaxWidth(), content = content)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
