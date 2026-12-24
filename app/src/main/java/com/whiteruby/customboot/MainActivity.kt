@@ -51,6 +51,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -220,7 +222,19 @@ internal fun CustomBootApp(
         outline = Color(0xFFCDBFBD), outlineVariant = Color(0xFFE5DCDA),
         error = Color(0xFFB3123A)
     )
-    MaterialTheme(colorScheme = scheme) {
+    val baseTypography = Typography()
+    val fredoka = FontFamily(Font(R.font.fredoka, FontWeight.Normal))
+    val appTypography = baseTypography.copy(
+        displayLarge = baseTypography.displayLarge.copy(fontFamily = fredoka),
+        displayMedium = baseTypography.displayMedium.copy(fontFamily = fredoka),
+        displaySmall = baseTypography.displaySmall.copy(fontFamily = fredoka),
+        headlineLarge = baseTypography.headlineLarge.copy(fontFamily = fredoka),
+        headlineMedium = baseTypography.headlineMedium.copy(fontFamily = fredoka),
+        headlineSmall = baseTypography.headlineSmall.copy(fontFamily = fredoka),
+        titleLarge = baseTypography.titleLarge.copy(fontFamily = fredoka),
+        titleMedium = baseTypography.titleMedium.copy(fontFamily = fredoka)
+    )
+    MaterialTheme(colorScheme = scheme, typography = appTypography) {
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(message) {
