@@ -71,7 +71,8 @@ internal fun Modifier.rubberBandBottom(
                     consumed: Velocity,
                     available: Velocity
                 ): Velocity {
-                    if (translationY != 0f) {
+                    val hadStretch = translationY < 0f
+                    if (hadStretch) {
                         Animatable(translationY).animateTo(
                             targetValue = 0f,
                             animationSpec = spring(
@@ -82,7 +83,7 @@ internal fun Modifier.rubberBandBottom(
                             translationY = value
                         }
                     }
-                    return if (translationY < 0f) Velocity(0f, available.y) else Velocity.Zero
+                    return if (hadStretch) Velocity(0f, available.y) else Velocity.Zero
                 }
             }
         }
