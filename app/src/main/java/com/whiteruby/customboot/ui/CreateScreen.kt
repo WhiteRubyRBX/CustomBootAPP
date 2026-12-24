@@ -65,7 +65,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(99.dp))
-                            .background(if (active) Color(0xFF9AA2FF) else Color(0xFF3E4352)))
+                            .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
                         Text(label, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                             color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall)
@@ -75,17 +75,20 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
         }
         item {
             when (step) {
-                Step.EMPTY -> Box(
-                    Modifier.fillMaxWidth().height(420.dp).widthIn(max = 216.dp).clip(RoundedCornerShape(28.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(2.dp, Color(0xFF3E4352), RoundedCornerShape(16.dp))
-                        .clickable(onClick = pick).padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Add, null, tint = Color(0xFF9AA2FF), modifier = Modifier.size(36.dp))
-                        Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
-                        
+                Step.EMPTY -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.width(216.dp).height(420.dp).clip(RoundedCornerShape(28.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
+                            .clickable(onClick = pick).padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(36.dp))
+                            Text("Escolher vídeo ou GIF", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 Step.ANALYZING -> StatePanel("Analisando mídia…", "", true)
@@ -117,13 +120,15 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             }
                             
                         }
-                        Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp), enabled = mediaInfo != null) { Text("Gerar arquivo .mrc") }
+                        Button(onClick = generate, Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(99.dp), enabled = mediaInfo != null) { Text("Gerar arquivo .mrc") }
                         OutlinedButton(onClick = pick, Modifier.fillMaxWidth()) { Text("Trocar arquivo") }
                     }
                 }
                 Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Gerando quadros", fontWeight = FontWeight.Bold)
+                        Text("${(progress * 100).toInt()}%", fontSize = 42.sp,
+                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
                         Text("$completedFrames de $totalFrames quadros", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedButton(onClick = cancel, Modifier.fillMaxWidth()) { Text("Cancelar") }
@@ -132,7 +137,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.DONE -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         MotionSuccessMark()
-                        Text("Arquivo criado e validado", color = Color(0xFF86D9A4), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("Arquivo criado e validado", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text(outputFileName ?: "Arquivo .mrc", fontWeight = FontWeight.SemiBold)
                         
                         Button(onClick = share, Modifier.fillMaxWidth()) {
