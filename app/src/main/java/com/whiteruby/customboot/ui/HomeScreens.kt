@@ -208,20 +208,21 @@ internal fun VideoPreview(
     active: Boolean = true
 ) {
     val rootView = LocalView.current.rootView
-    var visibleFraction by remember(post.id) { mutableFloatStateOf(0f) }
+    var isVisible by remember(post.id) { mutableStateOf(false) }
     val visibilityModifier = modifier.onGloballyPositioned { coordinates ->
         val bounds = coordinates.boundsInWindow()
         val viewportWidth = rootView.width.toFloat()
         val viewportHeight = rootView.height.toFloat()
         val visibleWidth = (minOf(bounds.right, viewportWidth) - maxOf(bounds.left, 0f)).coerceAtLeast(0f)
         val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
-        val totalArea = bounds.width * bounds.height
-        visibleFraction = if (viewportWidth > 0f && viewportHeight > 0f && totalArea > 0f) {
-            ((visibleWidth * visibleHeight) / totalArea).coerceIn(0f, 1f)
-        } else 0f
+        val nextVisible = viewportWidth > 0f && viewportHeight > 0f &&
+            bounds.width > 0f && bounds.height > 0f && visibleWidth > 0f && visibleHeight > 0f
+        // Playback only needs a visible/not-visible decision. Avoid writing a new
+        // floating-point state on every scroll pixel and triggering recomposition.
+        if (isVisible != nextVisible) isVisible = nextVisible
     }
-    LaunchedEffect(post.id, visibleFraction, active, playback) {
-        playback.setVisible(post.id, if (active) visibleFraction else 0f)
+    LaunchedEffect(post.id, isVisible, active, playback) {
+        playback.setVisible(post.id, if (active && isVisible) 1f else 0f)
     }
     DisposableEffect(post.id, playback) {
         onDispose { playback.setVisible(post.id, 0f) }
