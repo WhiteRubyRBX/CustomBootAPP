@@ -33,6 +33,8 @@ internal class MediaWorkflowViewModel : ViewModel() {
         private set
     var totalFrames by mutableIntStateOf(0)
         private set
+    var generationStage by mutableStateOf("Aguardando início")
+        private set
     val progress: Float
         get() = if (totalFrames == 0) 0f else completedFrames.toFloat() / totalFrames
 
@@ -80,17 +82,22 @@ internal class MediaWorkflowViewModel : ViewModel() {
                 val file = withContext(Dispatchers.IO) {
                     val outputDirectory = File(context.filesDir, "generated").apply { mkdirs() }
                     MrcGenerator.generate(
-                        context, uri, context.cacheDir, outputDirectory, info
-                    ) { completed, total ->
-                        // FFmpegKit invokes this callback on a native worker thread.
-                        // Keep Compose-observable state updates on the main thread.
-                        viewModelScope.launch(Dispatchers.Main.immediate) {
-                            if (step == Step.GENERATING) {
-                                completedFrames = completed
-                                totalFrames = total
+                        context, uri, context.cacheDir, outputDirectory, info,
+                        onProgress = { completed, total ->
+                            // FFmpegKit invokes this callback on a native worker thread.
+                            viewModelScope.launch(Dispatchers.Main.immediate) {
+                                if (step == Step.GENERATING) {
+                                    completedFrames = completed
+                                    totalFrames = total
+                                }
+                            }
+                        },
+                        onStage = { stage ->
+                            viewModelScope.launch(Dispatchers.Main.immediate) {
+                                if (step == Step.GENERATING) generationStage = stage
                             }
                         }
-                    }
+                    )
                 }
                 generatedFile = file
                 completedFrames = info.frameCount
@@ -130,6 +137,7 @@ internal class MediaWorkflowViewModel : ViewModel() {
         generatedFile = null
         completedFrames = 0
         totalFrames = 0
+        generationStage = "Aguardando início"
         step = Step.EMPTY
     }
 
