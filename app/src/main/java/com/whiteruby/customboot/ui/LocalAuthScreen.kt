@@ -37,6 +37,12 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
     var googleUsername by remember { mutableStateOf("") }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Surface(
+            Modifier.fillMaxWidth().fillMaxHeight(.80f).align(Alignment.BottomCenter),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {}
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
@@ -48,7 +54,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             Text(
                 if (signup) "Criar conta" else "Que bom te ver!",
                 style = MaterialTheme.typography.headlineMedium,
-                fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
+                fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(8.dp))
@@ -64,7 +70,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             OutlinedTextField(identifier, { identifier = it; error = "" },
                 Modifier.fillMaxWidth().height(56.dp), singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                shape = RoundedCornerShape(16.dp))
+                shape = RoundedCornerShape(12.dp))
             if (!signup) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AuthFieldLabel("Senha", Modifier.weight(1f))
@@ -90,7 +96,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                     if (result.account != null) onAuthenticated(result.account)
                     else error = result.error ?: "Falha na autenticação."
                 },
-                Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)
+                Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(99.dp)
             ) {
                 Text(if (signup) "Criar conta" else "Entrar", fontWeight = FontWeight.Bold)
             }
@@ -139,6 +145,6 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
 
 @Composable
 private fun AuthFieldLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier.fillMaxWidth(), color = Color(0xFFA9AFBC),
+    Text(text, modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
 }
