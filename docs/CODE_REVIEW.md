@@ -11,7 +11,7 @@ Escopo: branch `first-version-review`. Este documento registra os achados verifi
 - O backup automático do Android foi desativado no manifesto porque as preferências locais contêm hashes de credenciais.
 - A análise de GIF agora limita a entrada a 32 MiB antes de decodificar, reduzindo risco de consumo excessivo de memória.
 - O ViewModel publica progresso em intervalos de quatro quadros, evitando criar uma coroutine na thread principal para cada callback nativo.
-- A geração captura `UnsatisfiedLinkError` separadamente e não converte cancelamentos em erros de geração.
+- A geração captura `UnsatisfiedLinkError` separadamente e não converte cancelamentos em erros de geração (`MediaWorkflowViewModel.kt:86-129`).
 - A instalação MRC usa nomes temporários únicos, serializa substituições na instância do serviço e valida caminhos ZIP, pastas, sequência dos quadros, dimensões e FPS antes de substituir o original.
 - As operações assíncronas de leitura/compartilhamento/instalação preservam `CancellationException`.
 
@@ -19,7 +19,7 @@ Escopo: branch `first-version-review`. Este documento registra os achados verifi
 
 ### 1. Orquestração ainda concentrada em CustomBootApp
 
-**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/CustomBootApp.kt`
+**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/CustomBootApp.kt:80-506`
 
 A Activity está separada, mas a composição raiz ainda concentra estado de autenticação, tema, navegação, reprodução, seleção de mídia e integração Shizuku.
 
@@ -33,7 +33,7 @@ Evitar uma extração mecânica que apenas mova centenas de linhas para outro ar
 
 ### 2. Autenticação local não é autenticação de produção
 
-**Prioridade: alta para publicação | Arquivo:** `app/src/main/java/com/whiteruby/customboot/data/LocalAccountStore.kt`
+**Prioridade: alta para publicação | Arquivo:** `app/src/main/java/com/whiteruby/customboot/data/LocalAccountStore.kt:22-23, 59-80, 83-102, 126-129`
 
 As senhas locais são derivadas com PBKDF2-HMAC-SHA256, salt aleatório e 120.000 iterações. A senha em texto puro não é persistida. Os registros e hashes, porém, ficam em SharedPreferences privadas, sem criptografia adicional. O backup Android foi desativado nesta revisão.
 
@@ -43,7 +43,7 @@ O fluxo `google-demo` é explicitamente demonstrativo, não OAuth do Google, e n
 
 ### 3. Estimativa de FPS para vídeos com taxa variável
 
-**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/MediaAnalyzer.kt`
+**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/MediaAnalyzer.kt:62-68, 89-118`
 
 A taxa média é estimada pela quantidade de timestamps dividida pela duração. Isso é uma aproximação para vídeos VFR e não preserva necessariamente a cadência temporal original. O README já documenta essa limitação.
 
@@ -51,7 +51,7 @@ A taxa média é estimada pela quantidade de timestamps dividida pela duração.
 
 ### 4. GIFs com dimensões extremas
 
-**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/MediaAnalyzer.kt`
+**Prioridade: média | Arquivo:** `app/src/main/java/com/whiteruby/customboot/MediaAnalyzer.kt:33-34, 89-118`
 
 O limite de 32 MiB protege contra arquivos de entrada excessivos, mas não substitui validação de largura, altura e total de pixels. Um GIF relativamente pequeno pode declarar dimensões extremas e gerar custo alto de decodificação.
 
@@ -59,7 +59,7 @@ O limite de 32 MiB protege contra arquivos de entrada excessivos, mas não subst
 
 ### 5. Reprodução dos vídeos do feed
 
-**Prioridade: baixa no conjunto atual | Arquivo:** `app/src/main/java/com/whiteruby/customboot/VideoPlaybackRegistry.kt`
+**Prioridade: baixa no conjunto atual | Arquivo:** `app/src/main/java/com/whiteruby/customboot/VideoPlaybackRegistry.kt:28-38, 60-76`
 
 Os players são preparados na criação do feed e a reprodução é pausada quando o item deixa de estar visível ou o app vai para segundo plano. Isso atende ao comportamento solicitado para o feed atual de três vídeos.
 
@@ -69,7 +69,7 @@ Os players são preparados na criação do feed e a reprodução é pausada quan
 
 **Prioridade: alta antes de publicação**
 
-Os testes existentes cobrem cálculo de pastas/FPS e parsing básico de delays GIF. Ainda faltam testes específicos para:
+Os testes existentes em `app/src/test/java/com/whiteruby/customboot/MediaInfoTest.kt:6-36` e `GifTimingTest.kt:6-37` cobrem cálculo de pastas/FPS e parsing básico de delays GIF. Ainda faltam testes específicos para:
 
 - Arquivo ZIP malformado, entradas duplicadas, caminhos inesperados e sequência inválida de `partN`.
 - Falha durante backup, cópia temporária, rename e restauração.
@@ -92,11 +92,11 @@ O serviço valida o arquivo, cria backup SHA-256, escreve temporário e usa rena
 
 A direção visual aprovada em `docs/native-ui-prototype.md` e `skills.md` continua sendo a referência: superfícies sólidas, feed plano, sem blur decorativo ou glassmorphism. A reformulação deve melhorar a qualidade do movimento sem contrariar essa identidade.
 
-- Rubber-banding usa `ui/RubberBandScroll.kt` e deve permanecer amortecido, interrompível e desativado com Reduzir movimento.
-- Navegação e detalhes usam `AnimatedContent` com transições curtas e alternativa sem movimento.
+- Rubber-banding usa `ui/RubberBandScroll.kt:29-100` e deve permanecer amortecido, interrompível e desativado com Reduzir movimento.
+- Navegação e detalhes usam `CustomBootApp.kt:429-468` com `AnimatedContent`, transições curtas e alternativa sem movimento.
 - Lottie (Airbnb) já está instalada; reutilizar essa dependência antes de adicionar outra biblioteca.
 - Springs de Compose são adequadas para seleção, votos e salvar; evitar animações longas em tarefas operacionais.
-- Skeleton/shimmer só deve existir enquanto a análise estiver em andamento; erros devem ser estáticos e legíveis.
+- Skeleton/shimmer só deve existir enquanto a análise estiver em andamento (`ui/HomeScreens.kt:90-123`); erros devem ser estáticos e legíveis.
 - Manter alvos de toque de pelo menos 48 dp, rótulos acessíveis e respeito aos insets do sistema.
 
 ## Validação
