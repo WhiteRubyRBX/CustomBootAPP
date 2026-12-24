@@ -8,6 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import androidx.compose.foundation.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -495,6 +499,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 }
                 Step.DONE -> CreatePanel {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MotionSuccessMark()
                         Box(
                             Modifier.width(216.dp).height(340.dp).clip(RoundedCornerShape(28.dp))
                                 .background(Color.Black)
@@ -597,12 +602,26 @@ private fun SourceMediaPreview(uri: Uri?, fileName: String?, modifier: Modifier 
 
 @Composable
 internal fun MotionLoader() {
-    CircularProgressIndicator(color = Brand, strokeWidth = 3.dp)
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(R.raw.boot_loader)
+    )
+    LottieAnimation(
+        composition = composition,
+        iterations = LottieConstants.IterateForever,
+        modifier = Modifier.size(68.dp)
+    )
 }
 
 @Composable
 internal fun MotionSuccessMark() {
-    Icon(Icons.Rounded.CheckCircle, null, tint = Color(0xFF278D55), modifier = Modifier.size(56.dp))
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(R.raw.boot_success)
+    )
+    LottieAnimation(
+        composition = composition,
+        iterations = 1,
+        modifier = Modifier.size(68.dp)
+    )
 }
 
 @Composable
