@@ -82,8 +82,14 @@ internal class MediaWorkflowViewModel : ViewModel() {
                     MrcGenerator.generate(
                         context, uri, context.cacheDir, outputDirectory, info
                     ) { completed, total ->
-                        completedFrames = completed
-                        totalFrames = total
+                        // FFmpegKit invokes this callback on a native worker thread.
+                        // Keep Compose-observable state updates on the main thread.
+                        viewModelScope.launch(Dispatchers.Main.immediate) {
+                            if (step == Step.GENERATING) {
+                                completedFrames = completed
+                                totalFrames = total
+                            }
+                        }
                     }
                 }
                 generatedFile = file
@@ -93,8 +99,14 @@ internal class MediaWorkflowViewModel : ViewModel() {
             } catch (cancelled: CancellationException) {
                 if (step == Step.GENERATING) step = Step.READY
                 throw cancelled
-            } catch (error: Exception) {
-                mediaError = error.message ?: "Falha ao gerar o arquivo .mrc."
+            } catch (error: Throwable) {
+                android.util.Log.e("CustomBoot", "Falha ao gerar o arquivo MRC", error)
+                mediaError = when (error) {
+                    is UnsatisfiedLinkError ->
+                        "Não foi possível carregar a biblioteca nativa do FFmpeg. Reinstale o APK completo e verifique a compatibilidade ARM64."
+                    else -> error.message?.takeIf { it.isNotBlank() }
+                        ?: "Falha ao gerar o arquivo .mrc (${error.javaClass.simpleName})."
+                }
                 step = Step.ERROR
             }
         }
