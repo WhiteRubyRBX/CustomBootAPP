@@ -60,7 +60,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
             Spacer(Modifier.height(8.dp))
             if (signup) {
                 AuthFieldLabel("Nome ou apelido")
-                OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
+                OutlinedTextField(name, { name = it; error = "" }, Modifier.fillMaxWidth().height(52.dp),
                     singleLine = true, shape = RoundedCornerShape(12.dp))
                 AuthFieldLabel("Username")
                 OutlinedTextField(username, { username = it; error = "" }, Modifier.fillMaxWidth().height(56.dp),
@@ -84,7 +84,7 @@ internal fun LocalAuthScreen(store: LocalAccountStore, onAuthenticated: (LocalAc
                 singleLine = true,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = RoundedCornerShape(16.dp))
+                shape = RoundedCornerShape(12.dp))
             if (error.isNotBlank()) {
                 Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.bodySmall)
