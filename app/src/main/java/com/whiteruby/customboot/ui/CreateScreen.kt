@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int,
+internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, totalFrames: Int, generationStage: String,
     fileName: String?, selectedUri: Uri?, mediaInfo: MediaInfo?, outputFileName: String?, errorMessage: String?,
     shizukuStatus: String, shizukuRoot: Boolean, connectShizuku: () -> Unit,
     themeFiles: List<String>, themeLoading: Boolean, themeError: String?, themeInstalling: Boolean,
@@ -70,7 +70,18 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                         when {
                             themeLoading -> CircularProgressIndicator()
                             themeError != null -> Text(themeError, color = MaterialTheme.colorScheme.error)
-                            themeFiles.isEmpty() -> Text("Nenhum arquivo .mrc foi encontrado.")
+                            themeFiles.isEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Nenhum .mrc foi encontrado nesta pasta.", fontWeight = FontWeight.Bold)
+                                Text("Para o CustomBoot localizar uma animação original, primeiro instale e aplique um tema oficial pela Loja de Temas da Xiaomi que inclua boot animation.")
+                                Text("1. Abra Temas da Xiaomi e procure um tema com animação de inicialização.")
+                                Text("2. Baixe e aplique o tema. Se houver a opção Personalizar tema, selecione Animação de inicialização.")
+                                Text("3. Volte ao CustomBoot e toque em Atualizar lista.")
+                                Text("Exemplos relatados: Saturn, Cyberpunk 2077, Decent Blue, Azyteck - LineUi e Orreng. A disponibilidade pode variar por região, versão do catálogo e compatibilidade.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                Text("Pasta verificada:", fontWeight = FontWeight.SemiBold)
+                                Text("/storage/emulated/0/Android/data/com.android.thememanager/files/MIUI/theme/.data/content/bootanimation/",
+                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            }
                             else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
                                 items(themeFiles) { name ->
                                     TextButton(onClick = { selectedThemeFile = name }, modifier = Modifier.fillMaxWidth()) {
@@ -112,7 +123,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
             }
         )
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Escolher", "Gerar", "Aplicar").forEachIndexed { index, label ->
@@ -184,7 +195,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 }
                 Step.GENERATING -> GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), contentPadding = 20.dp) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Gerando quadros", fontWeight = FontWeight.Bold)
+                        Text(generationStage, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         Text("${(progress * 100).toInt()}%", fontSize = 42.sp,
                             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
