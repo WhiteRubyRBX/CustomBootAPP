@@ -55,12 +55,10 @@ internal fun ProjectsScreen(posts: SnapshotStateList<ExamplePost>, generatedFile
     val saved = posts.filter { it.saved }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (generatedFileName != null) item {
-            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(generatedFileName, fontWeight = FontWeight.Bold)
-                    
-                }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
+                Text(generatedFileName, fontWeight = FontWeight.Bold)
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (saved.isEmpty() && generatedFileName == null) item {
             Column(Modifier.fillMaxWidth().padding(top = 76.dp),
