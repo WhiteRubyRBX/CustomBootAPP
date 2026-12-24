@@ -76,7 +76,7 @@ internal fun Modifier.rubberBandOverscroll(
                     consumed: Velocity,
                     available: Velocity
                 ): Velocity {
-                    val hadStretch = translationY < 0f
+                    val hadStretch = translationY != 0f
                     if (hadStretch) {
                         Animatable(translationY).animateTo(
                             targetValue = 0f,
