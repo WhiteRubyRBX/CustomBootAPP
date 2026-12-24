@@ -257,6 +257,17 @@ Inspecionar código-fonte, estrutura dos componentes, licença, dependências e 
 
 ## 8. Skills e diretrizes para agentes de design/engenharia
 
+### UI/UX Pro Max
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+
+Usar em tarefas de criação, revisão ou reformulação de interfaces. O projeto é Android nativo com Kotlin e Jetpack Compose; consultar a skill principal, as regras mobile em `.claude/skills/ui-ux-pro-max/references/pro-rules.md`, o `quick-reference.md` (prioridades 1–3) e os dados específicos de `jetpack-compose` e `app-interface`.
+
+- Priorizar acessibilidade, gestos e alvos de toque antes de efeitos visuais.
+- Usar movimento contextual, interruptível e compatível com Reduzir movimento.
+- Adaptar princípios de bibliotecas web/React para Compose; não adicionar dependências web ao APK.
+- A skill é uma fonte de recomendações, não substitui as referências aprovadas do CustomBootAPP nem autoriza alterar silenciosamente decisões visuais existentes.
+
+
 Estas fontes devem ser lidas como instruções de trabalho e critérios de revisão, não apenas como galerias.
 
 ### Remotion Skills
