@@ -440,24 +440,24 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                 Step.EMPTY -> {
                     Column(
                         Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
                             onClick = pick,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
+                            shape = RoundedCornerShape(18.dp),
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             border = BorderStroke(
                                 1.dp, MaterialTheme.colorScheme.outlineVariant
                             )
                         ) {
                             Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 30.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 Box(
-                                    Modifier.size(76.dp).clip(RoundedCornerShape(24.dp))
+                                    Modifier.size(60.dp).clip(RoundedCornerShape(18.dp))
                                         .background(MaterialTheme.colorScheme.primaryContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -465,53 +465,25 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                         Icons.Rounded.AddPhotoAlternate,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(36.dp)
+                                        modifier = Modifier.size(30.dp)
                                     )
                                 }
                                 Text(
-                                    "Escolha a mídia da sua animação",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    "Selecione um vídeo ou GIF. Vamos analisar duração, resolução e FPS antes de gerar o arquivo.",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    "Selecione um vídeo/GIF até 15 segundos",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center
                                 )
                                 Button(
                                     onClick = pick,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                                    shape = RoundedCornerShape(16.dp)
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                                    shape = RoundedCornerShape(14.dp)
                                 ) {
                                     Icon(Icons.Rounded.FolderOpen, null)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Selecionar vídeo ou GIF")
-                                }
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    MediaRuleChip("Até 15 s")
-                                    Spacer(Modifier.width(8.dp))
-                                    MediaRuleChip("MP4 ou GIF")
+                                    Text("Escolher arquivo")
                                 }
                             }
-                        }
-                        CreatePanel {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Security, null,
-                                    tint = MaterialTheme.colorScheme.tertiary)
-                                Spacer(Modifier.width(10.dp))
-                                Text("Seu arquivo original fica preservado.",
-                                    fontWeight = FontWeight.SemiBold)
-                            }
-                            Text(
-                                "A instalação cria um backup da boot animation escolhida antes de substituí-la.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall
-                            )
                         }
                     }
                 }
