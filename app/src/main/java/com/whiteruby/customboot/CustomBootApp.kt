@@ -93,9 +93,7 @@ internal fun CustomBootApp(
     val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
-    var firstIntro by remember { mutableStateOf(!introWasSeen) }
-    var auth by remember { mutableStateOf(accountStore.current() == null || !accountStore.hasAcceptedTerms()) }
-    var account by remember { mutableStateOf(accountStore.current()) }
+    var showTerms by remember { mutableStateOf(!accountStore.hasAcceptedTerms()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
     val step = workflow.step
@@ -333,9 +331,7 @@ internal fun CustomBootApp(
             ExamplePost(3, "Bloco pulsante", R.raw.example_03, "example_03.mp4", 3)
         )
     }
-    val playback = remember(account?.username) {
-        account?.let { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
-    }
+    val playback = remember { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
     DisposableEffect(playback, systemContext) {
         val activity = systemContext.findComponentActivity()
         val observer = LifecycleEventObserver { _, event ->
@@ -368,19 +364,14 @@ internal fun CustomBootApp(
         }
         when {
             intro -> IntroScreen(reduceMotion) {
-                intro = false; saveIntro(); if (firstIntro) { auth = true; firstIntro = false }
+                intro = false; saveIntro(); showTerms = !accountStore.hasAcceptedTerms()
             }
-            auth -> LocalAuthScreen(accountStore) { signedAccount ->
-                account = signedAccount; auth = false; message = "Bem-vindo, " + signedAccount.displayName + "."
-            }
+            showTerms -> TermsScreen(accountStore) { showTerms = false }
             else -> {
                 AppShell(
                     tab = tab,
-                    avatarUri = account?.avatarUri.orEmpty(),
-                    avatarIsVideo = account?.avatarIsVideo == true,
                     showChrome = details == null,
                     snackbarHostState = snackbar,
-                    onProfileClick = { tab = Tab.PROFILE },
                     onTabSelected = { tab = it }
                 ) { padding ->
                 AnimatedContent(
@@ -433,15 +424,10 @@ internal fun CustomBootApp(
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
                         Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
-                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion, account?.username == "visitante", account != null && account?.username != "visitante",
+                        Tab.SETTINGS -> SettingsScreen(theme, reduceMotion,
                             { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },
-                            { intro = true }, { tab = Tab.PROFILE })
-                        Tab.PROFILE -> account?.let { current ->
-                            ProfileScreen(current, accountStore, { account = it }) {
-                                accountStore.logout(); account = null; auth = true; tab = Tab.HOME
-                            }
-                        } ?: run { auth = true; tab = Tab.HOME }
+                            { intro = true })
                     }
                     }
                 }
