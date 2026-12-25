@@ -366,7 +366,7 @@ internal fun CustomBootApp(
             intro -> IntroScreen(reduceMotion) {
                 intro = false; saveIntro(); showTerms = !accountStore.hasAcceptedTerms()
             }
-            showTerms -> TermsScreen(accountStore) { showTerms = false }
+            showTerms -> TermsScreen(termsStore) { showTerms = false }
             else -> {
                 AppShell(
                     tab = tab,
