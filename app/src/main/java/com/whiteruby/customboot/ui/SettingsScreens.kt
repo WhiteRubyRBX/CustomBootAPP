@@ -63,7 +63,8 @@ internal fun ProjectsScreen(
     home: () -> Unit,
     toast: (String) -> Unit,
     playback: VideoPlaybackRegistry,
-    active: Boolean
+    active: Boolean,
+    onApplyMrc: (java.io.File) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -149,7 +150,7 @@ internal fun ProjectsScreen(
                     fontWeight = FontWeight.Bold)
             }
             items(libraryFiles, key = { it.absolutePath }) { file ->
-                MrcLibraryCard(file)
+                MrcLibraryCard(file, onApplyMrc)
             }
         }
         item {
@@ -195,7 +196,7 @@ internal fun ProjectsScreen(
 }
 
 @Composable
-private fun MrcLibraryCard(file: java.io.File) {
+private fun MrcLibraryCard(file: java.io.File, onApply: (java.io.File) -> Unit) {
     var cover by remember(file.absolutePath) { mutableStateOf<android.graphics.Bitmap?>(null) }
     LaunchedEffect(file.absolutePath, file.lastModified()) {
         cover = withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -237,6 +238,11 @@ private fun MrcLibraryCard(file: java.io.File) {
                 Text(android.text.format.Formatter.formatFileSize(LocalContext.current, file.length()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { onApply(file) }, modifier = Modifier.heightIn(min = 38.dp)) {
+                    Icon(Icons.Rounded.CheckCircle, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Aplicar")
+                }
             }
         }
     }
