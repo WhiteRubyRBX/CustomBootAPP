@@ -76,7 +76,7 @@ object MrcGenerator {
 
             currentCoroutineContext().ensureActive()
             onStage("Validando estrutura, pastas e quadros do .mrc")
-            validate(temporary, info.outputFrameCount, info.folderCount)
+            validate(temporary, info.outputFrameCount, info.folderCount, info.conversionSettings.framesPerFolder)
             currentCoroutineContext().ensureActive()
             onStage("Finalizando o arquivo .mrc")
             check(temporary.renameTo(output)) { "Não foi possível finalizar o arquivo .mrc." }
@@ -120,7 +120,7 @@ object MrcGenerator {
         zip.closeEntry()
     }
 
-    private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int) {
+    private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int, framesPerFolder: Int) {
         ZipFile(file).use { zip ->
             val descEntry = checkNotNull(zip.getEntry("desc.txt")) { "desc.txt ausente no arquivo final." }
             require(descEntry.size in 1..4096) { "Tamanho inválido de desc.txt." }
@@ -135,8 +135,8 @@ object MrcGenerator {
                 currentCoroutineContext().ensureActive()
                 val directory = checkNotNull(zip.getEntry("part$part/")) { "Pasta part$part ausente." }
                 require(directory.isDirectory) { "Entrada de pasta inválida: part$part/." }
-                val first = part * 52
-                val last = minOf(first + 52, expectedFrames)
+                val first = part * framesPerFolder
+                val last = minOf(first + framesPerFolder, expectedFrames)
                 for (index in first until last) {
                     val name = "part$part/1_${index.toString().padStart(5, '0')}.png"
                     val entry = checkNotNull(zip.getEntry(name)) { "Quadro ausente: $name" }
