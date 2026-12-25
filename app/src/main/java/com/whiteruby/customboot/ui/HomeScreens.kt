@@ -1,6 +1,7 @@
 package com.whiteruby.customboot
 
 import com.whiteruby.customboot.model.ExamplePost
+import com.whiteruby.customboot.model.ExampleCategory
 import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
 import androidx.compose.ui.layout.boundsInWindow
@@ -11,9 +12,9 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,8 +27,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.ThumbDown
-import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,19 +52,14 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun HomeScreen(
     posts: SnapshotStateList<ExamplePost>,
-    sortTop: Boolean,
-    onSort: (Boolean) -> Unit,
     onDetails: (ExamplePost) -> Unit,
     toast: (String) -> Unit,
     playback: VideoPlaybackRegistry,
     active: Boolean,
     onCreate: () -> Unit
 ) {
-    val sorted = if (sortTop) {
-        posts.sortedWith(compareByDescending<ExamplePost> { it.vote }.thenBy { it.order })
-    } else {
-        posts.sortedBy { it.order }
-    }
+    var selectedCategory by remember { mutableStateOf(ExampleCategory.FURRY) }
+    val filteredPosts = posts.filter { it.category == selectedCategory }.sortedBy { it.order }
     val context = LocalContext.current
     LaunchedEffect(posts, context) {
         posts.forEach { post ->
@@ -112,22 +106,53 @@ internal fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !sortTop, onClick = { onSort(false) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        label = { Text("Recentes") }
-                    )
-                    SegmentedButton(
-                        selected = sortTop, onClick = { onSort(true) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        label = { Text("Mais votadas") }
-                    )
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ExampleCategory.entries.forEach { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(category.title) }
+                        )
+                    }
                 }
             }
         }
-        items(sorted, key = { it.id }) { post ->
-            PostCard(post, onDetails, toast, playback, active)
+        if (filteredPosts.isEmpty()) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            if (selectedCategory == ExampleCategory.STANDARD) "Animações padrão em preparação"
+                            else "Nenhum exemplo nesta categoria",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            if (selectedCategory == ExampleCategory.STANDARD)
+                                "Esta coleção receberá 9 animações no estilo Xiaomi, incluindo loaders e animações de carregamento."
+                            else "Novos exemplos serão adicionados em breve.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        } else {
+            items(filteredPosts, key = { it.id }) { post ->
+                PostCard(post, onDetails, toast, playback, active)
+            }
         }
     }
 }
@@ -207,11 +232,6 @@ internal fun PostCard(
     active: Boolean
 ) {
     val reduceMotion = LocalReduceMotion.current
-    val likeScale by animateFloatAsState(
-        targetValue = if (post.vote == 1) 1.12f else 1f,
-        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = .55f, stiffness = 560f),
-        label = "post-like-scale"
-    )
     val saveScale by animateFloatAsState(
         targetValue = if (post.saved) 1.1f else 1f,
         animationSpec = if (reduceMotion) snap() else spring(dampingRatio = .5f, stiffness = 520f),
@@ -264,7 +284,7 @@ internal fun PostCard(
                 ) {
                     VideoPreview(
                         post, playback,
-                        Modifier.fillMaxSize().clickable { details(post) },
+                        Modifier.fillMaxSize(),
                         active
                     )
                     Box(
@@ -285,33 +305,6 @@ internal fun PostCard(
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = CircleShape
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            post.vote = if (post.vote == 1) 0 else 1
-                        }) {
-                            Icon(Icons.Rounded.ThumbUp, "Gostei",
-                                modifier = Modifier.graphicsLayer {
-                                    scaleX = likeScale
-                                    scaleY = likeScale
-                                },
-                                tint = if (post.vote == 1) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(post.vote.toString(), fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.widthIn(min = 14.dp))
-                        IconButton(onClick = {
-                            post.vote = if (post.vote == -1) 0 else -1
-                        }) {
-                            Icon(Icons.Rounded.ThumbDown, "Não gostei",
-                                tint = if (post.vote == -1) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { details(post) }) {
                     Icon(Icons.Rounded.Info, "Detalhes")
