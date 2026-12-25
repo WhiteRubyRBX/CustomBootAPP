@@ -26,9 +26,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             CustomBootApp(
                 introWasSeen = prefs.getBoolean("intro_seen", false),
+                blackIntroWasSeen = prefs.getBoolean("black_intro_seen", false),
                 themeInitial = prefs.getString("theme", "dark") ?: "dark",
                 motionInitial = prefs.getBoolean("reduce_motion", false),
                 saveIntro = { prefs.edit().putBoolean("intro_seen", true).apply() },
+                saveBlackIntro = { prefs.edit().putBoolean("black_intro_seen", true).apply() },
                 saveTheme = { prefs.edit().putString("theme", it).apply() },
                 saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() },
                 termsStore = TermsAcceptanceStore(applicationContext),
