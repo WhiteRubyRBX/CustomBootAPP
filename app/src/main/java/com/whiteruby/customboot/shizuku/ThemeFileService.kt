@@ -80,8 +80,12 @@ class ThemeFileService : IThemeFileService.Stub() {
     }
 
     @Synchronized
-    override fun replaceBootAnimation(targetName: String, generatedPath: String): String {
-        require(targetName.matches(Regex("[A-Za-z0-9._-]+\\.mrc", RegexOption.IGNORE_CASE))) {
+    override fun replaceBootAnimation(
+        targetName: String,
+        generatedPath: String,
+        createBackup: Boolean
+    ): String {
+        require(targetName.matches(Regex("[A-Za-z0-9._-]+\\\\.mrc", RegexOption.IGNORE_CASE))) {
             "Nome de arquivo inválido."
         }
         val target = candidateDirectories().asSequence()
@@ -95,16 +99,21 @@ class ThemeFileService : IThemeFileService.Stub() {
         require(generated.isFile && generated.length() > 0L) { "O .mrc personalizado não foi encontrado." }
         validateMrc(generated)
 
-        val backupDirectory = File(BACKUP_DIRECTORY)
-        if (!backupDirectory.exists() && !backupDirectory.mkdirs()) {
-            throw IllegalStateException("Não foi possível criar a pasta de backup.")
+        // A cópia temporária permite rollback mesmo quando o backup permanente está desativado.
+        val backup = if (createBackup) {
+            val backupDirectory = File(BACKUP_DIRECTORY)
+            if (!backupDirectory.exists() && !backupDirectory.mkdirs()) {
+                throw IllegalStateException("Não foi possível criar a pasta de backup.")
+            }
+            File(backupDirectory, "${System.currentTimeMillis()}_${UUID.randomUUID()}_${target.name}")
+        } else {
+            File(directory, ".${target.name}.${UUID.randomUUID()}.rollback")
         }
-        val backup = File(backupDirectory, "${System.currentTimeMillis()}_${UUID.randomUUID()}_${target.name}")
         val originalHash = sha256(target)
         copyAndSync(target, backup)
         if (!backup.isFile || backup.length() != target.length() || sha256(backup) != originalHash) {
             backup.delete()
-            throw IllegalStateException("O backup não passou na verificação SHA-256. O original foi mantido.")
+            throw IllegalStateException("A cópia de segurança não passou na verificação SHA-256. O original foi mantido.")
         }
 
         val generatedHash = sha256(generated)
@@ -118,10 +127,7 @@ class ThemeFileService : IThemeFileService.Stub() {
             try {
                 Os.rename(temporary.absolutePath, target.absolutePath)
             } catch (error: Throwable) {
-                throw IllegalStateException(
-                    "Não foi possível substituir atomicamente. Original preservado. Backup: ${backup.absolutePath}",
-                    error
-                )
+                throw IllegalStateException("Não foi possível substituir atomicamente. Original preservado.", error)
             }
             if (!target.isFile || sha256(target) != generatedHash) {
                 val restore = File(directory, ".${target.name}.restore.${UUID.randomUUID()}")
@@ -130,19 +136,18 @@ class ThemeFileService : IThemeFileService.Stub() {
                     Os.rename(restore.absolutePath, target.absolutePath)
                 } catch (restoreError: Throwable) {
                     throw IllegalStateException(
-                        "A verificação falhou e a restauração também. Backup: ${backup.absolutePath}",
+                        "A verificação falhou e a restauração também. Cópia de segurança: ${backup.absolutePath}",
                         restoreError
                     )
                 } finally {
                     restore.delete()
                 }
-                throw IllegalStateException(
-                    "A verificação final falhou. Original restaurado. Backup: ${backup.absolutePath}"
-                )
+                throw IllegalStateException("A verificação final falhou. Original restaurado.")
             }
-            return backup.absolutePath
+            return if (createBackup) backup.absolutePath else ""
         } finally {
             temporary.delete()
+            if (!createBackup) backup.delete()
         }
     }
 
