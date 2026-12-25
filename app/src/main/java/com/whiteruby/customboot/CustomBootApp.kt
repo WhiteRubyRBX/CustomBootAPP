@@ -93,7 +93,7 @@ internal fun CustomBootApp(
     val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
-    var showTerms by remember { mutableStateOf(!accountStore.hasAcceptedTerms()) }
+    var showTerms by remember { mutableStateOf(!termsStore.hasAcceptedTerms()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
     val step = workflow.step
