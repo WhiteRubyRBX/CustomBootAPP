@@ -380,6 +380,36 @@ internal fun CustomBootApp(
           }
       }
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+        if (workflow.awaitingOptimization) {
+            val frameSizeLabel = android.text.format.Formatter.formatShortFileSize(
+                systemContext, workflow.extractedFramesSize
+            )
+            AlertDialog(
+                onDismissRequest = {
+                    workflow.finishGeneration(systemContext.applicationContext, false) { message = it }
+                },
+                title = { Text("Frames criados") },
+                text = {
+                    Text(
+                        if (mediaInfo?.isMp4 == true) {
+                            "Os frames foram extraídos e ocupam $frameSizeLabel. Deseja otimizar as imagens JPEG antes de montar o arquivo .mrc? A otimização tentará reduzir o tamanho em até 80%, mantendo a resolução e a quantidade de quadros."
+                        } else {
+                            "Os frames foram extraídos e ocupam $frameSizeLabel. Deseja continuar sem otimização adicional? Para este formato, a prioridade é preservar a transparência e a qualidade original."
+                        }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        workflow.finishGeneration(systemContext.applicationContext, true) { message = it }
+                    }) { Text("Sim, otimizar") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        workflow.finishGeneration(systemContext.applicationContext, false) { message = it }
+                    }) { Text("Não") }
+                }
+            )
+        }
         if (showBackupChoice) {
             AlertDialog(
                 onDismissRequest = { showBackupChoice = false },
