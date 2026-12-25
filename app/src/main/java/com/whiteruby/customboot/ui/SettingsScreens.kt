@@ -167,12 +167,9 @@ internal fun ProjectsScreen(
 internal fun SettingsScreen(
     theme: String,
     reduceMotion: Boolean,
-    guest: Boolean,
-    signedIn: Boolean,
     changeTheme: (String) -> Unit,
     changeMotion: (Boolean) -> Unit,
-    showIntro: () -> Unit,
-    account: () -> Unit
+    showIntro: () -> Unit
 ) {
     LazyColumn(
         Modifier.fillMaxSize().rubberBandOverscroll(),
@@ -203,15 +200,6 @@ internal fun SettingsScreen(
                     }
                     Switch(checked = reduceMotion, onCheckedChange = changeMotion)
                 }
-            }
-        }
-        item {
-            SettingsGroup("CONTA", Icons.Rounded.Person) {
-                SettingsActionRow(
-                    title = if (guest) "Conta de visitante" else if (signedIn) "Gerenciar conta local" else "Entrar na conta",
-                    icon = Icons.Rounded.AccountCircle,
-                    onClick = account
-                )
             }
         }
         item {
