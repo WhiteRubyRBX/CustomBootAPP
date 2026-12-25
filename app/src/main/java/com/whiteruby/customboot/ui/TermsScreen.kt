@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.whiteruby.customboot.data.TermsAcceptanceStore
 
 @Composable
-internal fun TermsScreen(store: LocalAccountStore, onAccepted: () -> Unit) {
+internal fun TermsScreen(store: TermsAcceptanceStore, onAccepted: () -> Unit) {
     var accepted by remember { mutableStateOf(false) }
 
     Column(
