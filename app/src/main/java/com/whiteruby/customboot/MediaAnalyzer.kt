@@ -61,7 +61,20 @@ object MediaAnalyzer {
    height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
    rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
   } finally { retriever.release() }
-  require(duration in 1..settings.maxDurationMs) { "A duração máxima configurada é de ${settings.maxDurationSeconds} segundos." }
+  if (duration !in 1..settings.maxDurationMs) {
+   if (uri.scheme == "android.resource" && duration > 15_000L) {
+    val requiredSeconds = ((duration + 999L) / 1_000L).toInt()
+    val developerMode = context.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+     .getBoolean("developer_mode", false)
+    val message = if (!developerMode) {
+     "Este vídeo predefinido dura ${"%.1f".format(duration / 1_000.0)} s. Para gerar o .mrc, ative o Modo desenvolvedor em Configurações e aumente a duração máxima para pelo menos $requiredSeconds s. Vídeos longos podem apresentar erros na conversão ou na aplicação."
+    } else {
+     "Este vídeo predefinido dura ${"%.1f".format(duration / 1_000.0)} s. Aumente a duração máxima nas configurações do Modo desenvolvedor para pelo menos $requiredSeconds s. Vídeos longos podem apresentar erros na conversão ou na aplicação."
+    }
+    throw IllegalArgumentException(message)
+   }
+   throw IllegalArgumentException("A duração máxima configurada é de ${settings.maxDurationSeconds} segundos.")
+  }
   require(width > 0 && height > 0) { "Vídeo sem dimensões válidas." }
   val sourceTimes = readVideoTimestamps(context, uri)
   val fps = sourceTimes.size * 1000.0 / duration
