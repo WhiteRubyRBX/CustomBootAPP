@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -38,6 +39,11 @@ internal class MediaWorkflowViewModel : ViewModel() {
         private set
     var generationStage by mutableStateOf("Aguardando início")
         private set
+    var awaitingOptimization by mutableStateOf(false)
+        private set
+    var extractedFramesSize by mutableLongStateOf(0L)
+        private set
+    private var pendingFrames: PendingFrameSet? = null
     val progress: Float
         get() = if (totalFrames == 0) 0f else completedFrames.toFloat() / totalFrames
 
@@ -45,6 +51,10 @@ internal class MediaWorkflowViewModel : ViewModel() {
 
     fun selectMedia(context: Context, uri: Uri, fileName: String) {
         operation?.cancel()
+        pendingFrames?.workDir?.deleteRecursively()
+        pendingFrames = null
+        awaitingOptimization = false
+        extractedFramesSize = 0L
         selectedUri = uri
         selectedFileName = fileName
         mediaInfo = null
@@ -78,19 +88,18 @@ internal class MediaWorkflowViewModel : ViewModel() {
         operation?.cancel()
         completedFrames = 0
         totalFrames = info.frameCount
-        generationStage = "Iniciando conversão"
+        generationStage = "Criando os frames"
         mediaError = null
+        awaitingOptimization = false
+        extractedFramesSize = 0L
         step = Step.GENERATING
         operation = viewModelScope.launch {
             try {
                 val lastPublishedFrame = AtomicInteger(0)
-                val file = withContext(Dispatchers.IO) {
-                    val outputDirectory = File(context.filesDir, "generated").apply { mkdirs() }
-                    MrcGenerator.generate(
-                        context, uri, context.cacheDir, outputDirectory, info,
+                val pending = withContext(Dispatchers.IO) {
+                    MrcGenerator.extractFrames(
+                        context, uri, context.cacheDir, info,
                         onProgress = { completed, total ->
-                            // FFmpegKit calls from a native worker thread. Publish at most
-                            // every four frames to avoid flooding the main dispatcher.
                             val previous = lastPublishedFrame.get()
                             if (completed == total || completed - previous >= 4) {
                                 if (lastPublishedFrame.compareAndSet(previous, completed)) {
@@ -110,10 +119,12 @@ internal class MediaWorkflowViewModel : ViewModel() {
                         }
                     )
                 }
-                generatedFile = file
+                pendingFrames = pending
+                extractedFramesSize = pending.totalBytes
                 completedFrames = info.frameCount
-                step = Step.DONE
-                onMessage("Arquivo .mrc gerado e validado.")
+                generationStage = "Frames criados"
+                awaitingOptimization = true
+                onMessage("Todos os frames foram criados.")
             } catch (cancelled: CancellationException) {
                 if (step == Step.GENERATING) step = Step.READY
                 throw cancelled
@@ -122,6 +133,67 @@ internal class MediaWorkflowViewModel : ViewModel() {
                 mediaError = "Não foi possível carregar a biblioteca nativa do FFmpeg. Reinstale o APK completo e verifique a compatibilidade ARM64."
                 step = Step.ERROR
             } catch (error: Exception) {
+                android.util.Log.e("CustomBoot", "Falha ao criar os frames", error)
+                mediaError = error.message?.takeIf { it.isNotBlank() }
+                    ?: "Falha ao criar os frames (${error.javaClass.simpleName})."
+                step = Step.ERROR
+            }
+        }
+    }
+
+    fun finishGeneration(context: Context, optimize: Boolean, onMessage: (String) -> Unit) {
+        val pending = pendingFrames ?: return
+        if (!awaitingOptimization || step != Step.GENERATING) return
+        awaitingOptimization = false
+        generationStage = if (optimize) "Otimizando e montando o .mrc" else "Montando o .mrc sem otimização"
+        completedFrames = 0
+        totalFrames = pending.info.outputFrameCount
+        operation = viewModelScope.launch {
+            try {
+                val lastPublishedFrame = AtomicInteger(0)
+                val file = withContext(Dispatchers.IO) {
+                    val outputDirectory = File(context.filesDir, "generated").apply { mkdirs() }
+                    MrcGenerator.buildMrc(
+                        outputDirectory, pending, optimize,
+                        onProgress = { completed, total ->
+                            val previous = lastPublishedFrame.get()
+                            if (completed == total || completed - previous >= 4) {
+                                if (lastPublishedFrame.compareAndSet(previous, completed)) {
+                                    viewModelScope.launch(Dispatchers.Main.immediate) {
+                                        if (step == Step.GENERATING) {
+                                            completedFrames = completed
+                                            totalFrames = total
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onStage = { stage ->
+                            viewModelScope.launch(Dispatchers.Main.immediate) {
+                                if (step == Step.GENERATING) generationStage = stage
+                            }
+                        }
+                    )
+                }
+                pendingFrames = null
+                generatedFile = file
+                completedFrames = pending.info.outputFrameCount
+                step = Step.DONE
+                onMessage("Arquivo .mrc gerado e validado.")
+            } catch (cancelled: CancellationException) {
+                pending.workDir.deleteRecursively()
+                pendingFrames = null
+                if (step == Step.GENERATING) step = Step.READY
+                throw cancelled
+            } catch (error: UnsatisfiedLinkError) {
+                pending.workDir.deleteRecursively()
+                pendingFrames = null
+                android.util.Log.e("CustomBoot", "Biblioteca nativa do FFmpeg indisponível", error)
+                mediaError = "Não foi possível carregar a biblioteca nativa do FFmpeg. Reinstale o APK completo e verifique a compatibilidade ARM64."
+                step = Step.ERROR
+            } catch (error: Exception) {
+                pending.workDir.deleteRecursively()
+                pendingFrames = null
                 android.util.Log.e("CustomBoot", "Falha ao gerar o arquivo MRC", error)
                 mediaError = error.message?.takeIf { it.isNotBlank() }
                     ?: "Falha ao gerar o arquivo .mrc (${error.javaClass.simpleName})."
@@ -134,6 +206,10 @@ internal class MediaWorkflowViewModel : ViewModel() {
         if (step != Step.GENERATING) return
         operation?.cancel()
         operation = null
+        pendingFrames?.workDir?.deleteRecursively()
+        pendingFrames = null
+        awaitingOptimization = false
+        extractedFramesSize = 0L
         completedFrames = 0
         step = Step.READY
     }
@@ -141,6 +217,10 @@ internal class MediaWorkflowViewModel : ViewModel() {
     fun reset() {
         operation?.cancel()
         operation = null
+        pendingFrames?.workDir?.deleteRecursively()
+        pendingFrames = null
+        awaitingOptimization = false
+        extractedFramesSize = 0L
         selectedUri = null
         selectedFileName = null
         mediaInfo = null
@@ -154,6 +234,7 @@ internal class MediaWorkflowViewModel : ViewModel() {
 
     override fun onCleared() {
         operation?.cancel()
+        pendingFrames?.workDir?.deleteRecursively()
         super.onCleared()
     }
 }
