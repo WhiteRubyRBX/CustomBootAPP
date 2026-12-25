@@ -97,6 +97,7 @@ internal fun CustomBootApp(
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
     val step = workflow.step
+    val displayStep = if (selectedMrcFile?.isFile == true) Step.DONE else step
     val selectedFileName = workflow.selectedFileName
     val mediaInfo = workflow.mediaInfo
     val mediaError = workflow.mediaError
@@ -294,7 +295,7 @@ internal fun CustomBootApp(
         }
     }
     val shareGeneratedFile: () -> Unit = {
-        generatedFile?.let { file ->
+        (selectedMrcFile?.takeIf { it.isFile } ?: generatedFile)?.let { file ->
             coroutineScope.launch {
                 message = "Criando uma cópia .mrc para compartilhar…"
                 try {
@@ -473,7 +474,7 @@ internal fun CustomBootApp(
                                 onCreate = { tab = Tab.CREATE })
                         }
                         Tab.CREATE -> playback?.let {
-                            CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
+                            CreateScreen(displayStep, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
                                 (selectedMrcFile ?: generatedFile)?.name, mediaError, shizukuStatus, shizukuUid == 0 || shizukuUid == 2000, connectShizuku,
                                 themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling, themeInstallSuccess,
                                 { themeInstallSuccess = false; if (shizukuUid == 0 || shizukuUid == 2000) bindThemeInstaller() else connectShizuku() },
