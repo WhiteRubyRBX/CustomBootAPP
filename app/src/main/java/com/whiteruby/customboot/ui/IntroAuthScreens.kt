@@ -55,16 +55,16 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     val titles = listOf(
-        "Dê um novo visual à inicialização",
-        "Comece com um vídeo ou GIF",
-        "A conversão cuida dos detalhes",
-        "Prepare e aplique sua animação"
+        "Sua inicialização, do seu jeito",
+        "Escolha um vídeo ou GIF",
+        "Crie seu arquivo .mrc",
+        "Aplique no celular"
     )
     val descriptions = listOf(
-        "Crie uma boot animation para MIUI ou HyperOS usando uma mídia sua. Antes de aplicar, tenha um tema Xiaomi com animação de inicialização instalado.",
-        "Escolha um vídeo ou GIF com até 15 segundos. Mídias curtas podem ser repetidas para completar a animação; o conteúdo é analisado antes da conversão.",
-        "O CustomBoot extrai os quadros, preserva a taxa de quadros compatível e organiza tudo no formato .mrc. Vídeos usam imagens JPEG; GIFs mantêm PNG para preservar a transparência.",
-        "Para substituir a animação pelo aplicativo, deixe o Shizuku ativo e autorize o acesso. O backup permanente do original segue a opção escolhida nas configurações; manter uma cópia é recomendado."
+        "Use um vídeo ou GIF como animação de inicialização no MIUI ou HyperOS. Para aplicar, tenha uma animação de tema instalada no celular.",
+        "Selecione um vídeo ou GIF de até 15 segundos. Se a mídia tiver menos de 7,5 segundos, ela será repetida para completar a animação.",
+        "O aplicativo transforma a mídia em quadros e monta o arquivo .mrc, pronto para ser usado como animação de inicialização.",
+        "Para substituir a animação, conecte o Shizuku e escolha o arquivo instalado no Theme Manager. O backup do original segue a opção definida nas configurações."
     )
     val pager = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
