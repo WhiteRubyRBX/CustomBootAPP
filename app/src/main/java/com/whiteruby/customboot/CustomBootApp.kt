@@ -466,7 +466,16 @@ internal fun CustomBootApp(
                         label = "post-detail-transition"
                     ) { selectedDetails ->
                     if (selectedDetails != null) {
-                        playback?.let { registry -> PostDetails(selectedDetails, registry, { details = null }) {\n                            val uri = Uri.parse("android.resource://${systemContext.packageName}/${selectedDetails.videoRes}")\n                            workflow.selectMedia(systemContext.applicationContext, uri, selectedDetails.title)\n                            details = null\n                            tab = Tab.CREATE\n                            message = "Exemplo selecionado. Gere o .mrc para depois aplicar pelo Shizuku."\n                        } }
+                        playback?.let { registry ->
+                            PostDetails(selectedDetails, registry, { details = null }) {
+                                val uri = Uri.parse("android.resource://${systemContext.packageName}/${selectedDetails.videoRes}")
+                                selectedMrcFile = null
+                                workflow.selectMedia(systemContext.applicationContext, uri, selectedDetails.title)
+                                details = null
+                                tab = Tab.CREATE
+                                message = "Exemplo selecionado. Gere o .mrc para depois aplicar pelo Shizuku."
+                            }
+                        }
                     } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
                             HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
