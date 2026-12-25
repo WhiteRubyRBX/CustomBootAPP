@@ -110,6 +110,7 @@ internal fun CustomBootApp(
     var showBackupChoice by remember { mutableStateOf(false) }
     var backupDialogFile by remember { mutableStateOf<File?>(null) }
     var handledBackupFile by remember { mutableStateOf<String?>(null) }
+    var selectedMrcFile by remember { mutableStateOf<File?>(null) }
     val systemContext = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val themeInstaller = remember(systemContext) { ThemeInstallerClient(systemContext) }
@@ -231,7 +232,7 @@ internal fun CustomBootApp(
         }
     }
     val installThemeAnimation: (String) -> Unit = { targetName ->
-        val source = generatedFile
+        val source = selectedMrcFile?.takeIf { it.isFile } ?: generatedFile
         if (source == null) {
             themeError = "Gere um arquivo .mrc antes de substituir."
         } else {
@@ -325,6 +326,7 @@ internal fun CustomBootApp(
         workflow.reset()
     }
     val generateMrc: () -> Unit = {
+        selectedMrcFile = null
         workflow.generate(systemContext.applicationContext) { message = it }
     }
     val posts = remember {
@@ -472,13 +474,17 @@ internal fun CustomBootApp(
                         }
                         Tab.CREATE -> playback?.let {
                             CreateScreen(step, generationProgress, completedFrames, totalFrames, generationStage, selectedFileName, workflow.selectedUri, mediaInfo,
-                                generatedFile?.name, mediaError, shizukuStatus, shizukuUid == 0 || shizukuUid == 2000, connectShizuku,
+                                (selectedMrcFile ?: generatedFile)?.name, mediaError, shizukuStatus, shizukuUid == 0 || shizukuUid == 2000, connectShizuku,
                                 themeFiles, themeLoading, themeError, themeDiagnostics, themeInstalling, themeInstallSuccess,
                                 { themeInstallSuccess = false; if (shizukuUid == 0 || shizukuUid == 2000) bindThemeInstaller() else connectShizuku() },
                                 installThemeAnimation, pickMedia, generateMrc, workflow::cancelGeneration,
                                 resetMedia, shareGeneratedFile, { message = it })
                         }
-                        Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) }
+                        Tab.PROJECTS -> playback?.let { registry -> ProjectsScreen(posts, generatedFile?.name, { details = it }, { tab = Tab.HOME }, { message = it }, registry, active = tab == Tab.PROJECTS && details == null) { file ->
+                            selectedMrcFile = file
+                            tab = Tab.CREATE
+                            message = "Arquivo selecionado. Conecte o Shizuku e escolha onde aplicar."
+                        } }
                         Tab.SETTINGS -> SettingsScreen(theme, reduceMotion,
                             { value -> theme = value; saveTheme(value) },
                             { value -> reduceMotion = value; saveMotion(value) },
