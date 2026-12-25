@@ -35,7 +35,7 @@ internal data class PendingFrameSet(
 }
 
 object MrcGenerator {
-    suspend fun extractFrames(
+    internal suspend fun extractFrames(
         context: Context,
         uri: Uri,
         cacheDir: File,
@@ -58,7 +58,7 @@ object MrcGenerator {
         }
     }
 
-    suspend fun buildMrc(
+    internal suspend fun buildMrc(
         outputDir: File,
         pending: PendingFrameSet,
         optimize: Boolean,
