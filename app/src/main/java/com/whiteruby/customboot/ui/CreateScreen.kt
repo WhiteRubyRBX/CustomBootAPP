@@ -328,27 +328,9 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
-                            Surface(
-                                Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = RoundedCornerShape(18.dp)
-                            ) {
-                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Rounded.Backup, null, tint = MaterialTheme.colorScheme.primary)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("Backup automático", fontWeight = FontWeight.SemiBold)
-                                    }
-                                    Text("/storage/emulated/0/CustomBoot/Backups",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("O arquivo original será copiado para o backup antes da substituição. Se algo der errado, ele continuará preservado.",
-                                        style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
                             if (themeInstalling) {
                                 CircularProgressIndicator()
-                                Text("Criando backup e substituindo o arquivo…",
+                                Text("Substituindo a animação…",
                                     textAlign = TextAlign.Center)
                             } else if (themeInstallSuccess) {
                                 Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary,
@@ -562,8 +544,6 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                             Text("O Shizuku precisa estar ativo e autorizado. O modo ADB (shell) é suficiente quando o sistema permite acesso à pasta.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        Text("Backup automático: /storage/emulated/0/CustomBoot/Backups",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = reset) { Text("Criar outra") }
                     }
                 }
