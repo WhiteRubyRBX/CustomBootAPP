@@ -259,8 +259,15 @@ internal fun CustomBootApp(
                             check(sharedSource.isFile && sharedSource.length() == source.length()) {
                                 "A cópia temporária do .mrc ficou incompleta."
                             }
+                            val backupEnabled = systemContext
+                                .getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+                                .getString("mrc_backup_mode", "ask") != "off"
                             try {
-                                themeInstaller.replaceBootAnimation(targetName, sharedSource.absolutePath)
+                                themeInstaller.replaceBootAnimation(
+                                    targetName,
+                                    sharedSource.absolutePath,
+                                    backupEnabled
+                                )
                             } finally {
                                 sharedSource.delete()
                             }
@@ -276,7 +283,11 @@ internal fun CustomBootApp(
                     result.onSuccess { backup ->
                         themeError = null
                         themeInstallSuccess = true
-                        message = "Boot animation substituída. Backup salvo em: $backup"
+                        message = if (backup.isNotBlank()) {
+                            "Boot animation substituída. Backup salvo em: $backup"
+                        } else {
+                            "Boot animation substituída. Backup permanente desativado."
+                        }
                     }.onFailure { error ->
                         themeInstallSuccess = false
                         themeError = error.message ?: "Falha ao substituir a animação."
