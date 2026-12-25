@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <queries>
+  <package android:name="com.android.thememanager" />
+  <package android:name="com.miui.thememanager" />
+ </queries>
  <application android:allowBackup="false" android:label="CustomBoot" android:icon="@drawable/mascote_sem_fundo" android:roundIcon="@drawable/mascote_sem_fundo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:supportsRtl="true">
   <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:multiprocess="false" android:enabled="true" android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
   <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.provider" android:exported="false" android:grantUriPermissions="true">
