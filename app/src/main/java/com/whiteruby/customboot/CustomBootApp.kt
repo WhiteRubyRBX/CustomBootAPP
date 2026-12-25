@@ -355,8 +355,9 @@ internal fun CustomBootApp(
             ExamplePost(10, "Clássico 01", R.raw.classic_01, "classic_01.mp4", 1, ExampleCategory.CLASSIC),
             ExamplePost(11, "Clássico 02", R.raw.classic_02, "classic_02.mp4", 2, ExampleCategory.CLASSIC),
             ExamplePost(12, "Clássico 03", R.raw.classic_03, "classic_03.mp4", 3, ExampleCategory.CLASSIC),
-            ExamplePost(13, "Clássico 04", R.raw.classic_04, "classic_04.mp4", 4, ExampleCategory.CLASSIC),
-            ExamplePost(14, "Clássico 05", R.raw.classic_05, "classic_05.mp4", 5, ExampleCategory.CLASSIC)
+            ExamplePost(14, "Clássico 05", R.raw.classic_05, "classic_05.mp4", 5, ExampleCategory.CLASSIC),
+            ExamplePost(13, "Game 01", R.raw.game_01, "game_01.mp4", 1, ExampleCategory.GAME),
+            ExamplePost(15, "Game 02", R.raw.game_02, "game_02.mp4", 2, ExampleCategory.GAME)
         )
     }
     LaunchedEffect(step, generatedFile) {
