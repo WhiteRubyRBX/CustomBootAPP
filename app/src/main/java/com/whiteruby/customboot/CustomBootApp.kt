@@ -97,7 +97,6 @@ internal fun CustomBootApp(
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }
     val step = workflow.step
-    val displayStep = if (selectedMrcFile?.isFile == true) Step.DONE else step
     val selectedFileName = workflow.selectedFileName
     val mediaInfo = workflow.mediaInfo
     val mediaError = workflow.mediaError
@@ -112,6 +111,7 @@ internal fun CustomBootApp(
     var backupDialogFile by remember { mutableStateOf<File?>(null) }
     var handledBackupFile by remember { mutableStateOf<String?>(null) }
     var selectedMrcFile by remember { mutableStateOf<File?>(null) }
+    val displayStep = if (selectedMrcFile?.isFile == true) Step.DONE else step
     val systemContext = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val themeInstaller = remember(systemContext) { ThemeInstallerClient(systemContext) }
