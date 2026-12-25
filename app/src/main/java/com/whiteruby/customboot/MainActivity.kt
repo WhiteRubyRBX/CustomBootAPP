@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
                 saveIntro = { prefs.edit().putBoolean("intro_seen", true).apply() },
                 saveTheme = { prefs.edit().putString("theme", it).apply() },
                 saveMotion = { prefs.edit().putBoolean("reduce_motion", it).apply() },
-                accountStore = LocalAccountStore(applicationContext),
+                termsStore = TermsAcceptanceStore(applicationContext),
                 workflow = workflow
             )
         }
