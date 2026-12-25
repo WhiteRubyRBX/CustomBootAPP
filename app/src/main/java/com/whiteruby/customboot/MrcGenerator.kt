@@ -61,8 +61,8 @@ object MrcGenerator {
                     currentCoroutineContext().ensureActive()
                     putStoredBytes(zip, "part$part/", ByteArray(0))
                     if (part == 0) onStage("Montando o arquivo .mrc")
-                    val first = part * 52
-                    val last = minOf(first + 52, info.outputFrameCount)
+                    val first = part * info.conversionSettings.framesPerFolder
+                    val last = minOf(first + info.conversionSettings.framesPerFolder, info.outputFrameCount)
                     for (index in first until last) {
                         currentCoroutineContext().ensureActive()
                         putStoredFile(
