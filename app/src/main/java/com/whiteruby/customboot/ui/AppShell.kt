@@ -23,11 +23,8 @@ import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 @Composable
 internal fun AppShell(
     tab: Tab,
-    avatarUri: String,
-    avatarIsVideo: Boolean,
     showChrome: Boolean,
     snackbarHostState: SnackbarHostState,
-    onProfileClick: () -> Unit,
     onTabSelected: (Tab) -> Unit,
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -46,27 +43,10 @@ internal fun AppShell(
                                 Tab.CREATE -> "Criar animação"
                                 Tab.PROJECTS -> "Projetos"
                                 Tab.SETTINGS -> "Ajustes"
-                                Tab.PROFILE -> "Perfil"
                             },
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = onProfileClick,
-                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    ) {
-                        if (avatarUri.isNotBlank()) {
-                            AvatarMedia(
-                                avatarUri,
-                                avatarIsVideo,
-                                Modifier.size(34.dp).clip(CircleShape)
-                            )
-                        } else {
-                            Icon(Icons.Rounded.AccountCircle, "Abrir perfil")
-                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -81,13 +61,12 @@ internal fun AppShell(
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets.navigationBars
             ) {
-                Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
+                Tab.entries.forEach { destination ->
                     val icon = when (destination) {
                         Tab.HOME -> if (tab == destination) Icons.Rounded.Home else Icons.Outlined.Home
                         Tab.CREATE -> if (tab == destination) Icons.Rounded.Add else Icons.Outlined.Add
                         Tab.PROJECTS -> if (tab == destination) Icons.Rounded.Folder else Icons.Outlined.Folder
                         Tab.SETTINGS -> if (tab == destination) Icons.Rounded.Settings else Icons.Outlined.Settings
-                        Tab.PROFILE -> Icons.Rounded.Person
                     }
                     val iconScale = animateFloatAsState(
                         targetValue = if (tab == destination) 1.08f else 1f,
