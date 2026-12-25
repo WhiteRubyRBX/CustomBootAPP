@@ -468,10 +468,10 @@ internal fun CustomBootApp(
             message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); message = null }
         }
         when {
-            intro -> IntroScreen(reduceMotion) {
-                intro = false; saveIntro(); showTerms = !termsStore.hasAcceptedTerms()
-            }
             showTerms -> TermsScreen(termsStore) { showTerms = false }
+            intro -> IntroVideoScreen(
+                onFinish = { intro = false; saveIntro() }
+            )
             else -> {
                 AppShell(
                     tab = tab,
