@@ -83,6 +83,7 @@ internal fun ProjectsScreen(
             scope.launch {
                 importing = true
                 importError = null
+                var importedDestination: java.io.File? = null
                 try {
                     val directory = java.io.File(context.filesDir, "generated").apply { mkdirs() }
                     val displayName = context.contentResolver.query(
@@ -92,6 +93,7 @@ internal fun ProjectsScreen(
                     val safeName = displayName.substringAfterLast('/').substringBeforeLast('.', displayName)
                         .replace(Regex("[^A-Za-z0-9._-]"), "_").take(48).ifBlank { "Importado" }
                     val destination = java.io.File(directory, "Imported-$safeName-${System.currentTimeMillis()}.mrc")
+                    importedDestination = destination
                     withContext(kotlinx.coroutines.Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             destination.outputStream().buffered().use { output -> input.copyTo(output) }
@@ -117,6 +119,7 @@ internal fun ProjectsScreen(
                     refreshLibrary()
                     toast("Arquivo .mrc importado para Sua biblioteca.")
                 } catch (error: Exception) {
+                    importedDestination?.delete()
                     importError = error.message ?: "Não foi possível importar este .mrc."
                 } finally {
                     importing = false
@@ -124,7 +127,7 @@ internal fun ProjectsScreen(
             }
         }
     }
-    LaunchedEffect(Unit) { refreshLibrary() }
+    LaunchedEffect(generatedFileName) { refreshLibrary() }
     val saved = posts.filter { it.saved }
     LazyColumn(
         Modifier.fillMaxSize().rubberBandOverscroll(),
@@ -203,7 +206,8 @@ private fun MrcLibraryCard(file: java.io.File, onApply: (java.io.File) -> Unit) 
             runCatching {
                 java.util.zip.ZipFile(file).use { zip ->
                     val entry = zip.getEntry("part0/1_00000.png") ?: return@use null
-                    zip.getInputStream(entry).use { android.graphics.BitmapFactory.decodeStream(it) }
+                    val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+                    zip.getInputStream(entry).use { android.graphics.BitmapFactory.decodeStream(it, null, options) }
                 }
             }.getOrNull()
         }
