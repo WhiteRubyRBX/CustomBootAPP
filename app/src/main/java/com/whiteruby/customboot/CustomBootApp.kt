@@ -392,7 +392,7 @@ internal fun CustomBootApp(
                 text = {
                     Text(
                         if (mediaInfo?.isMp4 == true) {
-                            "Os frames foram extraídos e ocupam $frameSizeLabel. Deseja otimizar as imagens JPEG antes de montar o arquivo .mrc? A otimização tentará reduzir o tamanho em até 80%, mantendo a resolução e a quantidade de quadros."
+                            "Os frames foram extraídos e ocupam $frameSizeLabel. Deseja otimizar as imagens JPEG antes de montar o arquivo .mrc? A otimização buscará uma redução de até 80%, mas o resultado depende do conteúdo. A resolução e a quantidade de quadros serão mantidas."
                         } else {
                             "Os frames foram extraídos e ocupam $frameSizeLabel. Deseja continuar sem otimização adicional? Para este formato, a prioridade é preservar a transparência e a qualidade original."
                         }
@@ -401,7 +401,7 @@ internal fun CustomBootApp(
                 confirmButton = {
                     TextButton(onClick = {
                         workflow.finishGeneration(systemContext.applicationContext, true) { message = it }
-                    }) { Text("Sim, otimizar") }
+                    }) { Text(if (mediaInfo?.isMp4 == true) "Sim, otimizar" else "Continuar") }
                 },
                 dismissButton = {
                     TextButton(onClick = {
