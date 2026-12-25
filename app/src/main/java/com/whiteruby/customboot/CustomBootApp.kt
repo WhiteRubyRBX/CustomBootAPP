@@ -94,7 +94,7 @@ internal fun CustomBootApp(
     var reduceMotion by remember { mutableStateOf(motionInitial) }
     var intro by remember { mutableStateOf(!introWasSeen) }
     var firstIntro by remember { mutableStateOf(!introWasSeen) }
-    var auth by remember { mutableStateOf(accountStore.current() == null) }
+    var auth by remember { mutableStateOf(accountStore.current() == null || !accountStore.hasAcceptedTerms()) }
     var account by remember { mutableStateOf(accountStore.current()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sortTop by remember { mutableStateOf(false) }

@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
  namespace = "com.whiteruby.customboot"; compileSdk = 35
- defaultConfig { applicationId = "com.whiteruby.customboot"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "0.3.0" }
+ defaultConfig { applicationId = "com.whiteruby.customboot"; minSdk = 26; targetSdk = 35; versionCode = 4; versionName = "0.4.0" }
  buildFeatures { compose = true; aidl = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }
@@ -20,6 +20,9 @@ dependencies {
  implementation("androidx.media3:media3-ui:1.5.1")
  implementation("androidx.core:core-ktx:1.15.0")
  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+ implementation("androidx.credentials:credentials:1.6.0")
+ implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+ implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
  implementation("dev.rikka.shizuku:api:13.1.5")
  implementation("dev.rikka.shizuku:provider:13.1.5")
  implementation("dev.ffmpegkit-maintained:ffmpeg-kit-min:8.1.7")
