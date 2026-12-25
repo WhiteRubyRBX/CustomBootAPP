@@ -50,7 +50,7 @@ internal fun IntroVideoScreen(onFinish: () -> Unit) {
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
                     this.player = player
-                    useController = true
+                    useController = false
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     keepScreenOn = true
