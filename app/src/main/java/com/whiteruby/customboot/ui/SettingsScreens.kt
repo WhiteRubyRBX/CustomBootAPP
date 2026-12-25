@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -271,7 +270,7 @@ internal fun SettingsScreen(
                         val duration = maxDuration.toIntOrNull()
                         val fps = maxFps.toIntOrNull()
                         val frames = framesPerFolder.toIntOrNull()
-                        if (duration !in 1..60 || fps !in 1..60 || frames !in 1..52) {
+                        if (duration == null || duration !in 1..60 || fps == null || fps !in 1..60 || frames == null || frames !in 1..52) {
                             settingsError = "Use duração de 1–60 s, FPS de 1–60 e até 52 quadros por pasta."
                         } else {
                             val current = ConversionSettingsStore.load(context)
