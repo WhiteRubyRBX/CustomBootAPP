@@ -1,5 +1,8 @@
 # CustomBootAPP
 
+Aplicativo Android offline. Não possui servidor, banco remoto, contas, perfis, login Google, comunidade online ou painel administrativo. Os termos de uso são aceitos localmente no aparelho.
+
+
 Aplicativo Android nativo para converter vídeos e GIFs em arquivos MRC organizados para o fluxo Xiaomi Theme Manager.
 
 ## Primeira versão 0.1.0
