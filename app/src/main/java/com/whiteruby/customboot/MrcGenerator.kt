@@ -129,7 +129,7 @@ object MrcGenerator {
         onStage: (String) -> Unit = {}
     ): File {
         val pending = extractFrames(context, uri, cacheDir, info, onProgress, onStage)
-        return buildMrc(outputDir, pending, optimize = false, onProgress, onStage)
+        return buildMrc(outputDir, pending, false, onProgress, onStage)
     }
 
     private suspend fun putStoredFile(zip: ZipOutputStream, name: String, artifact: ExtractedFrame) {
