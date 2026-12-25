@@ -89,7 +89,7 @@ internal fun HomeScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().rubberBandOverscroll(),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { HomeHero(onCreate) }
         item {
@@ -135,12 +135,12 @@ internal fun HomeScreen(
 private fun HomeHero(onCreate: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -149,11 +149,6 @@ private fun HomeHero(onCreate: () -> Unit) {
                     "Nova animação",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    ".MRC",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Button(
@@ -223,11 +218,11 @@ internal fun PostCard(
     )
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(post.title, style = MaterialTheme.typography.titleLarge,
@@ -248,7 +243,7 @@ internal fun PostCard(
                 }
             }
             Box(
-                Modifier.fillMaxWidth().aspectRatio(1.42f).clip(RoundedCornerShape(20.dp))
+                Modifier.fillMaxWidth().aspectRatio(1.42f).clip(RoundedCornerShape(16.dp))
                     .background(
                         Brush.linearGradient(
                             listOf(
@@ -261,7 +256,7 @@ internal fun PostCard(
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    Modifier.width(116.dp).height(226.dp).clip(RoundedCornerShape(25.dp))
+                    Modifier.width(116.dp).height(226.dp).clip(RoundedCornerShape(22.dp))
                         .background(Color(0xFF090A0E))
                         .border(2.dp, Color(0xFF555B69), RoundedCornerShape(25.dp))
                         .padding(5.dp).clip(RoundedCornerShape(20.dp))

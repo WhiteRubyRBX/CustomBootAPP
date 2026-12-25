@@ -3,7 +3,6 @@ package com.whiteruby.customboot
 import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -22,21 +21,20 @@ import androidx.compose.ui.unit.Velocity
 import kotlin.math.min
 
 /**
- * Adds a damped, edge rubber-band response to a vertical scroll container.
- *
- * The content follows an over-scroll gesture with resistance, then settles back
- * using a spring. Both the top and bottom boundaries respond consistently.
- * Respect the app's reduced-motion preference.
+ * A compact edge response: follows the drag with resistance and settles quickly.
+ * The translation is read in the graphics layer so scrolling does not recompose
+ * the full list on every pointer movement.
  */
 internal fun Modifier.rubberBandOverscroll(
-    maxStretch: androidx.compose.ui.unit.Dp = 58.dp,
-    resistance: Float = 0.2f
+    maxStretch: androidx.compose.ui.unit.Dp = 46.dp,
+    resistance: Float = 0.17f
 ): Modifier = composed {
     if (LocalReduceMotion.current) {
         this
     } else {
         val maxStretchPx = with(LocalDensity.current) { maxStretch.toPx() }
         var translationY by remember { mutableFloatStateOf(0f) }
+        val settle = remember { Animatable(0f) }
 
         val connection = remember(maxStretchPx, resistance) {
             object : NestedScrollConnection {
@@ -44,7 +42,6 @@ internal fun Modifier.rubberBandOverscroll(
                     available: Offset,
                     source: NestedScrollSource
                 ): Offset {
-                    // When the finger moves down again, first release the stored stretch.
                     if (translationY < 0f && available.y > 0f) {
                         val consumedY = min(available.y, -translationY)
                         translationY = (translationY + consumedY).coerceAtMost(0f)
@@ -63,12 +60,9 @@ internal fun Modifier.rubberBandOverscroll(
                     available: Offset,
                     source: NestedScrollSource
                 ): Offset {
-                    // Unconsumed scroll means either the top or bottom boundary was reached.
                     if (available.y != 0f) {
                         translationY = (translationY + available.y * resistance)
                             .coerceIn(-maxStretchPx, maxStretchPx)
-                        // Consume overscroll here so the platform effect does not
-                        // add a second stretch on top of this spring response.
                         return Offset(0f, available.y)
                     }
                     return Offset.Zero
@@ -78,19 +72,21 @@ internal fun Modifier.rubberBandOverscroll(
                     consumed: Velocity,
                     available: Velocity
                 ): Velocity {
-                    val hadStretch = translationY != 0f
-                    if (hadStretch) {
-                        Animatable(translationY).animateTo(
+                    val start = translationY
+                    if (start != 0f) {
+                        settle.snapTo(start)
+                        settle.animateTo(
                             targetValue = 0f,
                             animationSpec = spring(
-                                dampingRatio = 0.48f,
-                                stiffness = Spring.StiffnessMedium
+                                dampingRatio = 0.88f,
+                                stiffness = 1_050f
                             )
                         ) {
                             translationY = value
                         }
+                        translationY = 0f
                     }
-                    return if (hadStretch) Velocity(0f, available.y) else Velocity.Zero
+                    return if (start != 0f) Velocity(0f, available.y) else Velocity.Zero
                 }
             }
         }

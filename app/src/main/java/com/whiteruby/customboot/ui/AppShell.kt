@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -76,23 +77,23 @@ internal fun AppShell(
         },
         bottomBar = {
             if (showChrome) NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.background,
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets.navigationBars
             ) {
                 Tab.entries.filter { it != Tab.PROFILE }.forEach { destination ->
                     val icon = when (destination) {
-                        Tab.HOME -> Icons.Rounded.Home
-                        Tab.CREATE -> Icons.Rounded.Add
-                        Tab.PROJECTS -> Icons.Rounded.Folder
-                        Tab.SETTINGS -> Icons.Rounded.Settings
+                        Tab.HOME -> if (tab == destination) Icons.Rounded.Home else Icons.Outlined.Home
+                        Tab.CREATE -> if (tab == destination) Icons.Rounded.Add else Icons.Outlined.Add
+                        Tab.PROJECTS -> if (tab == destination) Icons.Rounded.Folder else Icons.Outlined.Folder
+                        Tab.SETTINGS -> if (tab == destination) Icons.Rounded.Settings else Icons.Outlined.Settings
                         Tab.PROFILE -> Icons.Rounded.Person
                     }
                     val iconScale = animateFloatAsState(
                         targetValue = if (tab == destination) 1.08f else 1f,
                         animationSpec = if (reduceMotion) snap() else spring(
                             dampingRatio = .62f,
-                            stiffness = 520f
+                            stiffness = 680f
                         ),
                         label = "navigation-icon-${destination.name}"
                     )
@@ -111,7 +112,7 @@ internal fun AppShell(
                         },
                         label = { Text(destination.title) },
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                            indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
