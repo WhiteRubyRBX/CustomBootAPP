@@ -85,15 +85,23 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CustomBootApp(
-    introWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
-    saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit,
+    introWasSeen: Boolean, blackIntroWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
+    saveIntro: () -> Unit, saveBlackIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit,
     termsStore: TermsAcceptanceStore,
     workflow: MediaWorkflowViewModel
 ) {
     var theme by remember { mutableStateOf(themeInitial) }
     val dark = theme == "dark" || (theme == "system" && androidx.compose.foundation.isSystemInDarkTheme())
     var reduceMotion by remember { mutableStateOf(motionInitial) }
+    var showInitialBlack by remember { mutableStateOf(!blackIntroWasSeen) }
     var intro by remember { mutableStateOf(!introWasSeen) }
+    LaunchedEffect(showInitialBlack) {
+        if (showInitialBlack) {
+            delay(6_000L)
+            saveBlackIntro()
+            showInitialBlack = false
+        }
+    }
     var showTerms by remember { mutableStateOf(!termsStore.hasAcceptedTerms()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     val step = workflow.step
@@ -474,6 +482,7 @@ internal fun CustomBootApp(
             message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); message = null }
         }
         when {
+            showInitialBlack -> Box(Modifier.fillMaxSize().background(Color.Black))
             intro -> IntroVideoScreen(
                 onFinish = { intro = false; saveIntro() }
             )
