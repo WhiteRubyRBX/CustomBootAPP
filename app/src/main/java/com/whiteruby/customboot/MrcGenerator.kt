@@ -31,7 +31,7 @@ internal data class PendingFrameSet(
     val frames: List<ExtractedFrame>,
     val info: MediaInfo
 ) {
-    val totalBytes: Long get() = frames.sumOf { it.size }
+    val totalBytes: Long get() = Math.multiplyExact(frames.sumOf { it.size }, info.loopCount.toLong())
 }
 
 object MrcGenerator {
