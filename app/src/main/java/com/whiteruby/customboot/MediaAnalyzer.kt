@@ -22,9 +22,10 @@ data class MediaInfo(
  val frameTimestampsMs: List<Long>,
  val frameIndices: List<Int> = frameTimestampsMs.indices.toList(),
  val sourceFrameCount: Int = frameTimestampsMs.size,
- val conversionSettings: ConversionSettings = ConversionSettings()
+ val conversionSettings: ConversionSettings = ConversionSettings(),
+ val isMp4: Boolean = false
 ) {
- val frameExtension: String get() = if (isGif) "png" else "jpg"
+ val frameExtension: String get() = if (isMp4) "jpg" else "png"
  val outputFps: Int get() = sourceFps.coerceAtMost(conversionSettings.maxFps.toDouble()).roundToInt().coerceIn(1, conversionSettings.maxFps)
  val frameCount: Int get() = frameTimestampsMs.size
  val loopCount: Int get() = if (durationMs <= conversionSettings.shortMediaThresholdMs) ((conversionSettings.shortMediaLoopTargetMs + durationMs - 1) / durationMs).toInt() else 1
@@ -68,8 +69,11 @@ object MediaAnalyzer {
       else sampleIndicesAtFps(sourceTimes, duration, settings.maxFps)
   val selected = selectedIndices.map(sourceTimes::get)
   val (screenWidth, screenHeight) = screenSize(context)
-  return MediaInfo(duration, screenWidth, screenHeight, fps, false, selected, selectedIndices, sourceTimes.size, settings)
+  val isMp4 = mimeType(context, uri).equals("video/mp4", true) ||
+      uri.toString().substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").equals("mp4", true)
+  return MediaInfo(duration, screenWidth, screenHeight, fps, false, selected, selectedIndices, sourceTimes.size, settings, isMp4)
  }
+ private fun mimeType(context: Context, uri: Uri): String = context.contentResolver.getType(uri).orEmpty()
  private fun readVideoTimestamps(context: Context, uri: Uri): List<Long> {
   val extractor = MediaExtractor()
   extractor.setDataSource(context, uri, null)
