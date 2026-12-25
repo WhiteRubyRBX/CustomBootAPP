@@ -5,6 +5,7 @@ on:
   branches:
    - main
    - first-version-review
+   - feature/open-xiaomi-themes
  workflow_dispatch:
 permissions:
  contents: read
