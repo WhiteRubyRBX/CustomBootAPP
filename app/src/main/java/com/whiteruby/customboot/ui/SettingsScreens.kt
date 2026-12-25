@@ -111,8 +111,8 @@ internal fun ProjectsScreen(
                             require(lines.drop(1).any { it.matches(Regex("c \\d+ \\d+ part\\d+")) }) {
                                 "Nenhuma pasta partN válida foi encontrada."
                             }
-                            require(zip.getEntry("part0/1_00000.jpg") != null || zip.getEntry("part0/1_00000.png") != null) {
-                                "O primeiro quadro do arquivo MRC está ausente."
+                            require(findFirstMrcFrame(zip) != null) {
+                                "O primeiro quadro da pasta part0 não foi encontrado. O arquivo precisa conter um quadro inicial, como 1_00000.jpg, 1_00000.png ou 00000.png."
                             }
                         }
                     }
@@ -198,6 +198,19 @@ internal fun ProjectsScreen(
     }
 }
 
+private fun findFirstMrcFrame(zip: java.util.zip.ZipFile): java.util.zip.ZipEntry? {
+    // Xiaomi MRC costuma usar 1_00000, enquanto bootanimation.zip padrão
+    // também pode usar 00000. Aceita extensões comuns sem exigir um único padrão.
+    val firstFrameNames = setOf("1_00000", "00000")
+    return zip.entries().asSequence().firstOrNull { entry ->
+        if (entry.isDirectory || !entry.name.startsWith("part0/")) return@firstOrNull false
+        val fileName = entry.name.substringAfterLast('/')
+        val baseName = fileName.substringBeforeLast('.', missingDelimiterValue = "")
+        val extension = fileName.substringAfterLast('.', "").lowercase()
+        baseName in firstFrameNames && extension in setOf("png", "jpg", "jpeg", "webp", "bmp")
+    }
+}
+
 @Composable
 private fun MrcLibraryCard(file: java.io.File, onApply: (java.io.File) -> Unit) {
     var cover by remember(file.absolutePath) { mutableStateOf<android.graphics.Bitmap?>(null) }
@@ -205,7 +218,7 @@ private fun MrcLibraryCard(file: java.io.File, onApply: (java.io.File) -> Unit) 
         cover = withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 java.util.zip.ZipFile(file).use { zip ->
-                    val entry = zip.getEntry("part0/1_00000.jpg") ?: zip.getEntry("part0/1_00000.png") ?: return@use null
+                    val entry = findFirstMrcFrame(zip) ?: return@use null
                     val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
                     zip.getInputStream(entry).use { android.graphics.BitmapFactory.decodeStream(it, null, options) }
                 }
