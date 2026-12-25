@@ -451,9 +451,15 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     )
                                 }
                                 Text(
-                                    "Selecione um vídeo/GIF até 15 segundos",
+                                    "Selecione um vídeo ou GIF",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    "O limite padrão é 15 segundos. Mídias mais longas também podem ser usadas pelo Modo desenvolvedor, mas podem ocorrer erros na conversão ou na aplicação.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
                                 )
                                 Button(
