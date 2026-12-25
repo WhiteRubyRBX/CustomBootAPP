@@ -56,64 +56,171 @@ import kotlinx.coroutines.launch
 internal fun IntroScreen(reduceMotion: Boolean, onFinish: () -> Unit) {
     val titles = listOf(
         "Sua inicialização, do seu jeito",
-        "Escolha um vídeo ou GIF",
-        "Crie seu arquivo .mrc",
-        "Aplique no celular"
+        "Escolha o vídeo. O app cuida do resto.",
+        "Pronto para usar no celular"
     )
     val descriptions = listOf(
-        "Use um vídeo ou GIF como animação de inicialização no MIUI ou HyperOS. Para aplicar, tenha uma animação de tema instalada no celular.",
-        "Selecione um vídeo ou GIF de até 15 segundos. Se a mídia tiver menos de 7,5 segundos, ela será repetida para completar a animação.",
-        "O aplicativo transforma a mídia em quadros e monta o arquivo .mrc, pronto para ser usado como animação de inicialização.",
-        "Para substituir a animação, conecte o Shizuku e escolha o arquivo instalado no Theme Manager. O backup do original segue a opção definida nas configurações."
+        "Crie uma animação de inicialização com a sua cara para MIUI e HyperOS.",
+        "Selecione um vídeo ou GIF e transforme em um arquivo .mrc. O limite padrão é 15 segundos; mídias mais longas podem exigir ajustes no Modo desenvolvedor.",
+        "Para aplicar a animação, use o Shizuku e tenha um tema com boot animation instalado. Você também pode salvar o .mrc para usar depois."
     )
-    val pager = rememberPagerState(pageCount = { 4 })
+    val pager = rememberPagerState(pageCount = { 3 })
     val scope = rememberCoroutineScope()
     val page = pager.currentPage
+
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding().navigationBarsPadding()
+        Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onFinish) { Text("Pular", color = MaterialTheme.colorScheme.primary) }
+            TextButton(onClick = onFinish) { Text("Pular") }
         }
-        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { current ->
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    IntroArt(current + 1)
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier.weight(1f).fillMaxWidth()
+        ) { current ->
+            Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when (current) {
+                        0 -> MascotImage(
+                            R.drawable.mascote_sem_fundo,
+                            "Mascote do CustomBoot",
+                            Modifier.size(width = 230.dp, height = 230.dp)
+                        )
+                        1 -> Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                Modifier.padding(28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(18.dp)
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Icon(
+                                        Icons.Rounded.VideoFile, null,
+                                        modifier = Modifier.size(48.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        Icons.Rounded.GifBox, null,
+                                        modifier = Modifier.size(48.dp),
+                                        tint = MaterialTheme.colorScheme.tertiary
+                                    )
+                                }
+                                Icon(
+                                    Icons.Rounded.ArrowDownward, null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Row(
+                                        Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Rounded.FolderZip, null)
+                                        Spacer(Modifier.width(9.dp))
+                                        Text(".mrc", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                        else -> Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                Modifier.padding(28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.PhonelinkSetup, null,
+                                    modifier = Modifier.size(66.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text("Shizuku", fontWeight = FontWeight.Bold)
+                                Text(
+                                    "MIUI  •  HyperOS",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
-                Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
-                    Text(titles[current], style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 34.sp, lineHeight = 39.sp),
-                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                    Spacer(Modifier.height(10.dp))
-                    Text(descriptions[current], color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 15.sp, lineHeight = 22.sp)
+                Column(
+                    Modifier.fillMaxWidth().padding(bottom = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        titles[current],
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontSize = 32.sp,
+                            lineHeight = 37.sp
+                        ),
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        descriptions[current],
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp
+                    )
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(4) { index ->
-                Box(Modifier.weight(1f).height(2.dp).clip(CircleShape)
-                    .background(if (page == index) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            repeat(3) { index ->
+                Box(
+                    Modifier.weight(1f).height(3.dp).clip(CircleShape)
+                        .background(
+                            if (page == index) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant
+                        )
+                )
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
         Button(
             onClick = {
-                if (page == 3) onFinish()
+                if (page == 2) onFinish()
                 else scope.launch {
                     if (reduceMotion) pager.scrollToPage(page + 1)
-                    else pager.animateScrollToPage(page + 1,
-                        animationSpec = tween(480, easing = CubicBezierEasing(.22f, 1f, .36f, 1f)))
+                    else pager.animateScrollToPage(
+                        page + 1,
+                        animationSpec = tween(
+                            420,
+                            easing = CubicBezierEasing(.22f, 1f, .36f, 1f)
+                        )
+                    )
                 }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp)
         ) {
-            Text(if (page == 3) "Começar a explorar" else "Continuar",
-                fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Text(
+                if (page == 2) "Começar" else "Continuar",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp
+            )
         }
     }
 }
