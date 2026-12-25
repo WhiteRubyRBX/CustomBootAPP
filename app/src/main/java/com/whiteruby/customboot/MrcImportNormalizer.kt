@@ -160,6 +160,14 @@ internal object MrcImportNormalizer {
                     require(bounds.outWidth in 1..8192 && bounds.outHeight in 1..8192) {
                         "O quadro ${frame.entry.name} não é uma imagem válida ou excede 8192 × 8192."
                     }
+                    val expectedMime = if (extension == "png") "image/png" else "image/jpeg"
+                    require(bounds.outMimeType == expectedMime) {
+                        "A extensão do quadro ${frame.entry.name} não corresponde ao formato real da imagem."
+                    }
+                    val verification = BitmapFactory.Options().apply { inSampleSize = 8 }
+                    val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, verification)
+                        ?: error("O quadro ${frame.entry.name} está corrompido ou incompleto.")
+                    decoded.recycle()
                     if (width < 0) {
                         width = bounds.outWidth
                         height = bounds.outHeight
@@ -228,15 +236,18 @@ internal object MrcImportNormalizer {
         zip.getInputStream(entry).use { input ->
             val output = ByteArrayOutputStream(minOf(entry.size.toInt(), 1024 * 1024))
             val buffer = ByteArray(64 * 1024)
+            val crc = CRC32()
             var total = 0
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
                 require(total <= limit) { "Entrada excede o limite permitido: ${entry.name}" }
+                crc.update(buffer, 0, count)
                 output.write(buffer, 0, count)
             }
             require(total == entry.size.toInt()) { "A entrada ZIP está incompleta: ${entry.name}" }
+            require(crc.value == entry.crc) { "A verificação de integridade falhou no quadro/arquivo ${entry.name}." }
             return output.toByteArray()
         }
     }
