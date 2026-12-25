@@ -45,7 +45,7 @@ object MrcGenerator {
             onStage("Preparando a conversão")
             val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress, onStage)
             currentCoroutineContext().ensureActive()
-            // Reutiliza os PNGs já extraídos: o loop não duplica arquivos temporários.
+            // Reutiliza os quadros já extraídos: o loop não duplica arquivos temporários.
             val outputFrames = List(info.outputFrameCount) { index -> frames[index % frames.size] }
 
             onStage("Organizando quadros nas pastas part0, part1…")
@@ -138,7 +138,7 @@ object MrcGenerator {
                 val first = part * framesPerFolder
                 val last = minOf(first + framesPerFolder, expectedFrames)
                 for (index in first until last) {
-                    val name = "part$part/1_${index.toString().padStart(5, '0')}.${if (expectedExtension == "jpg") "jpg" else "png"}"
+                    val name = "part$part/1_${index.toString().padStart(5, '0')}.$expectedExtension"
                     val entry = checkNotNull(zip.getEntry(name)) { "Quadro ausente: $name" }
                     require(!entry.isDirectory && entry.method == ZipEntry.STORED && entry.size > 0) {
                         "Entrada inválida no arquivo final: $name"
