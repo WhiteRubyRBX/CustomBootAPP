@@ -157,6 +157,7 @@ internal object FfmpegFrameExtractor {
             "-pix_fmt", "yuvj444p",
             "-threads", "0",
             "-f", "image2",
+            "-start_number", "0",
             outputPattern
         )
         execute(arguments, sourceFrames.size, onProgress)
