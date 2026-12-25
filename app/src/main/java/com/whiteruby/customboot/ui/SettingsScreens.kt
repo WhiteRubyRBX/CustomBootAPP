@@ -84,6 +84,7 @@ internal fun ProjectsScreen(
                 importing = true
                 importError = null
                 var importedDestination: java.io.File? = null
+                var importSource: java.io.File? = null
                 try {
                     val directory = java.io.File(context.filesDir, "generated").apply { mkdirs() }
                     val displayName = context.contentResolver.query(
@@ -94,34 +95,21 @@ internal fun ProjectsScreen(
                         .replace(Regex("[^A-Za-z0-9._-]"), "_").take(48).ifBlank { "Importado" }
                     val destination = java.io.File(directory, "Imported-$safeName-${System.currentTimeMillis()}.mrc")
                     importedDestination = destination
-                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val source = java.io.File(context.cacheDir, "mrc-import-${System.currentTimeMillis()}.zip")
+                    importSource = source
+                    val importResult = withContext(kotlinx.coroutines.Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.use { input ->
-                            destination.outputStream().buffered().use { output -> input.copyTo(output) }
+                            source.outputStream().buffered().use { output -> input.copyTo(output) }
                         } ?: error("Não foi possível abrir o arquivo selecionado.")
-                        require(destination.length() in 1..(512L * 1024L * 1024L)) {
-                            "O arquivo está vazio ou excede o limite de 512 MB."
-                        }
-                        java.util.zip.ZipFile(destination).use { zip ->
-                            val desc = zip.getEntry("desc.txt") ?: error("Este arquivo não contém desc.txt.")
-                            require(desc.size in 1..4096) { "O desc.txt é inválido." }
-                            val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
-                            require(lines.size >= 2 && lines.first().matches(Regex("\\d+ \\d+ \\d+"))) {
-                                "O cabeçalho do desc.txt não corresponde ao formato MRC."
-                            }
-                            require(lines.drop(1).any { it.matches(Regex("c \\d+ \\d+ part\\d+")) }) {
-                                "Nenhuma pasta partN válida foi encontrada."
-                            }
-                            require(findFirstMrcFrame(zip) != null) {
-                                "O primeiro quadro da pasta part0 não foi encontrado. O arquivo precisa conter um quadro inicial, como 1_00000.jpg, 1_00000.png ou 00000.png."
-                            }
-                        }
+                        MrcImportNormalizer.normalize(source, destination)
                     }
                     refreshLibrary()
-                    toast("Arquivo .mrc importado para Sua biblioteca.")
+                    toast("Importado e reorganizado: ${importResult.frameCount} quadros, ${importResult.folderCount} pastas, ${importResult.width} × ${importResult.height}, ${importResult.fps} FPS.")
                 } catch (error: Exception) {
                     importedDestination?.delete()
                     importError = error.message ?: "Não foi possível importar este .mrc."
                 } finally {
+                    importSource?.delete()
                     importing = false
                 }
             }
