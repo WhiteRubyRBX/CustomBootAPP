@@ -31,7 +31,9 @@ internal fun TermsScreen(store: TermsAcceptanceStore, onAccepted: () -> Unit) {
         Text("A aplicação de boot animations pode falhar ou causar comportamento inesperado no sistema. Mantenha uma cópia de segurança da animação original antes de substituí-la.")
         Text("3. Conteúdo e direitos", fontWeight = FontWeight.Bold)
         Text("Utilize apenas mídias que você tenha autorização para usar. O aplicativo não concede direitos sobre conteúdos de terceiros.")
-        Text("4. Processamento local", fontWeight = FontWeight.Bold)
+        Text("4. Shizuku e aplicação no sistema", fontWeight = FontWeight.Bold)
+        Text("O Shizuku é necessário para que o CustomBoot acesse, com autorização explícita, os arquivos de boot animation do sistema e aplique ou substitua um arquivo .mrc. A criação, importação, visualização e organização dos arquivos .mrc acontecem localmente e não exigem Shizuku. O Shizuku deve estar instalado, iniciado e autorizado pelo usuário. O aplicativo não obtém acesso privilegiado por conta própria.")
+        Text("5. Processamento local", fontWeight = FontWeight.Bold)
         Text("O CustomBoot não exige conta, cadastro, login Google ou servidor. A conversão e o gerenciamento dos arquivos são feitos localmente no dispositivo.")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = accepted, onCheckedChange = { accepted = it })
