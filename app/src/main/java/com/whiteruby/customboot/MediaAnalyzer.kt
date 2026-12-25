@@ -24,6 +24,7 @@ data class MediaInfo(
  val sourceFrameCount: Int = frameTimestampsMs.size,
  val conversionSettings: ConversionSettings = ConversionSettings()
 ) {
+ val frameExtension: String get() = if (isGif) "png" else "jpg"
  val outputFps: Int get() = sourceFps.coerceAtMost(conversionSettings.maxFps.toDouble()).roundToInt().coerceIn(1, conversionSettings.maxFps)
  val frameCount: Int get() = frameTimestampsMs.size
  val loopCount: Int get() = if (durationMs <= conversionSettings.shortMediaThresholdMs) ((conversionSettings.shortMediaLoopTargetMs + durationMs - 1) / durationMs).toInt() else 1
