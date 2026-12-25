@@ -85,7 +85,7 @@ class ThemeFileService : IThemeFileService.Stub() {
         generatedPath: String,
         createBackup: Boolean
     ): String {
-        require(targetName.matches(Regex("[A-Za-z0-9._-]+\\\\.mrc", RegexOption.IGNORE_CASE))) {
+        require(targetName.matches(Regex("[A-Za-z0-9._-]+\\.mrc", RegexOption.IGNORE_CASE))) {
             "Nome de arquivo inválido."
         }
         val target = candidateDirectories().asSequence()
