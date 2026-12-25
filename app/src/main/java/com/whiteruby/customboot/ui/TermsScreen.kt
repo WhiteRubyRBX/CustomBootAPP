@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.whiteruby.customboot.data.LocalAccountStore
+import com.whiteruby.customboot.data.TermsAcceptanceStore
 
 @Composable
 internal fun TermsScreen(store: LocalAccountStore, onAccepted: () -> Unit) {
