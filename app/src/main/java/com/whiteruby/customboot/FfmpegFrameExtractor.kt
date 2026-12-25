@@ -108,7 +108,7 @@ internal object FfmpegFrameExtractor {
             }
         }
         check(framesDir.listFiles()?.count { it.isFile && it.extension.equals(info.frameExtension, true) } == info.frameCount) {
-            "A quantidade de PNGs gerada pelo FFmpeg não corresponde à análise da mídia."
+            "A quantidade de quadros gerada pelo FFmpeg não corresponde à análise da mídia."
         }
         if (info.isGif) validatePngDimensions(files.first(), info.width, info.height) else validateJpeg(files.first())
 
@@ -154,7 +154,7 @@ internal object FfmpegFrameExtractor {
         arguments += listOf(
             "-fps_mode", "passthrough",
             "-threads", "0",
-            if (info.isGif) "-c:v" else "-c:v", if (info.isGif) "png" else "mjpeg",
+            "-c:v", if (info.isGif) "png" else "mjpeg",
             if (info.isGif) "-compression_level" else "-q:v", if (info.isGif) "9" else "2",
             "-start_number", "0",
             "-f", "image2",
