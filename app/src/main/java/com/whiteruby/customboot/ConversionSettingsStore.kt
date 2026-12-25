@@ -2,7 +2,7 @@ package com.whiteruby.customboot
 
 import android.content.Context
 
-internal data class ConversionSettings(
+data class ConversionSettings(
     val maxDurationSeconds: Int = 15,
     val maxFps: Int = 30,
     val framesPerFolder: Int = 52,
