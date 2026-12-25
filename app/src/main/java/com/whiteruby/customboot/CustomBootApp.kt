@@ -86,7 +86,7 @@ import java.util.UUID
 internal fun CustomBootApp(
     introWasSeen: Boolean, themeInitial: String, motionInitial: Boolean,
     saveIntro: () -> Unit, saveTheme: (String) -> Unit, saveMotion: (Boolean) -> Unit,
-    accountStore: LocalAccountStore,
+    termsStore: TermsAcceptanceStore,
     workflow: MediaWorkflowViewModel
 ) {
     var theme by remember { mutableStateOf(themeInitial) }
