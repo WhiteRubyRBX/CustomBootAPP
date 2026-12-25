@@ -184,7 +184,47 @@ internal object MrcImportNormalizer {
         if (width != header[0] || height != header[1]) {
             rewriteHeaderDimensions(output, width, height, fps, orderedFrames.size, extension)
         }
+        validateNormalized(output, orderedFrames.size, folderCount, width, height, fps, extension)
         return MrcImportResult(orderedFrames.size, folderCount, width, height, fps)
+    }
+
+    private fun validateNormalized(
+        file: File,
+        frameCount: Int,
+        folderCount: Int,
+        width: Int,
+        height: Int,
+        fps: Int,
+        extension: String
+    ) {
+        ZipFile(file).use { zip ->
+            val entries = zip.entries().asSequence().toList()
+            require(entries.size == 1 + folderCount + frameCount) {
+                "A estrutura reorganizada contém entradas inesperadas."
+            }
+            val desc = checkNotNull(zip.getEntry("desc.txt")) { "desc.txt desapareceu durante a reorganização." }
+            val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
+            require(lines.firstOrNull() == "$width $height $fps" &&
+                lines.drop(1) == List(folderCount) { "c 1 0 part$it" }) {
+                "O desc.txt reorganizado não passou na validação."
+            }
+            for (part in 0 until folderCount) {
+                val directory = checkNotNull(zip.getEntry("part$part/")) {
+                    "A pasta part$part não foi criada corretamente."
+                }
+                require(directory.isDirectory) { "A entrada part$part não é uma pasta." }
+                val first = part * FRAMES_PER_FOLDER
+                val last = minOf(first + FRAMES_PER_FOLDER, frameCount)
+                for (index in first until last) {
+                    val name = "part$part/1_${index.toString().padStart(5, '0')}.$extension"
+                    val frame = checkNotNull(zip.getEntry(name)) { "Quadro reorganizado ausente: $name" }
+                    require(!frame.isDirectory && frame.method == ZipEntry.STORED) {
+                        "O quadro $name não está no formato interno esperado."
+                    }
+                    readEntry(zip, frame, MAX_FRAME_BYTES)
+                }
+            }
+        }
     }
 
     private fun rewriteHeaderDimensions(
