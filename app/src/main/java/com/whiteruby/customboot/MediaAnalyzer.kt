@@ -21,13 +21,14 @@ data class MediaInfo(
  val isGif: Boolean,
  val frameTimestampsMs: List<Long>,
  val frameIndices: List<Int> = frameTimestampsMs.indices.toList(),
- val sourceFrameCount: Int = frameTimestampsMs.size
+ val sourceFrameCount: Int = frameTimestampsMs.size,
+ val conversionSettings: ConversionSettings = ConversionSettings()
 ) {
- val outputFps: Int get() = sourceFps.coerceAtMost(30.0).roundToInt().coerceIn(1, 30)
+ val outputFps: Int get() = sourceFps.coerceAtMost(conversionSettings.maxFps.toDouble()).roundToInt().coerceIn(1, conversionSettings.maxFps)
  val frameCount: Int get() = frameTimestampsMs.size
- val loopCount: Int get() = if (durationMs <= 7_500L) ((14_000L + durationMs - 1) / durationMs).toInt() else 1
+ val loopCount: Int get() = if (durationMs <= conversionSettings.shortMediaThresholdMs) ((conversionSettings.shortMediaLoopTargetMs + durationMs - 1) / durationMs).toInt() else 1
  val outputFrameCount: Int get() = Math.multiplyExact(frameCount, loopCount)
- val folderCount: Int get() = (outputFrameCount + 51) / 52
+ val folderCount: Int get() = (outputFrameCount + conversionSettings.framesPerFolder - 1) / conversionSettings.framesPerFolder
 }
 object MediaAnalyzer {
   private const val MAX_GIF_BYTES = 32 * 1024 * 1024
@@ -41,11 +42,12 @@ object MediaAnalyzer {
   return minOf(width, height) to maxOf(width, height)
  }
  fun analyze(context: Context, uri: Uri): MediaInfo {
+  val settings = ConversionSettingsStore.load(context)
   val mime = context.contentResolver.getType(uri).orEmpty()
   val gif = mime.equals("image/gif", true) || uri.toString().substringBefore('?').endsWith(".gif", true)
-  return if (gif) analyzeGif(context, uri) else analyzeVideo(context, uri)
+  return if (gif) analyzeGif(context, uri, settings) else analyzeVideo(context, uri, settings)
  }
- private fun analyzeVideo(context: Context, uri: Uri): MediaInfo {
+ private fun analyzeVideo(context: Context, uri: Uri, settings: ConversionSettings): MediaInfo {
   val retriever = MediaMetadataRetriever().apply { setDataSource(context, uri) }
   val duration: Long
   val width: Int
@@ -57,15 +59,15 @@ object MediaAnalyzer {
    height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
    rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
   } finally { retriever.release() }
-  require(duration in 1..15_000) { "A primeira versão aceita mídias com duração máxima de 15 segundos." }
+  require(duration in 1..settings.maxDurationMs) { "A duração máxima configurada é de ${settings.maxDurationSeconds} segundos." }
   require(width > 0 && height > 0) { "Vídeo sem dimensões válidas." }
   val sourceTimes = readVideoTimestamps(context, uri)
   val fps = sourceTimes.size * 1000.0 / duration
-  val selectedIndices = if (fps <= 30.0) sourceTimes.indices.toList()
-      else sampleIndicesAtThirtyFps(sourceTimes, duration)
+  val selectedIndices = if (fps <= settings.maxFps.toDouble()) sourceTimes.indices.toList()
+      else sampleIndicesAtFps(sourceTimes, duration, settings.maxFps)
   val selected = selectedIndices.map(sourceTimes::get)
   val (screenWidth, screenHeight) = screenSize(context)
-  return MediaInfo(duration, screenWidth, screenHeight, fps, false, selected, selectedIndices, sourceTimes.size)
+  return MediaInfo(duration, screenWidth, screenHeight, fps, false, selected, selectedIndices, sourceTimes.size, settings)
  }
  private fun readVideoTimestamps(context: Context, uri: Uri): List<Long> {
   val extractor = MediaExtractor()
@@ -86,7 +88,7 @@ object MediaAnalyzer {
    return timestamps.distinct().sorted()
   } finally { extractor.release() }
  }
- private fun analyzeGif(context: Context, uri: Uri): MediaInfo {
+ private fun analyzeGif(context: Context, uri: Uri, settings: ConversionSettings): MediaInfo {
   val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
    val output = ByteArrayOutputStream()
    val buffer = ByteArray(8 * 1024)
@@ -110,15 +112,15 @@ object MediaAnalyzer {
   var cursor = 0L
   delays.forEach { delay -> timestamps.add(cursor); cursor += delay }
   val duration = cursor.coerceAtLeast(1)
-  require(duration <= 15_000) { "A primeira versão aceita mídias com duração máxima de 15 segundos." }
+  require(duration <= settings.maxDurationMs) { "A duração máxima configurada é de ${settings.maxDurationSeconds} segundos." }
   val fps = delays.size * 1000.0 / duration
-  val selectedIndices = if (fps <= 30.0) delays.indices.toList()
-      else sampleIndicesAtThirtyFps(timestamps, duration)
+  val selectedIndices = if (fps <= settings.maxFps.toDouble()) delays.indices.toList()
+      else sampleIndicesAtFps(timestamps, duration, settings.maxFps)
   val selected = selectedIndices.map(timestamps::get)
   val (screenWidth, screenHeight) = screenSize(context)
-  return MediaInfo(duration, screenWidth, screenHeight, fps, true, selected, selectedIndices, delays.size)
+  return MediaInfo(duration, screenWidth, screenHeight, fps, true, selected, selectedIndices, delays.size, settings)
  }
- private fun sampleIndicesAtThirtyFps(source: List<Long>, durationMs: Long): List<Int> {
+ private fun sampleIndicesAtFps(source: List<Long>, durationMs: Long, fpsLimit: Int): List<Int> {
   val result = mutableListOf<Int>()
   var cursor = 0
   var target = 0.0
@@ -127,7 +129,7 @@ object MediaAnalyzer {
        abs(source[cursor + 1] - target) <= abs(source[cursor] - target)) cursor++
    result.add(cursor)
    cursor++
-   target += 1000.0 / 30.0
+   target += 1000.0 / fpsLimit
   }
   return result.distinct()
  }
