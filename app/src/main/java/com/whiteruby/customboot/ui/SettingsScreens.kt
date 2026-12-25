@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 @Composable
@@ -63,6 +65,65 @@ internal fun ProjectsScreen(
     playback: VideoPlaybackRegistry,
     active: Boolean
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var libraryFiles by remember { mutableStateOf<List<java.io.File>>(emptyList()) }
+    var importing by remember { mutableStateOf(false) }
+    var importError by remember { mutableStateOf<String?>(null) }
+    val refreshLibrary: () -> Unit = {
+        libraryFiles = java.io.File(context.filesDir, "generated")
+            .listFiles { file -> file.isFile && file.extension.equals("mrc", true) }
+            ?.sortedByDescending { it.lastModified() }.orEmpty().toList()
+    }
+    val importPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                importing = true
+                importError = null
+                try {
+                    val directory = java.io.File(context.filesDir, "generated").apply { mkdirs() }
+                    val displayName = context.contentResolver.query(
+                        uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null
+                    )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                        ?: "arquivo-importado.mrc"
+                    val safeName = displayName.substringAfterLast('/').substringBeforeLast('.', displayName)
+                        .replace(Regex("[^A-Za-z0-9._-]"), "_").take(48).ifBlank { "Importado" }
+                    val destination = java.io.File(directory, "Imported-$safeName-${System.currentTimeMillis()}.mrc")
+                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            destination.outputStream().buffered().use { output -> input.copyTo(output) }
+                        } ?: error("Não foi possível abrir o arquivo selecionado.")
+                        require(destination.length() in 1..(512L * 1024L * 1024L)) {
+                            "O arquivo está vazio ou excede o limite de 512 MB."
+                        }
+                        java.util.zip.ZipFile(destination).use { zip ->
+                            val desc = zip.getEntry("desc.txt") ?: error("Este arquivo não contém desc.txt.")
+                            require(desc.size in 1..4096) { "O desc.txt é inválido." }
+                            val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
+                            require(lines.size >= 2 && lines.first().matches(Regex("\\d+ \\d+ \\d+"))) {
+                                "O cabeçalho do desc.txt não corresponde ao formato MRC."
+                            }
+                            require(lines.drop(1).any { it.matches(Regex("c \\d+ \\d+ part\\d+")) }) {
+                                "Nenhuma pasta partN válida foi encontrada."
+                            }
+                            require(zip.getEntry("part0/1_00000.png") != null) {
+                                "O primeiro quadro do arquivo MRC está ausente."
+                            }
+                        }
+                    }
+                    refreshLibrary()
+                    toast("Arquivo .mrc importado para Sua biblioteca.")
+                } catch (error: Exception) {
+                    importError = error.message ?: "Não foi possível importar este .mrc."
+                } finally {
+                    importing = false
+                }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { refreshLibrary() }
     val saved = posts.filter { it.saved }
     LazyColumn(
         Modifier.fillMaxSize().rubberBandOverscroll(),
@@ -70,43 +131,25 @@ internal fun ProjectsScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("Sua biblioteca", style = MaterialTheme.typography.headlineSmall)
-            }
-        }
-        if (generatedFileName != null) {
-            item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .22f))
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            Modifier.size(48.dp).clip(RoundedCornerShape(15.dp))
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = .7f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Rounded.Movie, null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Último arquivo gerado", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .75f))
-                            Text(generatedFileName, fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 2)
-                        }
-                        Icon(Icons.Rounded.CheckCircle, null,
-                            tint = MaterialTheme.colorScheme.tertiary)
-                    }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Sua biblioteca", style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f))
+                OutlinedButton(onClick = { importPicker.launch(arrayOf("application/octet-stream", "application/zip", "*/*")) },
+                    enabled = !importing) {
+                    Icon(Icons.Rounded.FileOpen, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (importing) "Importando…" else "Importar .mrc")
                 }
+            }
+            importError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        }
+        if (libraryFiles.isNotEmpty()) {
+            item {
+                Text("Arquivos .mrc", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold)
+            }
+            items(libraryFiles, key = { it.absolutePath }) { file ->
+                MrcLibraryCard(file)
             }
         }
         item {
@@ -114,10 +157,8 @@ internal fun ProjectsScreen(
                 Text("Animações salvas", style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
-                    Text(saved.size.toString(),
-                        Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold)
+                    Text(saved.size.toString(), Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -129,25 +170,16 @@ internal fun ProjectsScreen(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 30.dp),
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 30.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Image(
-                            painterResource(R.drawable.mascote_sem_fundo),
-                            "Mascote do CustomBoot",
-                            Modifier.size(width = 104.dp, height = 96.dp)
-                        )
-                        Text("Sua biblioteca está vazia",
-                            style = MaterialTheme.typography.titleLarge,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(painterResource(R.drawable.mascote_sem_fundo), "Mascote do CustomBoot",
+                            Modifier.size(width = 104.dp, height = 96.dp))
+                        Text("Nenhuma animação salva", style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
-                        Text(
-                            "Salve as animações de que gostar no Início. Elas aparecem aqui para você encontrar depois.",
+                        Text("Salve as animações de inspiração para encontrá-las aqui.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center
-                        )
+                            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                         OutlinedButton(onClick = home, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text("Explorar animações")
                             Spacer(Modifier.width(6.dp))
@@ -157,8 +189,54 @@ internal fun ProjectsScreen(
                 }
             }
         } else {
-            items(saved, key = { it.id }) { post ->
-                PostCard(post, details, toast, playback, active)
+            items(saved, key = { it.id }) { post -> PostCard(post, details, toast, playback, active) }
+        }
+    }
+}
+
+@Composable
+private fun MrcLibraryCard(file: java.io.File) {
+    var cover by remember(file.absolutePath) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(file.absolutePath, file.lastModified()) {
+        cover = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                java.util.zip.ZipFile(file).use { zip ->
+                    val entry = zip.getEntry("part0/1_00000.png") ?: return@use null
+                    zip.getInputStream(entry).use { android.graphics.BitmapFactory.decodeStream(it) }
+                }
+            }.getOrNull()
+        }
+    }
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (cover != null) {
+                Image(cover!!.asImageBitmap(), contentDescription = "Prévia de ${file.name}",
+                    modifier = Modifier.size(width = 76.dp, height = 104.dp).clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop)
+            } else {
+                Box(Modifier.size(width = 76.dp, height = 104.dp).clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Movie, null, modifier = Modifier.size(30.dp))
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(file.nameWithoutExtension, fontWeight = FontWeight.Bold, maxLines = 2)
+                if (file.name.startsWith("Imported-", true)) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
+                        Text("Importado", Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                } else {
+                    Text("Criado neste dispositivo", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(android.text.format.Formatter.formatFileSize(LocalContext.current, file.length()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
