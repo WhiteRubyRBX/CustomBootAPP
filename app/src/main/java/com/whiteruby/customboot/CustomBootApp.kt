@@ -335,11 +335,11 @@ internal fun CustomBootApp(
             ExamplePost(1, "Protogen", R.raw.example_01, "example_01.mp4", 1),
             ExamplePost(2, "Shark", R.raw.example_02, "example_02.mp4", 2),
             ExamplePost(3, "Dragon >:3", R.raw.example_03, "example_03.mp4", 3),
-            ExamplePost(4, "Trio >:3", R.raw.example_04, "example_04.mp4", 4),
-            ExamplePost(5, "FurPals", R.raw.example_05, "example_05.mp4", 5),
-            ExamplePost(6, "Esconde-Esconde", R.raw.example_06, "example_06.mp4", 6),
-            ExamplePost(7, "Paw Dance", R.raw.example_07, "example_07.mp4", 7),
-            ExamplePost(8, "Fur Care", R.raw.example_08, "example_08.mp4", 8),
+            ExamplePost(4, "Silly", R.raw.example_04, "example_04.mp4", 4),
+            ExamplePost(5, "Dance:3", R.raw.example_05, "example_05.mp4", 5),
+            ExamplePost(6, "Sexy ;^;", R.raw.example_06, "example_06.mp4", 6),
+            ExamplePost(7, "Sus", R.raw.example_07, "example_07.mp4", 7),
+            ExamplePost(8, "Pelos", R.raw.example_08, "example_08.mp4", 8),
             ExamplePost(9, "Move Your Body", R.raw.example_09, "example_09.mp4", 9)
         )
     }
