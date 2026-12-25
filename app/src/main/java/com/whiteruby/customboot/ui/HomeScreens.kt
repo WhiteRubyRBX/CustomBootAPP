@@ -380,7 +380,7 @@ internal fun VideoPreview(
 
 
 @Composable
-internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit) {
+internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, close: () -> Unit, useForBoot: () -> Unit) {
     BoxWithConstraints(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     ) {
@@ -412,6 +412,11 @@ internal fun PostDetails(post: ExamplePost, playback: VideoPlaybackRegistry, clo
                 }
             }
             Text(post.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Button(onClick = useForBoot, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Icon(Icons.Rounded.CheckCircle, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Usar como boot animation")
+            }
             Column(Modifier.fillMaxWidth()) {
                 DetailLine("Resolução", post.mediaInfo?.let { "${it.width} × ${it.height}" } ?: "Indisponível")
                 DetailLine("Quadros", post.mediaInfo?.frameCount?.toString() ?: "Indisponível")
