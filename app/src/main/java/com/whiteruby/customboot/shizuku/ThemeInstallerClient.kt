@@ -9,7 +9,7 @@ import rikka.shizuku.Shizuku
 internal class ThemeInstallerClient(context: Context) {
     private val args = Shizuku.UserServiceArgs(
         ComponentName(context.applicationContext, ThemeFileService::class.java)
-    ).daemon(false).processNameSuffix("theme-installer").version(2)
+    ).daemon(false).processNameSuffix("theme-installer").version(3)
     private var service: IThemeFileService? = null
     private var connection: ServiceConnection? = null
 
@@ -45,9 +45,9 @@ internal class ThemeInstallerClient(context: Context) {
     fun getBootAnimationDiagnostics(): String =
         checkNotNull(service) { "Serviço privilegiado ainda não conectado." }.getBootAnimationDiagnostics()
 
-    fun replaceBootAnimation(name: String, sourcePath: String): String =
+    fun replaceBootAnimation(name: String, sourcePath: String, createBackup: Boolean): String =
         checkNotNull(service) { "Serviço privilegiado ainda não conectado." }
-            .replaceBootAnimation(name, sourcePath)
+            .replaceBootAnimation(name, sourcePath, createBackup)
 
     fun unbind() {
         runCatching { Shizuku.unbindUserService(args, connection, true) }
