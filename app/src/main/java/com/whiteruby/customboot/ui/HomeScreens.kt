@@ -134,13 +134,13 @@ internal fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            if (selectedCategory == ExampleCategory.STANDARD) "Animações padrão em preparação"
+                            if (selectedCategory == ExampleCategory.GAME) "Exemplos de jogos em preparação"
                             else "Nenhum exemplo nesta categoria",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            if (selectedCategory == ExampleCategory.STANDARD)
+                            if (selectedCategory == ExampleCategory.GAME)
                                 "Esta coleção receberá 9 animações no estilo Xiaomi, incluindo loaders e animações de carregamento."
                             else "Novos exemplos serão adicionados em breve.",
                             style = MaterialTheme.typography.bodyMedium,
