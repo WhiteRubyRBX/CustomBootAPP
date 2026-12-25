@@ -10,8 +10,7 @@ internal enum class Tab(val title: String) {
     HOME("Início"),
     CREATE("Criar"),
     PROJECTS("Projetos"),
-    SETTINGS("Ajustes"),
-    PROFILE("Perfil")
+    SETTINGS("Ajustes")
 }
 
 internal enum class Step {
