@@ -310,7 +310,7 @@ internal fun SettingsScreen(
         }
         item {
             SettingsGroup("REGRAS DE CONVERSÃO", Icons.Rounded.Tune) {
-                Text("Backup dos arquivos .mrc", fontWeight = FontWeight.SemiBold)
+                Text("Backup de segurança", fontWeight = FontWeight.SemiBold)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf("auto" to "Automático", "off" to "Desativado", "ask" to "Perguntar")
                         .forEachIndexed { index, item ->
@@ -325,7 +325,7 @@ internal fun SettingsScreen(
                             )
                         }
                 }
-                Text("O backup é uma cópia local do arquivo .mrc gerado.", style = MaterialTheme.typography.bodySmall,
+                Text("Controla as cópias permanentes do .mrc gerado e da animação original ao substituir. Em “Desativado”, nenhuma cópia permanente é criada.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
