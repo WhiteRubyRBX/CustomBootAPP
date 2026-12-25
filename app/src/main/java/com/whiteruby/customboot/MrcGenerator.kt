@@ -54,7 +54,7 @@ object MrcGenerator {
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
             }.toByteArray(Charsets.UTF_8)
 
-            onStage("Otimizando o empacotamento sem recomprimir os PNGs")
+            onStage("Empacotando quadros JPEG/PNG já otimizados")
             ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary), 256 * 1024)).use { zip ->
                 putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
@@ -67,7 +67,7 @@ object MrcGenerator {
                         currentCoroutineContext().ensureActive()
                         putStoredFile(
                             zip,
-                            "part$part/1_${index.toString().padStart(5, '0')}.png",
+                            "part$part/1_${index.toString().padStart(5, '0')}.${info.frameExtension}",
                             outputFrames[index]
                         )
                     }
@@ -76,7 +76,7 @@ object MrcGenerator {
 
             currentCoroutineContext().ensureActive()
             onStage("Validando estrutura, pastas e quadros do .mrc")
-            validate(temporary, info.outputFrameCount, info.folderCount, info.conversionSettings.framesPerFolder)
+            validate(temporary, info.outputFrameCount, info.folderCount, info.conversionSettings.framesPerFolder, info.frameExtension)
             currentCoroutineContext().ensureActive()
             onStage("Finalizando o arquivo .mrc")
             check(temporary.renameTo(output)) { "Não foi possível finalizar o arquivo .mrc." }
@@ -120,7 +120,7 @@ object MrcGenerator {
         zip.closeEntry()
     }
 
-    private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int, framesPerFolder: Int) {
+    private suspend fun validate(file: File, expectedFrames: Int, expectedParts: Int, framesPerFolder: Int, expectedExtension: String) {
         ZipFile(file).use { zip ->
             val descEntry = checkNotNull(zip.getEntry("desc.txt")) { "desc.txt ausente no arquivo final." }
             require(descEntry.size in 1..4096) { "Tamanho inválido de desc.txt." }
@@ -138,7 +138,7 @@ object MrcGenerator {
                 val first = part * framesPerFolder
                 val last = minOf(first + framesPerFolder, expectedFrames)
                 for (index in first until last) {
-                    val name = "part$part/1_${index.toString().padStart(5, '0')}.png"
+                    val name = "part$part/1_${index.toString().padStart(5, '0')}.${if (expectedExtension == "jpg") "jpg" else "png"}"
                     val entry = checkNotNull(zip.getEntry(name)) { "Quadro ausente: $name" }
                     require(!entry.isDirectory && entry.method == ZipEntry.STORED && entry.size > 0) {
                         "Entrada inválida no arquivo final: $name"
