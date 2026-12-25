@@ -111,7 +111,7 @@ internal fun ProjectsScreen(
                             require(lines.drop(1).any { it.matches(Regex("c \\d+ \\d+ part\\d+")) }) {
                                 "Nenhuma pasta partN válida foi encontrada."
                             }
-                            require(zip.getEntry("part0/1_00000.png") != null) {
+                            require(zip.getEntry("part0/1_00000.jpg") != null || zip.getEntry("part0/1_00000.png") != null) {
                                 "O primeiro quadro do arquivo MRC está ausente."
                             }
                         }
@@ -205,7 +205,7 @@ private fun MrcLibraryCard(file: java.io.File, onApply: (java.io.File) -> Unit) 
         cover = withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 java.util.zip.ZipFile(file).use { zip ->
-                    val entry = zip.getEntry("part0/1_00000.png") ?: return@use null
+                    val entry = zip.getEntry("part0/1_00000.jpg") ?: zip.getEntry("part0/1_00000.png") ?: return@use null
                     val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
                     zip.getInputStream(entry).use { android.graphics.BitmapFactory.decodeStream(it, null, options) }
                 }
