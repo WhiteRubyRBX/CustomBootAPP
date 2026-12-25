@@ -55,12 +55,12 @@ internal object FfmpegFrameExtractor {
         onStage("Copiando a mídia para o armazenamento temporário")
         copyInput(context, uri, input)
 
-        val outputPattern = File(framesDir, "frame_%05d.png").absolutePath
+        val outputPattern = File(framesDir, "frame_%05d.${info.frameExtension}").absolutePath
         val allFramesSelected = info.frameIndices.size == info.sourceFrameCount &&
             info.frameIndices.indices.all { info.frameIndices[it] == it }
         require(info.frameIndices.isNotEmpty()) { "Nenhum quadro foi selecionado para extração." }
 
-        onStage("Criando os frames e codificando PNGs com FFmpeg")
+        onStage(if (info.isGif) "Extraindo quadros GIF em PNG com transparência" else "Comprimindo quadros do vídeo em JPEG de alta qualidade")
         if (info.isGif && !allFramesSelected) {
             // Lotes pequenos evitam a expressão select gigantesca que esgotava
             // a memória do FFmpeg em GIFs com muitos quadros.
@@ -72,20 +72,20 @@ internal object FfmpegFrameExtractor {
                     deleteRecursively()
                     mkdirs()
                 }
-                val batchPattern = File(batchDir, "frame_%05d.png").absolutePath
+                val batchPattern = File(batchDir, "frame_%05d.${info.frameExtension}").absolutePath
                 val arguments = buildArguments(input, batchPattern, info, indices, false)
                 execute(arguments, indices.size) { done, _ ->
                     onProgress(completedFrames + done, info.frameCount)
                 }
                 val batchFiles = (0 until indices.size).map { index ->
-                    File(batchDir, "frame_%05d.png".format(index)).also { frame ->
+                    File(batchDir, "frame_%05d.${info.frameExtension}".format(index)).also { frame ->
                         check(frame.isFile && frame.length() > 0L) {
                             "FFmpeg não extraiu o quadro ${indices[index]} do GIF."
                         }
                     }
                 }
                 batchFiles.forEachIndexed { index, file ->
-                    val destination = File(framesDir, "frame_%05d.png".format(completedFrames + index))
+                    val destination = File(framesDir, "frame_%05d.${info.frameExtension}".format(completedFrames + index))
                     check(file.renameTo(destination)) {
                         "Não foi possível organizar os quadros extraídos do GIF."
                     }
@@ -99,18 +99,18 @@ internal object FfmpegFrameExtractor {
             execute(arguments, info.frameCount, onProgress)
         }
 
-        onStage("Conferindo quantidade e resolução dos PNGs")
+        onStage("Conferindo quantidade e formato dos quadros")
         val files = (0 until info.frameCount).map { index ->
-            File(framesDir, "frame_%05d.png".format(index)).also { frame ->
+            File(framesDir, "frame_%05d.${info.frameExtension}".format(index)).also { frame ->
                 check(frame.isFile && frame.length() > 0L) {
                     "FFmpeg gerou menos quadros que o esperado. Arquivo ausente: ${frame.name}"
                 }
             }
         }
-        check(framesDir.listFiles()?.count { it.isFile && it.extension.equals("png", true) } == info.frameCount) {
+        check(framesDir.listFiles()?.count { it.isFile && it.extension.equals(info.frameExtension, true) } == info.frameCount) {
             "A quantidade de PNGs gerada pelo FFmpeg não corresponde à análise da mídia."
         }
-        validatePngDimensions(files.first(), info.width, info.height)
+        if (info.isGif) validatePngDimensions(files.first(), info.width, info.height) else validateJpeg(files.first())
 
         onStage("Calculando CRC32 e verificando integridade dos frames")
         val result = ArrayList<ExtractedFrame>(files.size)
@@ -146,7 +146,7 @@ internal object FfmpegFrameExtractor {
             "-i", input.absolutePath,
             "-map", "0:v:0", "-an", "-sn", "-dn"
         )
-        val filters = mutableListOf("scale=" + info.width + ":" + info.height + ":flags=lanczos", "setsar=1", if (info.isGif) "format=rgba" else "format=rgb24")
+        val filters = mutableListOf("scale=" + info.width + ":" + info.height + ":flags=lanczos", "setsar=1", if (info.isGif) "format=rgba" else "format=yuvj444p")
         if (!allFramesSelected) {
             filters += "select=" + selectedIndices.joinToString("+") { "eq(n\\,$it)" }
         }
@@ -154,13 +154,21 @@ internal object FfmpegFrameExtractor {
         arguments += listOf(
             "-fps_mode", "passthrough",
             "-threads", "0",
-            "-c:v", "png",
-            "-compression_level", "1",
+            if (info.isGif) "-c:v" else "-c:v", if (info.isGif) "png" else "mjpeg",
+            if (info.isGif) "-compression_level" else "-q:v", if (info.isGif) "9" else "2",
             "-start_number", "0",
             "-f", "image2",
             outputPattern
         )
         return arguments
+    }
+
+    private fun validateJpeg(file: File) {
+        FileInputStream(file).use { input ->
+            check(input.read() == 0xFF && input.read() == 0xD8) {
+                "O FFmpeg gerou um JPEG inválido: ${file.name}"
+            }
+        }
     }
 
     private fun validatePngDimensions(file: File, expectedWidth: Int, expectedHeight: Int) {
