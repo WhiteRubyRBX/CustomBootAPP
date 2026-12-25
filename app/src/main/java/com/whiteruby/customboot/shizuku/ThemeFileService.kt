@@ -181,15 +181,19 @@ class ThemeFileService : IThemeFileService.Stub() {
             require(names.distinct().size == names.size) { "O arquivo contém entradas ZIP duplicadas." }
 
             val partDirectoryPattern = Regex("part[0-9]+/")
-            val framePattern = Regex("part[0-9]+/1_[0-9]{5}\\.png")
+            // Aceita quadros PNG (GIF/transparência) e JPEG (vídeos MP4).
+            // O restante do caminho continua estritamente limitado ao formato MRC.
+            val framePattern = Regex("part[0-9]+/1_[0-9]{5}\\.(png|jpg)")
             require(names.all { it == "desc.txt" || partDirectoryPattern.matches(it) || framePattern.matches(it) }) {
                 "O arquivo contém caminhos ou entradas ZIP não permitidos."
             }
 
             val frameEntries = entries.filter { framePattern.matches(it.name) }
-            require(frameEntries.isNotEmpty()) { "O arquivo não contém quadros PNG." }
+            require(frameEntries.isNotEmpty()) { "O arquivo não contém quadros PNG ou JPEG." }
+            val frameExtensions = frameEntries.map { it.name.substringAfterLast('.').lowercase() }.distinct()
+            require(frameExtensions.size == 1) { "O arquivo mistura quadros PNG e JPEG." }
             require(frameEntries.all { !it.isDirectory && it.method == ZipEntry.STORED && it.size > 0L }) {
-                "Os quadros PNG precisam ser entradas STORED válidas."
+                "Os quadros PNG/JPEG precisam ser entradas STORED válidas."
             }
 
             val lines = zip.getInputStream(desc).bufferedReader().use { it.readLines() }
@@ -224,8 +228,9 @@ class ThemeFileService : IThemeFileService.Stub() {
                     "A pasta $partName deve conter entre 1 e 52 quadros."
                 }
                 val firstFrameIndex = partIndex * 52
+                val extension = frameExtensions.single()
                 require(frames.indices.all { offset ->
-                    frames[offset] == "$partName/1_${(firstFrameIndex + offset).toString().padStart(5, '0')}.png"
+                    frames[offset] == "$partName/1_${(firstFrameIndex + offset).toString().padStart(5, '0')}.$extension"
                 }) { "A numeração dos quadros em $partName está inválida." }
             }
             require(entries.size == 1 + actualDirectories.size + frameEntries.size) {
