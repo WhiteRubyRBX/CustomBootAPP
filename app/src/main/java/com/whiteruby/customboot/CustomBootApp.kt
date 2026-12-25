@@ -95,7 +95,6 @@ internal fun CustomBootApp(
     var intro by remember { mutableStateOf(!introWasSeen) }
     var showTerms by remember { mutableStateOf(!termsStore.hasAcceptedTerms()) }
     var tab by remember { mutableStateOf(Tab.HOME) }
-    var sortTop by remember { mutableStateOf(false) }
     val step = workflow.step
     val selectedFileName = workflow.selectedFileName
     val mediaInfo = workflow.mediaInfo
@@ -525,7 +524,7 @@ internal fun CustomBootApp(
                         }
                     } else when (selected) {
                         Tab.HOME -> playback?.let { playerRegistry ->
-                            HomeScreen(posts, sortTop, { sortTop = it }, { details = it }, { message = it },
+                            HomeScreen(posts, { details = it }, { message = it },
                                 playerRegistry, active = tab == Tab.HOME && details == null,
                                 onCreate = { tab = Tab.CREATE })
                         }
