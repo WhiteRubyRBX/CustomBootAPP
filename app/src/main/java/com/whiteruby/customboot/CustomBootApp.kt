@@ -4,6 +4,7 @@ import com.whiteruby.customboot.data.TermsAcceptanceStore
 import com.whiteruby.customboot.ui.theme.CustomBootTheme
 
 import com.whiteruby.customboot.model.ExamplePost
+import com.whiteruby.customboot.model.ExampleCategory
 import com.whiteruby.customboot.model.Step
 import com.whiteruby.customboot.model.Tab
 import com.whiteruby.customboot.ui.theme.LocalReduceMotion
@@ -350,7 +351,12 @@ internal fun CustomBootApp(
             ExamplePost(6, "Sexy ;^;", R.raw.example_06, "example_06.mp4", 6),
             ExamplePost(7, "Sus", R.raw.example_07, "example_07.mp4", 7),
             ExamplePost(8, "Pelos", R.raw.example_08, "example_08.mp4", 8),
-            ExamplePost(9, "Move Your Body", R.raw.example_09, "example_09.mp4", 9)
+            ExamplePost(9, "Move Your Body", R.raw.example_09, "example_09.mp4", 9),
+            ExamplePost(10, "Clássico 01", R.raw.classic_01, "classic_01.mp4", 1, ExampleCategory.CLASSIC),
+            ExamplePost(11, "Clássico 02", R.raw.classic_02, "classic_02.mp4", 2, ExampleCategory.CLASSIC),
+            ExamplePost(12, "Clássico 03", R.raw.classic_03, "classic_03.mp4", 3, ExampleCategory.CLASSIC),
+            ExamplePost(13, "Clássico 04", R.raw.classic_04, "classic_04.mp4", 4, ExampleCategory.CLASSIC),
+            ExamplePost(14, "Clássico 05", R.raw.classic_05, "classic_05.mp4", 5, ExampleCategory.CLASSIC)
         )
     }
     LaunchedEffect(step, generatedFile) {
