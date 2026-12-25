@@ -326,9 +326,9 @@ internal fun CustomBootApp(
     }
     val posts = remember {
         mutableStateListOf(
-            ExamplePost(1, "Anel orbital", R.raw.example_01, "example_01.mp4", 1),
-            ExamplePost(2, "Ondas verdes", R.raw.example_02, "example_02.mp4", 2),
-            ExamplePost(3, "Bloco pulsante", R.raw.example_03, "example_03.mp4", 3)
+            ExamplePost(1, "Protogen", R.raw.example_01, "example_01.mp4", 1),
+            ExamplePost(2, "Shark", R.raw.example_02, "example_02.mp4", 2),
+            ExamplePost(3, "Dragon >:3", R.raw.example_03, "example_03.mp4", 3)
         )
     }
     val playback = remember { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
