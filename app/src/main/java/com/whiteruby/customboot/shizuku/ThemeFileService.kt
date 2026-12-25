@@ -116,6 +116,7 @@ class ThemeFileService : IThemeFileService.Stub() {
             throw IllegalStateException("A cópia de segurança não passou na verificação SHA-256. O original foi mantido.")
         }
 
+        var preserveRollback = false
         val generatedHash = sha256(generated)
         val temporary = File(directory, ".${target.name}.${UUID.randomUUID()}.tmp")
         try {
@@ -135,8 +136,9 @@ class ThemeFileService : IThemeFileService.Stub() {
                     copyAndSync(backup, restore)
                     Os.rename(restore.absolutePath, target.absolutePath)
                 } catch (restoreError: Throwable) {
+                    preserveRollback = true
                     throw IllegalStateException(
-                        "A verificação falhou e a restauração também. Cópia de segurança: ${backup.absolutePath}",
+                        "A verificação falhou e a restauração também. Cópia de segurança preservada em: ${backup.absolutePath}",
                         restoreError
                     )
                 } finally {
@@ -147,7 +149,7 @@ class ThemeFileService : IThemeFileService.Stub() {
             return if (createBackup) backup.absolutePath else ""
         } finally {
             temporary.delete()
-            if (!createBackup) backup.delete()
+            if (!createBackup && !preserveRollback) backup.delete()
         }
     }
 
