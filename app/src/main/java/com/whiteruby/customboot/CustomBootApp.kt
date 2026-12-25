@@ -261,7 +261,7 @@ internal fun CustomBootApp(
                             }
                             val backupEnabled = systemContext
                                 .getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
-                                .getString("mrc_backup_mode", "ask") != "off"
+                                .getString("mrc_backup_mode", "ask") == "auto"
                             try {
                                 themeInstaller.replaceBootAnimation(
                                     targetName,
