@@ -342,11 +342,8 @@ internal fun CustomBootApp(
             val preferences = systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
             when (preferences.getString("mrc_backup_mode", "ask")) {
                 "auto" -> {
-                    withContext(Dispatchers.IO) {
-                        val directory = File(systemContext.filesDir, "backups").apply { mkdirs() }
-                        file.copyTo(File(directory, file.name), overwrite = true)
-                    }
-                    message = "Backup automático salvo na pasta interna de backups."
+                    MrcShareExporter.createShareCopy(systemContext.applicationContext, file)
+                    message = "Backup automático salvo em Download/CustomBoot."
                 }
                 "off" -> Unit
                 else -> showBackupChoice = true
@@ -390,8 +387,7 @@ internal fun CustomBootApp(
                         val file = backupDialogFile
                         coroutineScope.launch(Dispatchers.IO) {
                             if (file != null && file.isFile) {
-                                val directory = File(systemContext.filesDir, "backups").apply { mkdirs() }
-                                file.copyTo(File(directory, file.name), overwrite = true)
+                                MrcShareExporter.createShareCopy(systemContext.applicationContext, file)
                             }
                             systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
                                 .edit().putString("mrc_backup_mode", "auto").apply()
