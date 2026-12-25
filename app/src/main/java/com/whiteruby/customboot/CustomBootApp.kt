@@ -107,6 +107,9 @@ internal fun CustomBootApp(
     val generationStage = workflow.generationStage
     var details by remember { mutableStateOf<ExamplePost?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var showBackupChoice by remember { mutableStateOf(false) }
+    var backupDialogFile by remember { mutableStateOf<File?>(null) }
+    var handledBackupFile by remember { mutableStateOf<String?>(null) }
     val systemContext = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val themeInstaller = remember(systemContext) { ThemeInstallerClient(systemContext) }
@@ -331,6 +334,25 @@ internal fun CustomBootApp(
             ExamplePost(3, "Dragon >:3", R.raw.example_03, "example_03.mp4", 3)
         )
     }
+    LaunchedEffect(step, generatedFile) {
+        val file = generatedFile
+        if (step == Step.DONE && file != null && handledBackupFile != file.absolutePath) {
+            handledBackupFile = file.absolutePath
+            backupDialogFile = file
+            val preferences = systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+            when (preferences.getString("mrc_backup_mode", "ask")) {
+                "auto" -> {
+                    withContext(Dispatchers.IO) {
+                        val directory = File(systemContext.filesDir, "backups").apply { mkdirs() }
+                        file.copyTo(File(directory, file.name), overwrite = true)
+                    }
+                    message = "Backup automático salvo na pasta interna de backups."
+                }
+                "off" -> Unit
+                else -> showBackupChoice = true
+            }
+        }
+    }
     val playback = remember { VideoPlaybackRegistry(systemContext.applicationContext, posts) }
     DisposableEffect(playback, systemContext) {
         val activity = systemContext.findComponentActivity()
@@ -358,6 +380,43 @@ internal fun CustomBootApp(
           }
       }
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+        if (showBackupChoice) {
+            AlertDialog(
+                onDismissRequest = { showBackupChoice = false },
+                title = { Text("Backup do arquivo .mrc") },
+                text = { Text("Como você prefere guardar uma cópia dos próximos arquivos criados?") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val file = backupDialogFile
+                        coroutineScope.launch(Dispatchers.IO) {
+                            if (file != null && file.isFile) {
+                                val directory = File(systemContext.filesDir, "backups").apply { mkdirs() }
+                                file.copyTo(File(directory, file.name), overwrite = true)
+                            }
+                            systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+                                .edit().putString("mrc_backup_mode", "auto").apply()
+                            withContext(Dispatchers.Main) { message = "Backup automático ativado."; showBackupChoice = false }
+                        }
+                    }) { Text("Backup automático") }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = {
+                            systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+                                .edit().putString("mrc_backup_mode", "off").apply()
+                            showBackupChoice = false
+                            message = "Backup desativado."
+                        }) { Text("Desativar") }
+                        TextButton(onClick = {
+                            systemContext.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+                                .edit().putString("mrc_backup_mode", "ask").apply()
+                            showBackupChoice = false
+                            message = "O aplicativo perguntará sobre backup nas próximas conversões."
+                        }) { Text("Perguntar sempre") }
+                    }
+                }
+            )
+        }
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(message) {
             message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); message = null }
