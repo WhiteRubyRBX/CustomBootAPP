@@ -19,7 +19,7 @@ internal enum class Step {
 internal enum class ExampleCategory(val title: String) {
     FURRY("Furry"),
     CLASSIC("Clássico"),
-    STANDARD("Padrão")
+    GAME("Games")
 }
 
 
