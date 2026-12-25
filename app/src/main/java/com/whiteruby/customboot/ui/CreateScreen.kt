@@ -3,6 +3,7 @@ package com.whiteruby.customboot
 import com.whiteruby.customboot.model.Step
 import com.whiteruby.customboot.ui.theme.LocalReduceMotion
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Build
 import android.net.Uri
@@ -341,13 +342,24 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     color = MaterialTheme.colorScheme.tertiary)
                                 Button(
                                     onClick = {
-                                        val launchIntent = context.packageManager.getLaunchIntentForPackage("com.android.thememanager")
-                                            ?: context.packageManager.getLaunchIntentForPackage("com.miui.thememanager")
-                                        if (launchIntent != null) {
-                                            runCatching { context.startActivity(launchIntent) }
+                                        val customizeIntent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("theme://customize")
+                                        ).setClassName(
+                                            "com.android.thememanager",
+                                            "com.android.thememanager.activity.ComponentActivity"
+                                        )
+                                        val launcherIntent =
+                                            context.packageManager.getLaunchIntentForPackage("com.android.thememanager")
+                                                ?: context.packageManager.getLaunchIntentForPackage("com.miui.thememanager")
+                                        val opened = runCatching {
+                                            context.startActivity(customizeIntent)
+                                        }.isSuccess
+                                        if (!opened && launcherIntent != null) {
+                                            runCatching { context.startActivity(launcherIntent) }
                                                 .onFailure { toast("Não foi possível abrir o Xiaomi Temas: ${it.message ?: "erro desconhecido"}") }
-                                        } else {
-                                            toast("Xiaomi Temas não foi encontrado neste aparelho.")
+                                        } else if (!opened) {
+                                            toast("Não foi possível abrir a personalização do Xiaomi Temas neste aparelho.")
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth().height(52.dp),
