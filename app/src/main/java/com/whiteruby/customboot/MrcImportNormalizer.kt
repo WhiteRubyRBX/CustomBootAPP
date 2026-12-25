@@ -140,8 +140,8 @@ internal object MrcImportNormalizer {
 
         ZipOutputStream(output.outputStream().buffered(256 * 1024)).use { out ->
             writeStored(out, "desc.txt", buildString {
-                append(header[0]).append(' ').append(header[1]).append(' ').append(fps).append('\\n')
-                repeat(folderCount) { append("c 1 0 part").append(it).append('\\n') }
+                append(header[0]).append(' ').append(header[1]).append(' ').append(fps).append('\n')
+                repeat(folderCount) { append("c 1 0 part").append(it).append('\n') }
             }.toByteArray(Charsets.UTF_8))
 
             repeat(folderCount) { part ->
@@ -263,7 +263,7 @@ internal object MrcImportNormalizer {
     }
 
     private fun isSafeZipPath(name: String): Boolean {
-        if (name.isBlank() || name.startsWith('/') || '\\\\' in name || ':' in name) return false
+        if (name.isBlank() || name.startsWith('/') || '\\' in name || ':' in name) return false
         val normalized = name.removeSuffix("/")
         if (normalized.isEmpty()) return false
         return normalized.split('/').none { it.isEmpty() || it == "." || it == ".." }
