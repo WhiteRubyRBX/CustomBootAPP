@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -71,6 +72,7 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
     openThemePicker: () -> Unit, installTheme: (String) -> Unit,
     pick: () -> Unit, generate: () -> Unit, cancel: () -> Unit, reset: () -> Unit,
     share: () -> Unit, toast: (String) -> Unit) {
+    val context = LocalContext.current
     var showThemePicker by rememberSaveable { mutableStateOf(false) }
     var selectedThemeFile by rememberSaveable { mutableStateOf<String?>(null) }
     val dashedOutlineColor = MaterialTheme.colorScheme.outline
@@ -337,6 +339,26 @@ internal fun CreateScreen(step: Step, progress: Float, completedFrames: Int, tot
                                     modifier = Modifier.size(42.dp))
                                 Text("Substituição concluída", fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.tertiary)
+                                Button(
+                                    onClick = {
+                                        val launchIntent = context.packageManager.getLaunchIntentForPackage("com.android.thememanager")
+                                            ?: context.packageManager.getLaunchIntentForPackage("com.miui.thememanager")
+                                        if (launchIntent != null) {
+                                            runCatching { context.startActivity(launchIntent) }
+                                                .onFailure { toast("Não foi possível abrir o Xiaomi Temas: ${it.message ?: "erro desconhecido"}") }
+                                        } else {
+                                            toast("Xiaomi Temas não foi encontrado neste aparelho.")
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(50)
+                                ) { Text("Abrir Temas") }
+                                Text(
+                                    "No Temas: Perfil → Personalizar tema → Animação de inicialização → Aplicar.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
                             }
                             themeError?.let {
                                 Text(it, color = MaterialTheme.colorScheme.error,
