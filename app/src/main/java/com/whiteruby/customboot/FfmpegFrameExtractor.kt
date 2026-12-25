@@ -60,7 +60,7 @@ internal object FfmpegFrameExtractor {
             info.frameIndices.indices.all { info.frameIndices[it] == it }
         require(info.frameIndices.isNotEmpty()) { "Nenhum quadro foi selecionado para extração." }
 
-        onStage(if (info.isGif) "Extraindo quadros GIF em PNG com transparência" else "Comprimindo quadros do vídeo em JPEG de alta qualidade")
+        onStage(if (info.isMp4) "Comprimindo quadros MP4 em JPEG de alta qualidade" else if (info.isGif) "Extraindo quadros GIF em PNG com transparência" else "Extraindo quadros do vídeo em PNG")
         if (info.isGif && !allFramesSelected) {
             // Lotes pequenos evitam a expressão select gigantesca que esgotava
             // a memória do FFmpeg em GIFs com muitos quadros.
@@ -110,7 +110,7 @@ internal object FfmpegFrameExtractor {
         check(framesDir.listFiles()?.count { it.isFile && it.extension.equals(info.frameExtension, true) } == info.frameCount) {
             "A quantidade de quadros gerada pelo FFmpeg não corresponde à análise da mídia."
         }
-        if (info.isGif) validatePngDimensions(files.first(), info.width, info.height) else validateJpeg(files.first())
+        if (info.isMp4) validateJpeg(files.first()) else validatePngDimensions(files.first(), info.width, info.height)
 
         onStage("Calculando CRC32 e verificando integridade dos frames")
         val result = ArrayList<ExtractedFrame>(files.size)
@@ -146,7 +146,7 @@ internal object FfmpegFrameExtractor {
             "-i", input.absolutePath,
             "-map", "0:v:0", "-an", "-sn", "-dn"
         )
-        val filters = mutableListOf("scale=" + info.width + ":" + info.height + ":flags=lanczos", "setsar=1", if (info.isGif) "format=rgba" else "format=yuvj444p")
+        val filters = mutableListOf("scale=" + info.width + ":" + info.height + ":flags=lanczos", "setsar=1", when { info.isGif -> "format=rgba"; info.isMp4 -> "format=yuvj444p"; else -> "format=rgb24" })
         if (!allFramesSelected) {
             filters += "select=" + selectedIndices.joinToString("+") { "eq(n\\,$it)" }
         }
@@ -154,8 +154,8 @@ internal object FfmpegFrameExtractor {
         arguments += listOf(
             "-fps_mode", "passthrough",
             "-threads", "0",
-            "-c:v", if (info.isGif) "png" else "mjpeg",
-            if (info.isGif) "-compression_level" else "-q:v", if (info.isGif) "9" else "2",
+            "-c:v", if (info.isMp4) "mjpeg" else "png",
+            if (info.isMp4) "-q:v" else "-compression_level", if (info.isMp4) "2" else "9",
             "-start_number", "0",
             "-f", "image2",
             outputPattern
