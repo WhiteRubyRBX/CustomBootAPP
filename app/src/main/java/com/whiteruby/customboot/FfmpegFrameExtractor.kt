@@ -133,6 +133,57 @@ internal object FfmpegFrameExtractor {
         return result
     }
 
+    suspend fun optimizeJpegFrames(
+        workDir: File,
+        sourceFrames: List<ExtractedFrame>,
+        onProgress: (Int, Int) -> Unit
+    ): List<ExtractedFrame> {
+        require(sourceFrames.isNotEmpty()) { "Não há frames para otimizar." }
+        val sourceDir = sourceFrames.first().file.parentFile
+            ?: error("Pasta dos frames não encontrada.")
+        val outputDir = File(workDir, "optimized_frames").apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val inputPattern = File(sourceDir, "frame_%05d.jpg").absolutePath
+        val outputPattern = File(outputDir, "frame_%05d.jpg").absolutePath
+        val arguments = listOf(
+            "-hide_banner", "-loglevel", "error", "-y",
+            "-threads", "0",
+            "-framerate", "30", "-start_number", "0",
+            "-i", inputPattern,
+            "-frames:v", sourceFrames.size.toString(),
+            "-q:v", "5",
+            "-pix_fmt", "yuvj444p",
+            "-threads", "0",
+            "-f", "image2",
+            outputPattern
+        )
+        execute(arguments, sourceFrames.size, onProgress)
+        val optimizedFiles = (0 until sourceFrames.size).map { index ->
+            File(outputDir, "frame_%05d.jpg".format(index)).also { file ->
+                check(file.isFile && file.length() > 0L) {
+                    "A otimização não gerou o frame ${index + 1}."
+                }
+                validateJpeg(file)
+            }
+        }
+        return optimizedFiles.mapIndexed { index, file ->
+            val crc = CRC32()
+            BufferedInputStream(FileInputStream(file), 256 * 1024).use { input ->
+                val buffer = ByteArray(256 * 1024)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    crc.update(buffer, 0, count)
+                }
+            }
+            onProgress(index + 1, optimizedFiles.size)
+            ExtractedFrame(file, file.length(), crc.value)
+        }
+    }
+
     private fun buildArguments(
         input: File,
         outputPattern: String,
