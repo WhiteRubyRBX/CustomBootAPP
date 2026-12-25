@@ -1,6 +1,6 @@
 package com.whiteruby.customboot
 
-import com.whiteruby.customboot.data.LocalAccountStore
+import com.whiteruby.customboot.data.TermsAcceptanceStore
 
 import android.os.Bundle
 import android.os.Build
