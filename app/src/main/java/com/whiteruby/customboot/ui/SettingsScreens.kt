@@ -47,6 +47,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -171,6 +173,14 @@ internal fun SettingsScreen(
     changeMotion: (Boolean) -> Unit,
     showIntro: () -> Unit
 ) {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("app_preferences", android.content.Context.MODE_PRIVATE) }
+    var backupMode by remember { mutableStateOf(prefs.getString("mrc_backup_mode", "ask") ?: "ask") }
+    var developerMode by remember { mutableStateOf(prefs.getBoolean("developer_mode", false)) }
+    var maxDuration by remember { mutableStateOf(ConversionSettingsStore.load(context).maxDurationSeconds.toString()) }
+    var maxFps by remember { mutableStateOf(ConversionSettingsStore.load(context).maxFps.toString()) }
+    var framesPerFolder by remember { mutableStateOf(ConversionSettingsStore.load(context).framesPerFolder.toString()) }
+    var settingsError by remember { mutableStateOf<String?>(null) }
     LazyColumn(
         Modifier.fillMaxSize().rubberBandOverscroll(),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
@@ -213,10 +223,67 @@ internal fun SettingsScreen(
         }
         item {
             SettingsGroup("REGRAS DE CONVERSÃO", Icons.Rounded.Tune) {
-                DetailLine("Duração máxima", "15 s")
-                DetailLine("FPS de saída", "Até 30")
-                DetailLine("Quadros por pasta", "Até 52")
-                DetailLine("Substituição", "Backup automático")
+                Text("Backup dos arquivos .mrc", fontWeight = FontWeight.SemiBold)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf("auto" to "Automático", "off" to "Desativado", "ask" to "Perguntar")
+                        .forEachIndexed { index, item ->
+                            SegmentedButton(
+                                selected = backupMode == item.first,
+                                onClick = {
+                                    backupMode = item.first
+                                    prefs.edit().putString("mrc_backup_mode", item.first).apply()
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index, 3),
+                                label = { Text(item.second, maxLines = 1) }
+                            )
+                        }
+                }
+                Text("O backup é uma cópia local do arquivo .mrc gerado.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Modo desenvolvedor", fontWeight = FontWeight.SemiBold)
+                        Text("Permite alterar os limites usados na conversão.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = developerMode, onCheckedChange = {
+                        developerMode = it
+                        prefs.edit().putBoolean("developer_mode", it).apply()
+                    })
+                }
+                if (developerMode) {
+                    OutlinedTextField(maxDuration, { maxDuration = it.filter(Char::isDigit).take(2) },
+                        label = { Text("Duração máxima (segundos)") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(maxFps, { maxFps = it.filter(Char::isDigit).take(2) },
+                        label = { Text("Limite de FPS") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(framesPerFolder, { framesPerFolder = it.filter(Char::isDigit).take(2) },
+                        label = { Text("Quadros por pasta (máx. 52)") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth())
+                    settingsError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    Button(onClick = {
+                        val duration = maxDuration.toIntOrNull()
+                        val fps = maxFps.toIntOrNull()
+                        val frames = framesPerFolder.toIntOrNull()
+                        if (duration !in 1..60 || fps !in 1..60 || frames !in 1..52) {
+                            settingsError = "Use duração de 1–60 s, FPS de 1–60 e até 52 quadros por pasta."
+                        } else {
+                            val current = ConversionSettingsStore.load(context)
+                            ConversionSettingsStore.save(context, current.copy(
+                                maxDurationSeconds = duration!!,
+                                maxFps = fps!!,
+                                framesPerFolder = frames!!
+                            ))
+                            settingsError = "Configurações aplicadas às próximas análises."
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Salvar configurações") }
+                }
             }
         }
     }
