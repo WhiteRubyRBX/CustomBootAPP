@@ -26,41 +26,71 @@ import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+internal data class PendingFrameSet(
+    val workDir: File,
+    val frames: List<ExtractedFrame>,
+    val info: MediaInfo
+) {
+    val totalBytes: Long get() = frames.sumOf { it.size }
+}
+
 object MrcGenerator {
-    suspend fun generate(
+    suspend fun extractFrames(
         context: Context,
         uri: Uri,
         cacheDir: File,
-        outputDir: File,
         info: MediaInfo,
-        onProgress: (completedFrames: Int, totalFrames: Int) -> Unit = { _, _ -> },
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
+        onStage: (String) -> Unit = {}
+    ): PendingFrameSet {
+        require(info.frameCount > 0 && info.outputFrameCount > 0 && info.folderCount > 0) {
+            "A mídia não contém quadros válidos."
+        }
+        val work = File(cacheDir, "mrc-work-${UUID.randomUUID()}").apply { mkdirs() }
+        try {
+            onStage("Criando os frames da mídia")
+            val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress, onStage)
+            currentCoroutineContext().ensureActive()
+            return PendingFrameSet(work, frames, info)
+        } catch (error: Exception) {
+            work.deleteRecursively()
+            throw error
+        }
+    }
+
+    suspend fun buildMrc(
+        outputDir: File,
+        pending: PendingFrameSet,
+        optimize: Boolean,
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
         onStage: (String) -> Unit = {}
     ): File {
-        require(info.frameCount > 0 && info.outputFrameCount > 0 && info.folderCount > 0) { "A mídia não contém quadros válidos." }
-        val work = File(cacheDir, "mrc-work-${UUID.randomUUID()}").apply { mkdirs() }
+        val info = pending.info
+        val sourceFrames = pending.frames
+        val frames = try {
+            if (optimize && info.isMp4) {
+                onStage("Otimizando JPEGs para reduzir o tamanho")
+                FfmpegFrameExtractor.optimizeJpegFrames(pending.workDir, sourceFrames, onProgress)
+            } else sourceFrames
+        } catch (error: Exception) {
+            throw IllegalStateException("Não foi possível otimizar os frames: ${error.message}", error)
+        }
+        val outputFrames = List(info.outputFrameCount) { index -> frames[index % frames.size] }
         outputDir.mkdirs()
         val output = File(outputDir, "CustomBoot-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.mrc")
         val temporary = File(output.parentFile, output.name + ".tmp")
         try {
-            onStage("Preparando a conversão")
-            val frames = FfmpegFrameExtractor.extract(context, uri, work, info, onProgress, onStage)
-            currentCoroutineContext().ensureActive()
-            // Reutiliza os quadros já extraídos: o loop não duplica arquivos temporários.
-            val outputFrames = List(info.outputFrameCount) { index -> frames[index % frames.size] }
-
             onStage("Organizando quadros nas pastas part0, part1…")
             val desc = buildString {
                 append("${info.width} ${info.height} ${info.outputFps}\n")
                 repeat(info.folderCount) { append("c 1 0 part$it\n") }
             }.toByteArray(Charsets.UTF_8)
-
-            onStage("Empacotando quadros JPEG/PNG já otimizados")
+            onStage("Montando o arquivo .mrc")
             ZipOutputStream(BufferedOutputStream(FileOutputStream(temporary), 256 * 1024)).use { zip ->
                 putStoredBytes(zip, "desc.txt", desc)
                 for (part in 0 until info.folderCount) {
                     currentCoroutineContext().ensureActive()
                     putStoredBytes(zip, "part$part/", ByteArray(0))
-                    if (part == 0) onStage("Montando o arquivo .mrc")
                     val first = part * info.conversionSettings.framesPerFolder
                     val last = minOf(first + info.conversionSettings.framesPerFolder, info.outputFrameCount)
                     for (index in first until last) {
@@ -70,10 +100,12 @@ object MrcGenerator {
                             "part$part/1_${index.toString().padStart(5, '0')}.${info.frameExtension}",
                             outputFrames[index]
                         )
+                        if ((index + 1) % 4 == 0 || index + 1 == info.outputFrameCount) {
+                            onProgress(index + 1, info.outputFrameCount)
+                        }
                     }
                 }
             }
-
             currentCoroutineContext().ensureActive()
             onStage("Validando estrutura, pastas e quadros do .mrc")
             validate(temporary, info.outputFrameCount, info.folderCount, info.conversionSettings.framesPerFolder, info.frameExtension)
@@ -83,8 +115,21 @@ object MrcGenerator {
             return output
         } finally {
             temporary.delete()
-            work.deleteRecursively()
+            pending.workDir.deleteRecursively()
         }
+    }
+
+    suspend fun generate(
+        context: Context,
+        uri: Uri,
+        cacheDir: File,
+        outputDir: File,
+        info: MediaInfo,
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
+        onStage: (String) -> Unit = {}
+    ): File {
+        val pending = extractFrames(context, uri, cacheDir, info, onProgress, onStage)
+        return buildMrc(outputDir, pending, optimize = false, onProgress, onStage)
     }
 
     private suspend fun putStoredFile(zip: ZipOutputStream, name: String, artifact: ExtractedFrame) {
@@ -125,11 +170,10 @@ object MrcGenerator {
             val descEntry = checkNotNull(zip.getEntry("desc.txt")) { "desc.txt ausente no arquivo final." }
             require(descEntry.size in 1..4096) { "Tamanho inválido de desc.txt." }
             val desc = zip.getInputStream(descEntry).bufferedReader().use { it.readLines() }
-            require(
-                desc.size == expectedParts + 1 &&
-                    desc.drop(1).mapIndexed { index, line -> line == "c 1 0 part$index" }.all { it }
-            ) { "desc.txt não corresponde às pastas geradas." }
-
+            require(desc.size == expectedParts + 1 &&
+                desc.drop(1).mapIndexed { index, line -> line == "c 1 0 part$index" }.all { it }) {
+                "desc.txt não corresponde às pastas geradas."
+            }
             var total = 0
             for (part in 0 until expectedParts) {
                 currentCoroutineContext().ensureActive()
