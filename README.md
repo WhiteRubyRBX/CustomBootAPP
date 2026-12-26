@@ -4,9 +4,9 @@
 
   <h1>CustomBootAPP</h1>
 
-  **Crie, organize e aplique boot animations personalizadas em dispositivos Xiaomi.**
+  **Crie, organize e aplique animações de inicialização personalizadas em dispositivos Xiaomi.**
 
-  Um aplicativo Android de código aberto para converter vídeos e GIFs em arquivos `.mrc`, visualizar exemplos e gerenciar animações de inicialização pelo Theme Manager.
+  Um aplicativo Android de código aberto para converter vídeos e GIFs em arquivos `.mrc`, importar animações existentes e substituir arquivos de boot pelo Theme Manager com autorização do Shizuku.
 
   <br />
 
@@ -35,117 +35,134 @@
 
 ---
 
-## Recursos
+## Download
 
-- **Conversão de mídia:** transforme vídeos MP4 e GIFs em arquivos `.mrc`.
-- **Otimização de quadros:** opção para otimizar os JPEGs extraídos de vídeos.
-- **Importação de MRC:** importe arquivos existentes para a biblioteca local e normalize a estrutura quando necessário.
-- **Biblioteca de projetos:** mantenha os arquivos MRC gerados e importados no próprio aparelho.
-- **Exemplos de animações:** explore vídeos de demonstração e coleções temáticas disponíveis no aplicativo.
-- **Pré-visualização:** confira os vídeos de exemplo antes de escolher uma referência.
-- **Backup:** opção de criar uma cópia da animação original antes da substituição.
-- **Interface nativa:** desenvolvido em Kotlin e Jetpack Compose, com tema escuro e claro.
-
-## 📥 Download
-
-**Ainda não há uma versão publicada na página de Releases.**
-
-Quando uma versão estiver disponível, os APKs oficiais serão publicados em:
+A primeira versão pública já está disponível.
 
 <div align="center">
-  <a href="https://github.com/WhiteRubyRBX/CustomBootAPP/releases">
-    <img src="https://img.shields.io/badge/Download-GitHub_Releases-181717?style=for-the-badge&logo=github" alt="Baixar pelo GitHub Releases" />
+
+  <a href="https://github.com/WhiteRubyRBX/CustomBootAPP/releases/download/v1/CustomBootXiaomi.apk">
+    <img src="https://img.shields.io/badge/Download-APK_v1.0-181717?style=for-the-badge&logo=android&logoColor=white" alt="Baixar CustomBootAPP v1.0" />
   </a>
+
+  **[Ver todas as Releases](https://github.com/WhiteRubyRBX/CustomBootAPP/releases)**
+
 </div>
 
-Builds de desenvolvimento e o resultado da compilação podem ser acompanhados na aba [Actions](https://github.com/WhiteRubyRBX/CustomBootAPP/actions).
+| Informação | Detalhes |
+|---|---|
+| Versão publicada | CustomBootAPP v1.0 |
+| Tag | `v1` |
+| Arquivo | `CustomBootXiaomi.apk` |
+| Distribuição | GitHub Releases |
+
+Baixe o APK pelo link acima e instale-o no Android. Se o sistema bloquear a instalação, permita a instalação de aplicativos da origem utilizada nas configurações do próprio Android.
+
+## Recursos
+
+- **Conversão de mídia:** transforme vídeos e GIFs em arquivos `.mrc`.
+- **Análise da mídia:** identifica duração, dimensões e quadros disponíveis antes da conversão.
+- **Controle de FPS:** respeita a taxa de quadros de origem e aplica o limite configurado, sem aumentar artificialmente a taxa para criar quadros extras.
+- **Extração de quadros:** utiliza FFmpeg para processar a mídia e conferir os arquivos extraídos.
+- **Otimização JPEG:** oferece uma etapa opcional de otimização dos quadros JPEG.
+- **Importação de MRC:** importa arquivos existentes, valida sua estrutura e reorganiza os quadros para a biblioteca.
+- **Biblioteca local:** mantém os arquivos MRC gerados e importados no armazenamento privado do aplicativo.
+- **Animações de exemplo:** permite explorar demonstrações e salvar referências na biblioteca.
+- **Aplicação pelo Theme Manager:** lista animações MRC disponíveis e substitui a escolhida com autorização do Shizuku.
+- **Backup e restauração de segurança:** pode preservar uma cópia do arquivo original e verifica a integridade durante a substituição.
+- **Interface Android:** desenvolvida em Kotlin e Jetpack Compose, com temas claro e escuro.
 
 ## Como usar
 
 ### 1. Criar uma animação
 
-1. Abra a área **Criar** no aplicativo.
-2. Selecione um vídeo ou GIF armazenado no dispositivo.
-3. Ajuste as opções de conversão disponíveis.
-4. Inicie a geração e aguarde a extração e organização dos quadros.
-5. Salve o arquivo `.mrc` gerado ou compartilhe-o.
+1. Abra a área **Criar**.
+2. Selecione um vídeo ou GIF disponível no dispositivo.
+3. Confira as informações da mídia e ajuste as opções de conversão.
+4. Inicie a geração e acompanhe o progresso da extração.
+5. Aguarde a validação dos quadros e a criação do arquivo `.mrc`.
+6. Salve ou compartilhe o arquivo gerado.
 
-### 2. Importar um arquivo MRC (beta)
+### 2. Importar um arquivo MRC
 
-1. Abra a área **Projetos**.
-2. Escolha a opção de importar um arquivo.
-3. Selecione o arquivo `.mrc` no armazenamento.
-4. O aplicativo verifica e organiza o arquivo para uso na biblioteca local.
+1. Abra **Projetos** ou a biblioteca.
+2. Toque em **Importar .mrc**.
+3. Escolha o arquivo no seletor do Android.
+4. Aguarde a validação e a reorganização.
+5. O arquivo importado aparecerá na biblioteca local.
 
-### 3. Aplicar no Theme Manager
+### 3. Aplicar uma animação pelo Theme Manager
 
 1. Instale e inicie o [Shizuku](https://shizuku.rikka.app/).
-2. Conceda ao CustomBoot a autorização solicitada pelo Shizuku.
-3. Abra o fluxo de aplicação no CustomBoot.
-4. Selecione a animação de boot que deseja substituir.
-5. Escolha o arquivo MRC e confirme a operação.
-6. Quando disponível, mantenha ativada a opção de backup para preservar a animação original.
+2. Conceda ao CustomBoot a autorização solicitada.
+3. Abra a função de aplicação no aplicativo.
+4. Atualize ou consulte a lista de animações MRC encontradas.
+5. Escolha a animação do sistema que deseja substituir.
+6. Selecione o arquivo MRC personalizado e confirme.
+7. Mantenha o backup ativado se quiser preservar uma cópia permanente do arquivo original.
 
-> **Atenção:** a substituição de arquivos do sistema envolve riscos. Faça backup da animação original e confirme a compatibilidade do arquivo antes de aplicá-lo. O CustomBoot não consegue garantir o comportamento de todos os dispositivos ou versões do Theme Manager.
+> **Atenção:** a substituição altera arquivos utilizados pelo sistema. Um arquivo incompatível ou uma falha durante a aplicação pode impedir a animação de funcionar corretamente. Faça backup, confira o arquivo e não desligue o dispositivo durante a operação. A compatibilidade depende da versão do Android, da MIUI/HyperOS e do Theme Manager.
 
-## ⚙️ Requisitos e compatibilidade
+## Requisitos e compatibilidade
 
 | Requisito | Informação |
 |---|---|
-| Sistema | Android 8.0 (API 26) ou superior |
-| Formatos de entrada | Vídeo MP4 e GIF |
-| Formato de saída | `.mrc`  |
+| Android mínimo | Android 8.0 (API 26) |
+| Android de compilação | API 35 |
+| Formatos de entrada | Vídeos compatíveis com o Android/FFmpeg e GIF |
+| Formato de saída | `.mrc` |
 | Aplicação no sistema | Shizuku instalado, iniciado e autorizado |
-| Conexão com a internet | Não é necessária para as funções locais |
+| Dispositivo | Foco em dispositivos Xiaomi com Theme Manager |
 
-A criação, importação, organização e visualização dos arquivos acontecem localmente. O Shizuku é necessário somente para as operações que acessam e substituem arquivos do Theme Manager.
+O aplicativo pode ser instalado em versões Android compatíveis, mas isso não significa que a substituição de animações MRC funcione em todos os aparelhos. A estrutura dos arquivos e o acesso ao Theme Manager variam conforme a versão do sistema.
 
-### Limitações conhecidas
+### Observações sobre a conversão
 
-- O FPS de vídeos é estimado a partir das informações da mídia. Em vídeos com taxa de quadros variável (VFR), o valor pode não representar perfeitamente os intervalos originais.
-- A extração busca o quadro mais próximo de cada timestamp. Dependendo da mídia, isso pode resultar em quadros repetidos ou omitidos.
-- GIFs com tempos de exibição diferentes entre quadros podem não manter exatamente a cadência original.
-- A otimização de imagens não garante que todos os arquivos fiquem menores.
-- A compatibilidade final depende do dispositivo, da versão do sistema e do Theme Manager. Testes em aparelhos reais continuam necessários.
+- A taxa de quadros de saída é limitada pelas configurações e pela mídia de origem. O aplicativo não deve aumentar artificialmente o FPS para inventar quadros.
+- A seleção de quadros de vídeos é baseada nos timestamps disponibilizados pela faixa de vídeo.
+- GIFs têm seus tempos entre quadros analisados; ainda assim, diferenças entre decodificadores podem afetar a reprodução final.
+- A otimização JPEG pode alterar a qualidade e não garante que todos os arquivos fiquem menores.
+- Vídeos longos e arquivos grandes podem exigir bastante armazenamento temporário e memória.
+- A compatibilidade final do MRC depende do dispositivo e do Theme Manager.
 
-##  Privacidade
+## Privacidade
 
-O CustomBoot foi projetado para funcionar localmente:
+O CustomBoot foi desenvolvido para executar suas funções localmente:
 
-- Não utiliza servidor remoto, banco de dados na nuvem ou comunidade online.
-- Não coleta nem envia dados pessoais ou estatísticas de uso.
-- Os arquivos e as configurações são mantidos no dispositivo.
-- O compartilhamento de arquivos só acontece quando o próprio usuário inicia essa ação por meio do Android.
-
-O Shizuku fornece a autorização explícita necessária para determinadas operações no sistema. Ele não é um mecanismo de coleta ou envio de dados do CustomBoot.
+- O manifesto Android do aplicativo não declara a permissão `INTERNET`.
+- Não há integração declarada com servidor remoto, Firebase ou banco de dados em nuvem.
+- A criação, importação, organização e pré-visualização dos arquivos são realizadas no dispositivo.
+- Os arquivos da biblioteca são mantidos no armazenamento privado do aplicativo.
+- O compartilhamento só ocorre quando o usuário inicia essa ação pelo Android.
+- O Shizuku é utilizado para conceder acesso autorizado às operações necessárias no Theme Manager.
 
 ## Desenvolvimento
 
-O projeto utiliza:
+Tecnologias principais:
 
-- **Kotlin** — linguagem principal.
-- **Jetpack Compose** — interface Android.
-- **Media3** — reprodução de mídia.
-- **FFmpeg Kit** — extração e processamento de quadros.
-- **Shizuku** — acesso autorizado aos arquivos do Theme Manager.
-- **Gradle** — automação de compilação e testes.
+- **Kotlin:** linguagem do aplicativo.
+- **Jetpack Compose:** interface e componentes visuais.
+- **Media3:** reprodução de mídia.
+- **FFmpeg Kit:** extração e processamento de quadros.
+- **Shizuku:** comunicação autorizada com operações do sistema.
+- **Gradle:** compilação e automação de testes.
 
 ### Compilar o projeto
 
-Requisitos para desenvolvimento:
+Requisitos:
 
-- Android Studio compatível com o Android Gradle Plugin utilizado pelo projeto.
 - JDK 17.
-- Android SDK com API 35.
+- Android SDK com plataforma API 35.
+- Gradle Wrapper do repositório.
 
-Clone o repositório:
+Clone o projeto:
 
 ```bash
 git clone https://github.com/WhiteRubyRBX/CustomBootAPP.git
 cd CustomBootAPP
 ```
 
-Compile a versão de depuração:
+Gere o APK de depuração:
 
 ```bash
 ./gradlew assembleDebug
@@ -154,34 +171,40 @@ Compile a versão de depuração:
 Execute os testes unitários:
 
 ```bash
-./gradlew test
+./gradlew testDebugUnitTest
 ```
 
-O APK de depuração é gerado em:
+O APK de depuração será gerado em:
 
 ```text
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### Integração contínua
+
+O GitHub Actions executa a compilação de depuração, verifica o ícone empacotado e roda os testes unitários em pushes para as branches configuradas e em Pull Requests. O APK de desenvolvimento é disponibilizado como artefato da execução.
+
+Acompanhe as execuções em [GitHub Actions](https://github.com/WhiteRubyRBX/CustomBootAPP/actions).
+
 ## Contribuições
 
 Contribuições, correções, traduções e sugestões são bem-vindas.
 
-1. Verifique se já existe uma [issue](https://github.com/WhiteRubyRBX/CustomBootAPP/issues) relacionada ao problema.
-2. Descreva a alteração que pretende fazer.
+1. Confira se já existe uma [issue](https://github.com/WhiteRubyRBX/CustomBootAPP/issues) sobre o assunto.
+2. Descreva a alteração proposta.
 3. Crie um fork e trabalhe em uma branch própria.
-4. Teste a compilação e os testes unitários.
-5. Envie um Pull Request com uma descrição clara das mudanças.
+4. Compile o projeto e execute os testes.
+5. Envie um Pull Request com uma descrição clara.
 
-Ao reutilizar ou modificar o código, mantenha os avisos de licença e os créditos de autoria exigidos pela GPL-3.0. Identifique claramente as alterações realizadas e não apresente código de terceiros como trabalho próprio.
+Ao reutilizar ou modificar o código, preserve os avisos de licença e os créditos de autoria aplicáveis. Identifique as alterações realizadas e respeite os termos da GPL-3.0.
 
-## 💜 Créditos
+## Créditos
 
 - **Desenvolvimento:** [WhiteRubyRBX](https://github.com/WhiteRubyRBX).
-- **Personagens mascotes:** Bruce Bronze — [TikTok](https://www.tiktok.com/@brucebronze). Os personagens são conteúdos de terceiros e não estão automaticamente licenciados junto com o código.
+- **Personagens mascotes:** Bruce Bronze — [TikTok](https://www.tiktok.com/@brucebronze). Os personagens são materiais de terceiros e não estão automaticamente licenciados junto com o código.
+- **Vídeos de demonstração:** pertencem aos respectivos criadores. Verifique as permissões antes de reutilizar vídeos, personagens, imagens ou outros materiais.
 
-
-Os vídeos de demonstração pertencem aos respectivos criadores. Não reutilize personagens, vídeos ou outros materiais de terceiros sem verificar suas permissões.
+O uso de ferramentas de inteligência artificial no desenvolvimento foi de apoio para revisão de código, correção de bugs, avaliação de design e tradução. A autoria e as decisões finais do projeto permanecem sob responsabilidade do mantenedor.
 
 ## Licença
 
