@@ -61,11 +61,10 @@ Baixe o APK pelo link acima e instale-o no Android. Se o sistema bloquear a inst
 ## Recursos
 
 - **Conversão de mídia:** transforme vídeos e GIFs em arquivos `.mrc`.
-- **Análise da mídia:** identifica duração, dimensões e quadros disponíveis antes da conversão.
 - **Controle de FPS:** respeita a taxa de quadros de origem e aplica o limite configurado, sem aumentar artificialmente a taxa para criar quadros extras.
 - **Extração de quadros:** utiliza FFmpeg para processar a mídia e conferir os arquivos extraídos.
 - **Otimização JPEG:** oferece uma etapa opcional de otimização dos quadros JPEG.
-- **Importação de MRC:** importa arquivos existentes, valida sua estrutura e reorganiza os quadros para a biblioteca.
+- **Importação de MRC:** importa arquivos existentes, valida sua estrutura e reorganiza os quadros para a biblioteca.(BETA)
 - **Biblioteca local:** mantém os arquivos MRC gerados e importados no armazenamento privado do aplicativo.
 - **Animações de exemplo:** permite explorar demonstrações e salvar referências na biblioteca.
 - **Aplicação pelo Theme Manager:** lista animações MRC disponíveis e substitui a escolhida com autorização do Shizuku.
@@ -78,12 +77,11 @@ Baixe o APK pelo link acima e instale-o no Android. Se o sistema bloquear a inst
 
 1. Abra a área **Criar**.
 2. Selecione um vídeo ou GIF disponível no dispositivo.
-3. Confira as informações da mídia e ajuste as opções de conversão.
-4. Inicie a geração e acompanhe o progresso da extração.
-5. Aguarde a validação dos quadros e a criação do arquivo `.mrc`.
-6. Salve ou compartilhe o arquivo gerado.
+3. Inicie a geração e acompanhe o progresso da extração.
+4. Aguarde a validação dos quadros e a criação do arquivo `.mrc`.
+5. Salve ou compartilhe o arquivo gerado.
 
-### 2. Importar um arquivo MRC
+### 2. Importar um arquivo MRC (BETA)
 
 1. Abra **Projetos** ou a biblioteca.
 2. Toque em **Importar .mrc**.
