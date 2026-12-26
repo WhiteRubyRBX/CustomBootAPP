@@ -35,17 +35,14 @@
 
 ---
 
-## ✨ Recursos
+## Recursos
 
 - **Conversão de mídia:** transforme vídeos MP4 e GIFs em arquivos `.mrc`.
-- **Análise antes da conversão:** confira duração, resolução, FPS estimado e quantidade de quadros.
-- **Geração organizada:** os quadros são separados nas pastas `part0`, `part1` e seguintes, com um `desc.txt` compatível com a estrutura utilizada pelo Theme Manager.
 - **Otimização de quadros:** opção para otimizar os JPEGs extraídos de vídeos.
 - **Importação de MRC:** importe arquivos existentes para a biblioteca local e normalize a estrutura quando necessário.
 - **Biblioteca de projetos:** mantenha os arquivos MRC gerados e importados no próprio aparelho.
 - **Exemplos de animações:** explore vídeos de demonstração e coleções temáticas disponíveis no aplicativo.
 - **Pré-visualização:** confira os vídeos de exemplo antes de escolher uma referência.
-- **Aplicação pelo Theme Manager:** navegue pelos arquivos de boot animation e substitua uma animação usando Shizuku.
 - **Backup:** opção de criar uma cópia da animação original antes da substituição.
 - **Interface nativa:** desenvolvido em Kotlin e Jetpack Compose, com tema escuro e claro.
 
@@ -63,18 +60,17 @@ Quando uma versão estiver disponível, os APKs oficiais serão publicados em:
 
 Builds de desenvolvimento e o resultado da compilação podem ser acompanhados na aba [Actions](https://github.com/WhiteRubyRBX/CustomBootAPP/actions).
 
-## 🚀 Como usar
+## Como usar
 
 ### 1. Criar uma animação
 
 1. Abra a área **Criar** no aplicativo.
 2. Selecione um vídeo ou GIF armazenado no dispositivo.
-3. Aguarde a análise da mídia e confira as informações detectadas.
-4. Ajuste as opções de conversão disponíveis.
-5. Inicie a geração e aguarde a extração e organização dos quadros.
-6. Salve o arquivo `.mrc` gerado na biblioteca do aplicativo ou compartilhe-o.
+3. Ajuste as opções de conversão disponíveis.
+4. Inicie a geração e aguarde a extração e organização dos quadros.
+5. Salve o arquivo `.mrc` gerado ou compartilhe-o.
 
-### 2. Importar um arquivo MRC
+### 2. Importar um arquivo MRC (beta)
 
 1. Abra a área **Projetos**.
 2. Escolha a opção de importar um arquivo.
@@ -98,29 +94,11 @@ Builds de desenvolvimento e o resultado da compilação podem ser acompanhados n
 |---|---|
 | Sistema | Android 8.0 (API 26) ou superior |
 | Formatos de entrada | Vídeo MP4 e GIF |
-| Formato de saída | `.mrc` (contêiner ZIP com estrutura de boot animation) |
+| Formato de saída | `.mrc`  |
 | Aplicação no sistema | Shizuku instalado, iniciado e autorizado |
 | Conexão com a internet | Não é necessária para as funções locais |
 
 A criação, importação, organização e visualização dos arquivos acontecem localmente. O Shizuku é necessário somente para as operações que acessam e substituem arquivos do Theme Manager.
-
-## 🧩 Sobre o formato MRC
-
-O arquivo gerado utiliza um contêiner ZIP com uma estrutura de boot animation:
-
-```text
-CustomBoot.mrc
-├── desc.txt
-├── part0/
-│   ├── 1_00000.jpg
-│   ├── 1_00001.jpg
-│   └── ...
-└── part1/
-    ├── 1_00052.jpg
-    └── ...
-```
-
-O `desc.txt` informa a largura, a altura, o FPS e as pastas que contêm os quadros. O aplicativo valida a estrutura do arquivo antes de finalizar a geração.
 
 ### Limitações conhecidas
 
@@ -130,11 +108,10 @@ O `desc.txt` informa a largura, a altura, o FPS e as pastas que contêm os quadr
 - A otimização de imagens não garante que todos os arquivos fiquem menores.
 - A compatibilidade final depende do dispositivo, da versão do sistema e do Theme Manager. Testes em aparelhos reais continuam necessários.
 
-## 🔒 Privacidade
+##  Privacidade
 
 O CustomBoot foi projetado para funcionar localmente:
 
-- Não possui conta, cadastro ou login Google.
 - Não utiliza servidor remoto, banco de dados na nuvem ou comunidade online.
 - Não coleta nem envia dados pessoais ou estatísticas de uso.
 - Os arquivos e as configurações são mantidos no dispositivo.
@@ -142,7 +119,7 @@ O CustomBoot foi projetado para funcionar localmente:
 
 O Shizuku fornece a autorização explícita necessária para determinadas operações no sistema. Ele não é um mecanismo de coleta ou envio de dados do CustomBoot.
 
-## 🛠️ Desenvolvimento
+## Desenvolvimento
 
 O projeto utiliza:
 
@@ -186,9 +163,9 @@ O APK de depuração é gerado em:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 🤝 Contribuições
+## Contribuições
 
-Contribuições, correções e sugestões são bem-vindas.
+Contribuições, correções, traduções e sugestões são bem-vindas.
 
 1. Verifique se já existe uma [issue](https://github.com/WhiteRubyRBX/CustomBootAPP/issues) relacionada ao problema.
 2. Descreva a alteração que pretende fazer.
@@ -202,11 +179,11 @@ Ao reutilizar ou modificar o código, mantenha os avisos de licença e os crédi
 
 - **Desenvolvimento:** [WhiteRubyRBX](https://github.com/WhiteRubyRBX).
 - **Personagens mascotes:** Bruce Bronze — [TikTok](https://www.tiktok.com/@brucebronze). Os personagens são conteúdos de terceiros e não estão automaticamente licenciados junto com o código.
-- **Ferramentas de IA:** utilizadas como apoio em correções de bugs, revisão de design, criação da introdução em vídeo e auxílio pontual na tradução. A implementação e a validação do projeto são responsabilidade do desenvolvedor.
+
 
 Os vídeos de demonstração pertencem aos respectivos criadores. Não reutilize personagens, vídeos ou outros materiais de terceiros sem verificar suas permissões.
 
-## 📄 Licença
+## Licença
 
 O código-fonte do CustomBootAPP é distribuído sob a **GNU General Public License v3.0 (GPL-3.0)**. Consulte o arquivo [LICENSE](LICENSE) para ler os termos completos.
 
