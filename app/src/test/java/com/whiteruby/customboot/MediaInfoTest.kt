@@ -6,7 +6,7 @@ import org.junit.Test
 class MediaInfoTest {
     @Test
     fun folderCountUses52FramesPerPartAfterLoopExpansion() {
-        // A 1-second source is repeated 14 times to reach the 14-second minimum.
+        /* Repete uma mídia de 1 segundo até atingir a duração mínima de 14 segundos. */
         assertEquals(
             14,
             MediaInfo(1_000, 1, 1, 30.0, false, (0L until 52L).toList()).folderCount

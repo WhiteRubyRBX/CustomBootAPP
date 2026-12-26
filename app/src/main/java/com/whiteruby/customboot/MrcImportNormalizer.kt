@@ -16,7 +16,10 @@ internal data class MrcImportResult(
     val fps: Int
 )
 
-/** Inspects common bootanimation/MRC ZIP layouts and rewrites them to CustomBoot's format. */
+/*
+ * Lê arquivos ZIP de boot animation e identifica sua estrutura.
+ * Depois, organiza o conteúdo no formato MRC usado pelo aplicativo.
+ */
 internal object MrcImportNormalizer {
     private const val MAX_ARCHIVE_BYTES = 512L * 1024L * 1024L
     private const val MAX_FRAME_BYTES = 32 * 1024 * 1024

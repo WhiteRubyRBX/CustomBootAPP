@@ -9,8 +9,9 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 
-/**
- * Android entry point. App state and Compose navigation live in CustomBootApp.
+/*
+ * Inicia o aplicativo e prepara a janela do Android.
+ * O estado e a navegação das telas ficam em CustomBootApp.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

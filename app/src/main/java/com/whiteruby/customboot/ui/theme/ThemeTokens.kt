@@ -3,7 +3,7 @@ package com.whiteruby.customboot.ui.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Primitive palette: warm creative studio, with dark mode as the default.
+/* Define as cores básicas da identidade visual e usa o tema escuro como padrão. */
 internal val Brand = Color(0xFFFF8758)
 internal val BrandPressed = Color(0xFFE96E40)
 internal val Lavender = Color(0xFFC4AEFF)

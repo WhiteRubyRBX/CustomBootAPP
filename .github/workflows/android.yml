@@ -1,4 +1,4 @@
-name: Android build and tests # validate supported SDK package list
+name: Android build and tests # Confere a lista de pacotes do SDK usada na compilação.
 on:
  pull_request:
  push:

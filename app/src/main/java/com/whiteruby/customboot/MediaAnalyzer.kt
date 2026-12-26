@@ -82,9 +82,10 @@ object MediaAnalyzer {
       else sampleIndicesAtFps(sourceTimes, duration, settings.maxFps)
   val selected = selectedIndices.map(sourceTimes::get)
   val (screenWidth, screenHeight) = screenSize(context)
-  // Os vídeos de exemplo são recursos internos (android.resource://) e nem
-  // sempre recebem MIME/extensão do ContentResolver. Todos esses recursos
-  // desta biblioteca são MP4, portanto devem seguir a extração JPEG.
+  /*
+   * Identifica os vídeos de exemplo pelo endereço interno do aplicativo.
+   * Como eles são MP4, a extração deve gerar imagens JPEG.
+   */
   val isMp4 = uri.scheme == "android.resource" ||
       mimeType(context, uri).equals("video/mp4", true) ||
       uri.toString().substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").equals("mp4", true)

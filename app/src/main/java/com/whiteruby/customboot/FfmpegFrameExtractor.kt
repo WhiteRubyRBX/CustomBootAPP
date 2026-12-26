@@ -62,8 +62,10 @@ internal object FfmpegFrameExtractor {
 
         onStage(if (info.isMp4) "Comprimindo quadros MP4 em JPEG de alta qualidade" else if (info.isGif) "Extraindo quadros GIF em PNG com transparência" else "Extraindo quadros do vídeo em PNG")
         if (info.isGif && !allFramesSelected) {
-            // Lotes pequenos evitam a expressão select gigantesca que esgotava
-            // a memória do FFmpeg em GIFs com muitos quadros.
+            /*
+             * Divide a extração de GIFs em lotes menores.
+             * Isso evita que uma lista grande de quadros esgote a memória do FFmpeg.
+             */
             val batches = info.frameIndices.chunked(GIF_SELECT_BATCH_SIZE)
             var completedFrames = 0
             batches.forEachIndexed { batchIndex, indices ->

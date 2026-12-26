@@ -11,9 +11,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.whiteruby.customboot.R
 
-/**
- * One semantic color and type system for every screen.
- * The dark palette is the product's primary visual mode.
+/*
+ * Define as cores e a tipografia compartilhadas por todas as telas.
+ * O tema escuro é a aparência principal do aplicativo.
  */
 @Composable
 internal fun CustomBootTheme(

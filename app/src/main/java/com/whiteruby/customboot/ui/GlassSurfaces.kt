@@ -17,9 +17,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Surface card matching the CustomBoot dark prototype.
- * Depth is communicated by solid tone and a fine outline, never blur or shadow.
+/*
+ * Cria um painel com o visual escuro usado pelo CustomBoot.
+ * A profundidade vem das cores e do contorno, sem desfoque ou sombra.
  */
 @Composable
 internal fun GlassPanel(

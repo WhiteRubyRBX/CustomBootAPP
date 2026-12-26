@@ -346,8 +346,10 @@ internal fun VideoPreview(
         val visibleHeight = (minOf(bounds.bottom, viewportHeight) - maxOf(bounds.top, 0f)).coerceAtLeast(0f)
         val nextVisible = viewportWidth > 0f && viewportHeight > 0f &&
             bounds.width > 0f && bounds.height > 0f && visibleWidth > 0f && visibleHeight > 0f
-        // Playback only needs a visible/not-visible decision. Avoid writing a new
-        // floating-point state on every scroll pixel and triggering recomposition.
+        /*
+         * A reprodução só precisa saber se o vídeo está visível.
+         * Evita atualizar o estado a cada pixel e redesenhar a lista sem necessidade.
+         */
         if (isVisible != nextVisible) isVisible = nextVisible
     }
     LaunchedEffect(post.id, isVisible, active, playback) {

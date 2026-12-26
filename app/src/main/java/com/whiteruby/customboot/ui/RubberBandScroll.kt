@@ -20,10 +20,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import kotlin.math.min
 
-/**
- * A compact edge response: follows the drag with resistance and settles quickly.
- * The translation is read in the graphics layer so scrolling does not recompose
- * the full list on every pointer movement.
+/*
+ * Aplica resistência ao arrastar a lista além de seus limites.
+ * A posição é atualizada na camada gráfica para evitar recomposições a cada movimento.
  */
 internal fun Modifier.rubberBandOverscroll(
     maxStretch: androidx.compose.ui.unit.Dp = 46.dp,

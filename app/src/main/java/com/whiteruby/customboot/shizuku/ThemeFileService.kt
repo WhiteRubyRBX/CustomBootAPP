@@ -46,8 +46,10 @@ class ThemeFileService : IThemeFileService.Stub() {
         }
     }.trim()
 
-    // Android/FUSE may make File.list() return null for Android/data. Retry via toybox ls.
-    // Do not use canRead() as a gate: its result is not a reliable enumeration test here.
+    /*
+     * O Android pode impedir que File.list() leia pastas em Android/data.
+     * Por isso, tenta listar os arquivos novamente usando o comando toybox ls.
+     */
     private fun enumerateMrcNames(directory: File): Pair<List<String>, String> {
         val javaNames = runCatching { directory.list()?.toList() }
             .getOrNull()
@@ -99,7 +101,10 @@ class ThemeFileService : IThemeFileService.Stub() {
         require(generated.isFile && generated.length() > 0L) { "O .mrc personalizado não foi encontrado." }
         validateMrc(generated)
 
-        // A cópia temporária permite rollback mesmo quando o backup permanente está desativado.
+        /*
+         * Guarda uma cópia temporária do arquivo original antes da substituição.
+         * Ela permite restaurar o arquivo se a instalação falhar, mesmo sem backup permanente.
+         */
         val backup = if (createBackup) {
             val backupDirectory = File(BACKUP_DIRECTORY)
             if (!backupDirectory.exists() && !backupDirectory.mkdirs()) {
@@ -188,8 +193,10 @@ class ThemeFileService : IThemeFileService.Stub() {
             require(names.distinct().size == names.size) { "O arquivo contém entradas ZIP duplicadas." }
 
             val partDirectoryPattern = Regex("part[0-9]+/")
-            // Aceita quadros PNG (GIF/transparência) e JPEG (vídeos MP4).
-            // O restante do caminho continua estritamente limitado ao formato MRC.
+            /*
+             * Aceita quadros PNG e JPEG dentro das pastas MRC.
+             * Bloqueia outros caminhos e arquivos que não pertencem ao formato esperado.
+             */
             val framePattern = Regex("part[0-9]+/1_[0-9]{5}\\.(png|jpg)")
             require(names.all { it == "desc.txt" || partDirectoryPattern.matches(it) || framePattern.matches(it) }) {
                 "O arquivo contém caminhos ou entradas ZIP não permitidos."

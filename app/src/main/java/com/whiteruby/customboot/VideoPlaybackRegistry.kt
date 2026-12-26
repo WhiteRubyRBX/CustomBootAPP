@@ -19,10 +19,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 
-/**
- * Prepares every feed video as soon as the signed-in feed is created.
- * Visibility controls playback only: players and their media items remain loaded
- * while cards are off-screen, and resume without rebuilding the player.
+/*
+ * Prepara os vídeos do feed quando a tela é criada.
+ * Os vídeos fora da tela ficam carregados e retomam sem criar outro player.
  */
 internal class VideoPlaybackRegistry(context: Context, posts: List<ExamplePost>) {
     private val appContext = context.applicationContext

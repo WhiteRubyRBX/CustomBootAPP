@@ -187,8 +187,10 @@ internal fun ProjectsScreen(
 }
 
 private fun findFirstMrcFrame(zip: java.util.zip.ZipFile): java.util.zip.ZipEntry? {
-    // Xiaomi MRC costuma usar 1_00000, enquanto bootanimation.zip padrão
-    // também pode usar 00000. Aceita extensões comuns sem exigir um único padrão.
+    /*
+     * Reconhece os nomes de quadro usados nos arquivos MRC da Xiaomi e nos ZIPs padrão.
+     * Também aceita extensões comuns para não depender de um único padrão.
+     */
     val firstFrameNames = setOf("1_00000", "00000")
     return zip.entries().asSequence().firstOrNull { entry ->
         if (entry.isDirectory || !entry.name.startsWith("part0/")) return@firstOrNull false
